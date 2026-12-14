@@ -1,8 +1,28 @@
 import SwiftUI
+import UIKit
 
 @main
 struct JukenTunerApp: App {
     @StateObject private var session = EcuSession()
+
+    init() {
+        let tabBar = UITabBarAppearance()
+        tabBar.configureWithOpaqueBackground()
+        tabBar.backgroundColor = UIColor(Palette.asphalt)
+        tabBar.shadowColor = UIColor(Palette.steel)
+        UITabBar.appearance().standardAppearance = tabBar
+        UITabBar.appearance().scrollEdgeAppearance = tabBar
+
+        let navBar = UINavigationBarAppearance()
+        navBar.configureWithOpaqueBackground()
+        navBar.backgroundColor = UIColor(Palette.asphalt)
+        navBar.shadowColor = .clear
+        navBar.titleTextAttributes = [.foregroundColor: UIColor(Palette.bone)]
+        navBar.largeTitleTextAttributes = [.foregroundColor: UIColor(Palette.bone)]
+        UINavigationBar.appearance().standardAppearance = navBar
+        UINavigationBar.appearance().scrollEdgeAppearance = navBar
+        UINavigationBar.appearance().compactAppearance = navBar
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -16,37 +36,18 @@ struct JukenTunerApp: App {
 struct ContentView: View {
     var body: some View {
         TabView {
-            ConnectView()
-                .tabItem { Label("Koneksi", systemImage: "antenna.radiowaves.left.and.right") }
             DashboardView()
                 .tabItem { Label("Live", systemImage: "speedometer") }
             MapsView()
-                .tabItem { Label("Map", systemImage: "square.grid.3x3") }
+                .tabItem { Label("Map", systemImage: "square.grid.3x3.fill") }
+            ConnectView()
+                .tabItem { Label("Koneksi", systemImage: "link") }
             FilesView()
-                .tabItem { Label("File", systemImage: "externaldrive") }
+                .tabItem { Label("File", systemImage: "folder") }
             ConsoleView()
                 .tabItem { Label("Konsol", systemImage: "terminal") }
         }
-        .tint(.orange)
+        .tint(Palette.ignition)
         .preferredColorScheme(.dark)
-    }
-}
-
-struct StatusRow: View {
-    let title: String
-    let value: String
-    let ok: Bool
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Circle()
-                .fill(ok ? Color.green : Color.red)
-                .frame(width: 8, height: 8)
-            Text(title)
-            Spacer()
-            Text(value)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.trailing)
-        }
     }
 }
