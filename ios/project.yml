@@ -1,0 +1,33 @@
+name: JukenTuner
+options:
+  bundleIdPrefix: com.agil
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  JukenTuner:
+    type: application
+    platform: iOS
+    sources:
+      - JukenTuner
+    scheme: {}
+    info:
+      path: JukenTuner/Info.plist
+      properties:
+        CFBundleDisplayName: Juken Tuner
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSBluetoothAlwaysUsageDescription: Juken Tuner memakai Bluetooth untuk terhubung ke bridge ESP32 dan ECU Juken.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.agil.jukentuner
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGNING_ALLOWED: "NO"
