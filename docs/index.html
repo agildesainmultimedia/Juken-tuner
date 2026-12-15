@@ -308,6 +308,7 @@ nav.tabs svg { width: 23px; height: 23px; }
     <p style="margin:0 0 6px;font-weight:600">Browser ini belum bisa memakai Bluetooth.</p>
     <p class="muted" style="margin:0">Safari di iPhone tidak mendukung Web Bluetooth. Buka halaman ini di app Bluefy. Mode demo tetap bisa dicoba di sini.</p>
   </div>
+  <p class="muted"><strong id="pageVer" style="color:var(--volt)"></strong></p>
   <p class="muted">Pertama kali terhubung, iPhone meminta kode pairing. Masukkan angka BRIDGE_PASSKEY dari program ESP32. Selama halaman ini terbuka, koneksi yang putus akan disambung ulang otomatis.</p>
 </section>
 
@@ -384,6 +385,7 @@ nav.tabs svg { width: 23px; height: 23px; }
 
 <script>
 (() => {
+  const PAGE_VERSION = '0.8';
   const SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
   const RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
   const TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
@@ -1591,6 +1593,8 @@ nav.tabs svg { width: 23px; height: 23px; }
   window.addEventListener('resize', () => { lastGauge = -1; renderLiveData(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastGauge = -1; renderLiveData(); });
 
+  $('#pageVer').textContent = 'Versi halaman ' + PAGE_VERSION;
+  logConsole('info', 'Juken Tuner versi halaman ' + PAGE_VERSION);
   renderAll();
   renderFiles();
 })();
