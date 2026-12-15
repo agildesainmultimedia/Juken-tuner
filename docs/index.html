@@ -394,7 +394,7 @@ nav.tabs svg { width: 23px; height: 23px; }
   const LIVE_STOP = '160B';
   const IDENTITY = '1617';
   const IDENTITY_PREFIX = '9616;';
-  const CONFIG = '1607';
+  const CONFIG_CMDS = ['1606', '1607'];
   const CONFIG_PREFIX = '9606';
   const ACK = '1A00';
   const LIVE_SYNC = 'A603';
@@ -424,7 +424,7 @@ nav.tabs svg { width: 23px; height: 23px; }
   const s = {
     device: null, rx: null, ctl: null, bridge: false, bridgeState: 'idle', ecu: false, userClosed: false,
     demo: false, demoTimer: null, demoMem: {},
-    live: false, frame: null, fields: [], frameTimes: [], lastFrameAt: 0, rate: 0, peak: 0, liveSince: 0, stallTries: 0, stalled: false, liveCore: 0, stopping: null, stopTimer: null, relinking: false, resumeLive: false,
+    live: false, frame: null, fields: [], frameTimes: [], lastFrameAt: 0, rate: 0, peak: 0, liveSince: 0, stallTries: 0, stalled: false, liveCore: 0, stopping: null, stopTimer: null, relinking: false, resumeLive: false, booting: false, stopRequestedAt: 0,
     identity: '', config: null, cfgTokens: null, cfgTimer: null,
     readCore: 0, maps: {}, reading: null, readSlot: '', queue: [], row: 0, rows: [], rawRows: [], retries: 0, token: 0, backupAfter: false,
     writeTest: null,
@@ -518,6 +518,14 @@ nav.tabs svg { width: 23px; height: 23px; }
       s.frameTimes.push(now);
       while (s.frameTimes.length && now - s.frameTimes[0] > 3000) s.frameTimes.shift();
       if (s.frameTimes.length > 1) s.rate = (s.frameTimes.length - 1) / ((now - s.frameTimes[0]) / 1000);
+      if (!s.live && !s.stopping && !s.reading && !s.writeTest && !s.booting && !s.relinking && now - s.stopRequestedAt > 1500) {
+        s.live = true;
+        s.liveSince = now;
+        s.stallTries = 0;
+        s.stalled = false;
+        logConsole('info', 'ECU sedang mengirim live data. Pengawas data aktif.');
+        renderLiveStatic();
+      }
       const f = parseLive(fields);
       if (f) {
         s.frame = f;
@@ -534,7 +542,7 @@ nav.tabs svg { width: 23px; height: 23px; }
       return;
     }
     logConsole('rx', line);
-    if (s.stopping && line.includes(ACK)) { clearTimeout(s.stopTimer); s.stopping = null; return; }
+    if (s.stopping && line.includes(ACK)) { clearTimeout(s.stopTimer); s.stopping = null; s.stopRequestedAt = Date.now(); return; }
     if (s.cfgTokens && !/^(9601|9602|9603|9605|9606|9616|1A00|A603)(;|$)/.test(line)) { addConfigTokens(line); return; }
     if (s.cfgTokens) finishConfig();
     if (line === CONFIG_PREFIX || line.startsWith(CONFIG_PREFIX + ';')) { startConfig(line); return; }
@@ -575,7 +583,7 @@ nav.tabs svg { width: 23px; height: 23px; }
     };
     const valid = t.length >= CONFIG_MIN_TOKENS && [1, 2].every((c) => MAPS.every((m) => slots[c][m.id] !== null));
     s.config = {
-      valid, slots, raw: t.join(';'),
+      valid, slots, raw: t.join(';'), at: Date.now(),
       activeCore: t[24] === '0' ? 1 : 2,
       shift: t[14], decFuel: t[15], limiter: t[16], dwell: t[17], decTime: t[34]
     };
@@ -684,9 +692,37 @@ nav.tabs svg { width: 23px; height: 23px; }
     setEcu(false);
   }
 
-  function requestConfig() {
-    if (!canTalk() || s.reading || s.writeTest) return;
-    if (s.live) { stopLive(); afterQuiet(() => send(CONFIG)); } else send(CONFIG);
+  function requestConfig(onDone) {
+    const done = () => { if (typeof onDone === 'function') onDone(); };
+    if (!canTalk() || s.reading || s.writeTest) { done(); return; }
+    const go = (i) => {
+      const before = s.config ? s.config.at : 0;
+      send(CONFIG_CMDS[i]);
+      setTimeout(() => {
+        const got = s.config && s.config.at > before && s.config.valid;
+        if (got || i + 1 >= CONFIG_CMDS.length || !canTalk()) {
+          if (!got) logConsole('info', 'ECU tidak membalas permintaan pengaturan. Tekan Baca ulang di tab Koneksi.');
+          done();
+          return;
+        }
+        go(i + 1);
+      }, 2000);
+    };
+    if (s.live) { stopLive(); afterQuiet(() => go(0)); } else go(0);
+  }
+
+  function bootEcu() {
+    if (!canTalk()) return;
+    s.booting = true;
+    stopLive();
+    afterQuiet(() => {
+      if (!canTalk()) { s.booting = false; return; }
+      send(IDENTITY);
+      setTimeout(() => requestConfig(() => {
+        s.booting = false;
+        if (canTalk() && !s.reading && !s.writeTest && !s.live) startLive();
+      }), 800);
+    });
   }
 
   function setEcu(on) {
@@ -705,8 +741,7 @@ nav.tabs svg { width: 23px; height: 23px; }
           renderLiveStatic();
         }, 1200);
       } else {
-        setTimeout(() => { if (canTalk() && !s.reading) send(IDENTITY); }, 800);
-        setTimeout(() => { if (canTalk() && !s.reading && !s.live) send(CONFIG); }, 1800);
+        setTimeout(bootEcu, 600);
       }
     }
     if (!on && was) {
@@ -726,12 +761,13 @@ nav.tabs svg { width: 23px; height: 23px; }
   function stopLive() {
     s.live = false; s.stalled = false; s.stallTries = 0; s.frameTimes = []; s.rate = 0;
     s.relinking = false; s.resumeLive = false;
+    s.stopRequestedAt = Date.now();
     clearTimeout(s.stopTimer);
     if (canTalk()) {
       s.stopping = { tries: 0 };
       const tick = () => {
         if (!s.stopping) return;
-        if (s.stopping.tries >= STOP_TRIES || !canTalk()) { s.stopping = null; return; }
+        if (s.stopping.tries >= STOP_TRIES || !canTalk()) { s.stopping = null; s.stopRequestedAt = Date.now(); return; }
         s.stopping.tries++;
         send(LIVE_STOP);
         s.stopTimer = setTimeout(tick, 200);
@@ -993,7 +1029,7 @@ nav.tabs svg { width: 23px; height: 23px; }
     const up = cmd.toUpperCase();
     setTimeout(() => {
       if (up === IDENTITY) { onLine('9616;JUKEN 5+ RT DEMO;FW 1.0.18'); return; }
-      if (up === CONFIG) {
+      if (up === '1606') {
         const t = ['9606', '1000', '0', '100', '257', '0', '1200', '1000', '60', '14', '16', '31', '0', '0', '80', '0', '9500', '10', '0', '85', '0', '0', '0', '0', '1', '1', '2', '3', '4', '5', '6', '7', '8', '0', '10', '0', '0', '0', '1000', '0'];
         onLine(t.slice(0, 20).join(';'));
         onLine(t.slice(20).join(';'));
@@ -1162,7 +1198,7 @@ nav.tabs svg { width: 23px; height: 23px; }
     const lb = $('#liveBtn');
     lb.textContent = s.live ? 'Stop live' : 'Mulai live';
     lb.className = 'btn' + (s.live ? '' : ' primary');
-    lb.disabled = !canTalk() || !!s.reading || !!s.writeTest;
+    lb.disabled = !canTalk() || !!s.reading || !!s.writeTest || s.booting;
     const gb = $('#logBtn');
     gb.textContent = s.logging ? 'Stop rekam' : 'Rekam';
     gb.className = 'btn' + (s.logging ? ' danger' : '');
@@ -1465,8 +1501,8 @@ nav.tabs svg { width: 23px; height: 23px; }
   document.querySelectorAll('#coreSel button').forEach((b) => b.addEventListener('click', () => { s.readCore = parseInt(b.dataset.core, 10); s.error = ''; setWriteResult('', ''); renderMaps(); }));
   $('#connectBtn').onclick = () => (s.bridge || s.bridgeState === 'connecting') ? disconnectBridge() : connectBridge();
   $('#demoBtn').onclick = () => s.demo ? stopDemo() : startDemo();
-  $('#cfgBtn').onclick = requestConfig;
-  $('#cfgFromMap').onclick = requestConfig;
+  $('#cfgBtn').onclick = () => requestConfig();
+  $('#cfgFromMap').onclick = () => requestConfig();
   $('#liveBtn').onclick = () => s.live ? stopLive() : startLive();
   $('#logBtn').onclick = () => s.logging ? stopLog() : startLog();
   $('#peakReset').onclick = () => { s.peak = 0; schedule(); };
