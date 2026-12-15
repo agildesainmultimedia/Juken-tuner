@@ -385,7 +385,7 @@ nav.tabs svg { width: 23px; height: 23px; }
 
 <script>
 (() => {
-  const PAGE_VERSION = '0.8';
+  const PAGE_VERSION = '0.9';
   const SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
   const RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
   const TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
@@ -524,7 +524,7 @@ nav.tabs svg { width: 23px; height: 23px; }
       s.frameTimes.push(now);
       while (s.frameTimes.length && now - s.frameTimes[0] > 3000) s.frameTimes.shift();
       if (s.frameTimes.length > 1) s.rate = (s.frameTimes.length - 1) / ((now - s.frameTimes[0]) / 1000);
-      if (!s.live && !s.stopping && !s.reading && !s.writeTest && !s.booting && !s.relinking && now - s.stopRequestedAt > 1500) {
+      if (!s.live && !s.stopping && !s.writeTest && !s.relinking && now - s.stopRequestedAt > 1500) {
         s.live = true;
         s.liveSince = now;
         s.stallTries = 0;
@@ -548,8 +548,8 @@ nav.tabs svg { width: 23px; height: 23px; }
       return;
     }
     logConsole('rx', line);
-    if (s.echoWait && line.includes(ECHO_REPLY)) { const cb = s.echoWait.cb; clearTimeout(s.echoWait.timer); s.echoWait = null; cb(true); return; }
-    if (s.stopping && line.includes(ACK)) { clearTimeout(s.stopTimer); s.stopping = null; s.stopRequestedAt = Date.now(); return; }
+    if (s.echoWait && line.toUpperCase().includes(ECHO_REPLY)) { const cb = s.echoWait.cb; clearTimeout(s.echoWait.timer); s.echoWait = null; cb(true); return; }
+    if (s.stopping && line.toUpperCase().includes(ACK)) { clearTimeout(s.stopTimer); s.stopping = null; s.stopRequestedAt = Date.now(); return; }
     if (s.cfgTokens && !/^(9601|9602|9603|9605|9606|9616|1A00|A603)(;|$)/.test(line)) { addConfigTokens(line); return; }
     if (s.cfgTokens) finishConfig();
     if (line === CONFIG_PREFIX || line.startsWith(CONFIG_PREFIX + ';')) { startConfig(line); return; }
@@ -704,19 +704,18 @@ nav.tabs svg { width: 23px; height: 23px; }
     if (!canTalk() || s.reading || s.writeTest) { done(); return; }
     const go = (i) => {
       const before = s.config ? s.config.at : 0;
-      send(CONFIG_CMDS[i]);
+      send(CONFIG_CMDS[Math.min(i, CONFIG_CMDS.length - 1)]);
       setTimeout(() => {
         const got = s.config && s.config.at > before && s.config.valid;
-        if (got || i + 1 >= CONFIG_CMDS.length || !canTalk()) {
+        if (got || i >= 3 || !canTalk()) {
           if (!got) logConsole('info', 'ECU tidak membalas permintaan pengaturan. Tekan Baca ulang di tab Koneksi.');
           done();
           return;
         }
         go(i + 1);
-      }, 2000);
+      }, 1500);
     };
-    stopLive();
-    afterQuiet(() => setTimeout(() => go(0), 150));
+    go(0);
   }
 
   function echoHandshake(cb) {
@@ -742,7 +741,12 @@ nav.tabs svg { width: 23px; height: 23px; }
       send(IDENTITY);
       setTimeout(() => requestConfig(() => {
         s.booting = false;
-        if (canTalk() && !s.reading && !s.writeTest) startLive();
+        if (!canTalk() || s.reading || s.writeTest) return;
+        if (Date.now() - s.lastFrameAt < 1500) {
+          if (!s.live) { s.live = true; s.liveSince = Date.now(); logConsole('info', 'Live data mengalir. Pengawas data aktif.'); renderLiveStatic(); }
+        } else {
+          startLive();
+        }
       }), 1000);
     });
   }
@@ -893,7 +897,7 @@ nav.tabs svg { width: 23px; height: 23px; }
     s.readCoreActive = core;
     s.queue = specs.slice();
     s.backupAfter = backup;
-    if (s.live) { stopLive(); afterQuiet(nextMap); } else nextMap();
+    nextMap();
   }
   function nextMap() {
     if (!s.queue.length) {
@@ -1001,6 +1005,7 @@ nav.tabs svg { width: 23px; height: 23px; }
   function finishWriteTest(ok, msg) {
     s.token++;
     s.writeTest = null;
+    setTimeout(() => { if (canTalk() && !s.live && !s.reading) startLive(); }, 600);
     setWriteResult(ok ? 'ok' : 'fail', msg);
     logConsole('info', 'Tes tulis: ' + msg);
     renderMaps();
@@ -1586,7 +1591,7 @@ nav.tabs svg { width: 23px; height: 23px; }
     $('#cmdInput').value = '';
     if (!cmd) return;
     const op = cmd.split(';')[0];
-    if (!(op.length === 4 && op.startsWith('16'))) { logConsole('info', 'Diblokir: konsol hanya mengizinkan perintah baca (16xx).'); return; }
+    if (!((op.length === 4 && op.startsWith('16')) || op === ECHO)) { logConsole('info', 'Diblokir: konsol hanya mengizinkan perintah baca (16xx) dan sapaan 1B00.'); return; }
     if (!canTalk()) { logConsole('info', 'ECU belum terhubung.'); return; }
     send(cmd);
   };
