@@ -261,6 +261,7 @@ nav.tabs svg { width: 23px; height: 23px; }
   <div class="panel hidden" id="needConfig">
     <p style="margin:0 0 10px;font-weight:600">Pengaturan ECU belum terbaca.</p>
     <p class="muted" style="margin:0 0 12px">Slot memori tiap map ada di pengaturan ECU. Tanpa itu, map tidak bisa dibaca dari tempat yang benar.</p>
+    <p class="muted" style="margin:0 0 12px">Catatan: membaca pengaturan membuat live data ECU 5++ berhenti sampai kontak dimatikan-nyalakan. Cukup sekali, hasilnya disimpan.</p>
     <button class="btn primary" id="cfgFromMap">Baca pengaturan ECU</button>
   </div>
   <button class="btn primary" id="readAll" disabled>Baca semua map core ini dan simpan backup</button>
@@ -385,7 +386,7 @@ nav.tabs svg { width: 23px; height: 23px; }
 
 <script>
 (() => {
-  const PAGE_VERSION = '0.10';
+  const PAGE_VERSION = '0.11';
   const SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
   const RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
   const TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
@@ -424,6 +425,7 @@ nav.tabs svg { width: 23px; height: 23px; }
   ];
   const FIELD_NAMES = ['Sinkron', 'TPS (%)', 'Aki', 'Core aktif', 'RPM', 'Suhu mesin EOT ×10', 'Koreksi fuel', 'AFR', 'Base map', 'Injector timing', 'Pengapian ×10', 'MAP (ADC)', 'Suhu udara (tanpa sensor)'];
   const BACKUP_KEY = 'juken.backups';
+  const CONFIG_KEY = 'juken.config';
 
   const $ = (q) => document.querySelector(q);
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
@@ -595,7 +597,8 @@ nav.tabs svg { width: 23px; height: 23px; }
       activeCore: t[24] === '0' ? 1 : 2,
       shift: t[14], decFuel: t[15], limiter: t[16], dwell: t[17], decTime: t[34]
     };
-    logConsole('info', valid ? `Pengaturan ECU terbaca (${t.length} field).` : `Pengaturan ECU terbaca tapi formatnya tidak sesuai dugaan (${t.length} field). Kirim screenshot Data mentah di tab Koneksi.`);
+    if (valid) { try { localStorage.setItem(CONFIG_KEY, JSON.stringify(s.config)); } catch (e) { s.error = ''; } }
+    logConsole('info', valid ? `Pengaturan ECU terbaca dan disimpan (${t.length} field).` : `Pengaturan ECU terbaca tapi formatnya tidak sesuai dugaan (${t.length} field). Kirim screenshot Data mentah di tab Koneksi.`);
     renderConn();
     renderMaps();
   }
@@ -735,17 +738,27 @@ nav.tabs svg { width: 23px; height: 23px; }
     tick();
   }
 
+  function loadSavedConfig() {
+    if (s.config || s.demo) return;
+    try {
+      const c = JSON.parse(localStorage.getItem(CONFIG_KEY) || 'null');
+      if (c && c.valid) { s.config = c; logConsole('info', 'Pengaturan ECU diambil dari simpanan. Tekan Baca ulang di tab Koneksi kalau slot map berubah.'); }
+    } catch (e) { s.config = null; }
+  }
+
   function bootEcu() {
     if (!canTalk()) return;
     s.booting = true;
+    loadSavedConfig();
     echoHandshake(() => {
       if (!canTalk()) { s.booting = false; return; }
       send(IDENTITY);
-      setTimeout(() => requestConfig(() => {
+      setTimeout(() => {
+        if (s.demo && !s.config) { requestConfig(() => { s.booting = false; startLive(); }); return; }
         s.booting = false;
-        if (!canTalk() || s.reading || s.writeTest) return;
-        startLive();
-      }), 1000);
+        if (Date.now() - s.lastFrameAt > 1500 && canTalk() && !s.reading && !s.writeTest) startLive();
+        renderAll();
+      }, 1200);
     });
   }
 
@@ -1602,12 +1615,12 @@ nav.tabs svg { width: 23px; height: 23px; }
   document.querySelectorAll('#coreSel button').forEach((b) => b.addEventListener('click', () => { s.readCore = parseInt(b.dataset.core, 10); s.error = ''; setWriteResult('', ''); renderMaps(); }));
   $('#connectBtn').onclick = () => (s.bridge || s.bridgeState === 'connecting') ? disconnectBridge() : connectBridge();
   $('#demoBtn').onclick = () => s.demo ? stopDemo() : startDemo();
-  $('#cfgBtn').onclick = () => requestConfig();
+  $('#cfgBtn').onclick = () => { if (confirm('Membaca pengaturan akan menghentikan live data ECU sampai kontak dimatikan-nyalakan. Lanjutkan?')) requestConfig(); };
   $('#cfgFromMap').onclick = () => requestConfig();
   $('#liveBtn').onclick = () => s.live ? stopLive() : startLive();
   $('#logBtn').onclick = () => s.logging ? stopLog() : startLog();
   $('#peakReset').onclick = () => { s.peak = 0; schedule(); };
-  $('#readAll').onclick = () => readMaps(MAPS, true);
+  $('#readAll').onclick = () => { if (s.demo || confirm('Membaca map kemungkinan menghentikan live data ECU 5++ sampai kontak dimatikan-nyalakan. Lanjutkan?')) readMaps(MAPS, true); };
   $('#writeTestBtn').onclick = startWriteTest;
   $('#saveBackup').onclick = saveBackup;
   $('#importBtn').onclick = () => $('#importFile').click();
