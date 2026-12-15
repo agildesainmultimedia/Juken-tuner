@@ -3,171 +3,210 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14171C">
+<meta name="theme-color" content="#030405">
 <title>Juken Tuner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --asphalt: #14171C;
-  --carbon: #1D2229;
-  --steel: #2E353F;
-  --fog: #8C95A3;
-  --bone: #ECE7DC;
-  --ignition: #FF6A1A;
-  --coolant: #3CC6B8;
-  --redline: #F0353F;
-  --cond: 'Barlow Condensed', system-ui, sans-serif;
-  --text: 'Barlow', system-ui, sans-serif;
-  --tabbar: 64px;
+  --void: #030405;
+  --panel: #0A0D0C;
+  --panel-2: #0F1412;
+  --line: rgba(120, 255, 170, 0.10);
+  --line-strong: rgba(120, 255, 170, 0.22);
+  --text: #EEF5EF;
+  --dim: #7D8A83;
+  --volt: #F7E733;
+  --neon: #3DFF8F;
+  --danger: #FF4D5E;
+  --grad: linear-gradient(100deg, #F7E733 0%, #9BF55C 50%, #3DFF8F 100%);
+  --glow-neon: 0 0 18px rgba(61, 255, 143, 0.35);
+  --glow-volt: 0 0 18px rgba(247, 231, 51, 0.30);
+  --font: 'Gotham', 'Montserrat', system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --tabbar: 66px;
+  --r-lg: 18px;
+  --r-md: 12px;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; background: var(--asphalt); color: var(--bone); font-family: var(--text); font-size: 15px; }
-body { padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom)); }
+html, body { margin: 0; color: var(--text); font-family: var(--font); font-size: 15px; background: var(--void); }
+body {
+  min-height: 100vh;
+  padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(120% 60% at 85% -10%, rgba(247, 231, 51, 0.10), transparent 60%),
+    radial-gradient(100% 50% at 0% 0%, rgba(61, 255, 143, 0.10), transparent 55%),
+    radial-gradient(rgba(120, 255, 170, 0.07) 1px, transparent 1.2px) 0 0 / 14px 14px,
+    var(--void);
+  background-attachment: fixed;
+}
 button { font: inherit; color: inherit; }
-button:focus-visible, input:focus-visible { outline: 2px solid var(--ignition); outline-offset: 2px; }
-.num { font-family: var(--cond); font-variant-numeric: tabular-nums; }
-.screen { display: none; padding: calc(12px + env(safe-area-inset-top)) 20px 32px; max-width: 560px; margin: 0 auto; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+.num { font-family: var(--font); font-variant-numeric: tabular-nums; }
+.screen { display: none; padding: calc(14px + env(safe-area-inset-top)) 20px 32px; max-width: 560px; margin: 0 auto; }
 .screen.active { display: block; }
-.stack > * + * { margin-top: 20px; }
+.stack > * + * { margin-top: 18px; }
+.hidden { display: none !important; }
 
 .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.head h1 { font-family: var(--cond); font-weight: 800; font-size: 44px; line-height: 1; margin: 0; letter-spacing: -0.5px; }
-.head p { margin: 4px 0 0; color: var(--fog); font-size: 13px; font-weight: 500; }
-.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--fog); white-space: nowrap; padding-top: 10px; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--steel); flex: none; }
-.dot.on { background: var(--coolant); }
-.chip.on { color: var(--coolant); }
-.chip.bad { color: var(--redline); }
-.chip.bad .dot { background: var(--redline); }
-.demo-flag { display: none; margin-left: 8px; font-size: 12px; font-weight: 600; color: var(--asphalt); background: var(--ignition); border-radius: 4px; padding: 2px 6px; vertical-align: middle; }
+.head h1 { font-weight: 800; font-size: 34px; line-height: 1.05; margin: 0; letter-spacing: -0.8px; }
+.head p { margin: 6px 0 0; color: var(--dim); font-size: 13px; font-weight: 500; line-height: 1.45; }
+.demo-flag { display: none; margin-left: 10px; font-size: 11px; font-weight: 700; color: var(--void); background: var(--grad); border-radius: 999px; padding: 3px 9px; vertical-align: middle; letter-spacing: 0; }
 body.demo .demo-flag { display: inline-block; }
+.chip { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--dim); white-space: nowrap; margin-top: 8px; padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line); background: rgba(10, 13, 12, 0.7); }
+.chip.on { color: var(--neon); border-color: rgba(61, 255, 143, 0.35); box-shadow: var(--glow-neon); }
+.chip.bad { color: var(--danger); border-color: rgba(255, 77, 94, 0.4); box-shadow: 0 0 16px rgba(255, 77, 94, 0.3); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #26302B; flex: none; }
+.dot.on { background: var(--neon); box-shadow: 0 0 8px var(--neon); }
+.chip.bad .dot { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
 
-.btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--steel); background: var(--carbon); color: var(--bone); font-weight: 600; font-size: 16px; cursor: pointer; }
-.btn.primary { background: var(--ignition); border-color: transparent; color: var(--asphalt); }
-.btn.danger { color: var(--redline); border-color: rgba(240,53,63,.5); }
-.btn:disabled { opacity: .35; cursor: default; }
-.btn:active:not(:disabled) { opacity: .7; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; padding: 0 16px; border-radius: var(--r-md); border: 1px solid var(--line-strong); background: rgba(15, 20, 18, 0.85); color: var(--text); font-weight: 700; font-size: 15px; cursor: pointer; transition: box-shadow .2s, opacity .2s; }
+.btn.primary { background: var(--grad); border-color: transparent; color: #05110A; box-shadow: 0 6px 24px rgba(155, 245, 92, 0.25); }
+.btn.danger { color: var(--danger); border-color: rgba(255, 77, 94, 0.45); }
+.btn:disabled { opacity: .3; cursor: default; box-shadow: none; }
+.btn:active:not(:disabled) { opacity: .75; }
 .row { display: flex; gap: 12px; }
-.link { background: none; border: 0; color: var(--ignition); font-weight: 600; font-size: 14px; padding: 8px 0; cursor: pointer; }
-.link:disabled { color: var(--steel); }
-.panel { background: var(--carbon); border-radius: 14px; padding: 16px; }
-.muted { color: var(--fog); font-size: 13px; font-weight: 500; line-height: 1.45; }
-.error { border: 1px solid rgba(240,53,63,.6); border-radius: 12px; padding: 14px; display: none; }
+.link { background: none; border: 0; color: var(--volt); font-weight: 700; font-size: 14px; padding: 8px 0; cursor: pointer; }
+.link:disabled { color: #3A4540; }
+.panel { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px; }
+.muted { color: var(--dim); font-size: 13px; font-weight: 500; line-height: 1.5; }
+.error { border: 1px solid rgba(255, 77, 94, 0.5); background: rgba(255, 77, 94, 0.06); border-radius: var(--r-md); padding: 14px; display: none; color: #FFC9CF; }
 .error.show { display: block; }
+h3 { font-size: 16px; font-weight: 700; margin: 0 0 10px; }
 
 .gauge-wrap { position: relative; width: 100%; max-width: 360px; margin: 0 auto -12%; aspect-ratio: 1; }
 #gauge { width: 100%; height: 100%; display: block; }
-.gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 16px; pointer-events: none; }
-#rpm { font-family: var(--cond); font-weight: 700; font-size: 76px; line-height: 1; font-variant-numeric: tabular-nums; }
-#rpm.red { color: var(--redline); }
-.peak { display: flex; align-items: baseline; gap: 8px; }
-.peak b { font-family: var(--cond); font-weight: 600; font-size: 22px; font-variant-numeric: tabular-nums; }
-.peak b.red { color: var(--redline); }
+.gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 14px; pointer-events: none; }
+#rpm { font-weight: 800; font-size: 68px; line-height: 1; letter-spacing: -2px; font-variant-numeric: tabular-nums; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 14px rgba(155, 245, 92, 0.45)); }
+#rpm.red { background: none; color: var(--danger); filter: drop-shadow(0 0 16px rgba(255, 77, 94, 0.6)); }
+.gauge-center .muted { margin-top: 6px; font-size: 12px; }
+.peak { display: flex; align-items: baseline; gap: 10px; }
+.peak b { font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; color: var(--volt); text-shadow: 0 0 12px rgba(247, 231, 51, 0.35); }
+.peak b.red { color: var(--danger); text-shadow: 0 0 12px rgba(255, 77, 94, 0.45); }
 .peak .spacer { flex: 1; }
 
-.readouts { display: flex; background: var(--carbon); border-radius: 14px; padding: 16px 0; }
+.readouts { display: flex; border-radius: var(--r-lg); padding: 18px 0; border: 1px solid transparent; background: linear-gradient(180deg, var(--panel-2), var(--panel)) padding-box, linear-gradient(120deg, rgba(247, 231, 51, 0.55), rgba(61, 255, 143, 0.15) 45%, rgba(61, 255, 143, 0.55)) border-box; box-shadow: 0 0 30px rgba(61, 255, 143, 0.08); }
 .readout { flex: 1; padding: 0 14px; min-width: 0; }
-.readout + .readout { border-left: 1px solid var(--steel); }
-.readout .label { color: var(--fog); font-size: 13px; font-weight: 500; white-space: nowrap; }
-.readout .val { font-family: var(--cond); font-weight: 700; font-size: 36px; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.readout .unit { color: var(--fog); font-size: 13px; margin-left: 2px; }
-.bar { height: 4px; border-radius: 2px; background: var(--steel); overflow: hidden; margin-top: 6px; }
-.bar i { display: block; height: 100%; width: 0; background: var(--ignition); }
+.readout + .readout { border-left: 1px solid var(--line); }
+.readout .label { color: var(--dim); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.readout .val { font-weight: 800; font-size: 30px; line-height: 1.2; letter-spacing: -0.8px; font-variant-numeric: tabular-nums; }
+.readout .unit { color: var(--dim); font-size: 12px; font-weight: 600; margin-left: 3px; }
+.bar { height: 4px; border-radius: 2px; background: #141B17; overflow: hidden; margin-top: 8px; }
+.bar i { display: block; height: 100%; width: 0; background: var(--grad); box-shadow: 0 0 10px rgba(155, 245, 92, 0.6); }
 
-.strips { display: grid; grid-template-columns: 1fr 1fr; background: var(--carbon); border-radius: 14px; overflow: hidden; }
-.strip { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 13px 14px; border-bottom: 1px solid var(--steel); }
-.strip:nth-child(odd) { border-right: 1px solid var(--steel); }
-.strip span { color: var(--fog); font-size: 13px; font-weight: 500; }
-.strip b { font-family: var(--cond); font-weight: 600; font-size: 21px; font-variant-numeric: tabular-nums; }
-.strip b.red { color: var(--redline); }
-.strip b.warn { color: var(--ignition); }
+.strips { display: grid; grid-template-columns: 1fr 1fr; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); background: linear-gradient(180deg, var(--panel-2), var(--panel)); }
+.strip { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 14px; border-bottom: 1px solid var(--line); }
+.strip:nth-child(odd) { border-right: 1px solid var(--line); }
+.strip:nth-last-child(-n+2) { border-bottom: 0; }
+.strip span { color: var(--dim); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.strip b { white-space: nowrap; }
+.strip b { font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+.strip b.red { color: var(--danger); text-shadow: 0 0 10px rgba(255, 77, 94, 0.5); }
+.strip b.warn { color: var(--volt); text-shadow: var(--glow-volt); }
 
-.chain { display: flex; align-items: flex-start; padding: 8px 0; }
+.chain { display: flex; align-items: flex-start; padding: 6px 0; }
 .node { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-.node .ring { width: 64px; height: 64px; border-radius: 50%; background: var(--carbon); border: 2px solid var(--steel); display: flex; align-items: center; justify-content: center; color: var(--fog); }
-.node.on .ring { border-color: var(--coolant); color: var(--bone); }
-.node strong { font-size: 14px; font-weight: 600; }
-.node small { font-size: 13px; color: var(--fog); font-weight: 500; }
-.node.on small { color: var(--coolant); }
+.node .ring { width: 64px; height: 64px; border-radius: 50%; background: var(--panel); border: 1.5px solid #1E2723; display: flex; align-items: center; justify-content: center; color: var(--dim); transition: box-shadow .3s, border-color .3s; }
+.node.on .ring { border-color: var(--neon); color: var(--text); box-shadow: var(--glow-neon), inset 0 0 14px rgba(61, 255, 143, 0.15); }
+.node strong { font-size: 13px; font-weight: 700; }
+.node small { font-size: 12px; color: var(--dim); font-weight: 500; }
+.node.on small { color: var(--neon); }
 .wire { width: 24px; height: 64px; display: flex; align-items: center; flex: none; }
-.wire i { display: block; width: 100%; border-top: 2px dashed var(--steel); }
-.wire.on i { border-top-style: solid; border-color: var(--coolant); }
+.wire i { display: block; width: 100%; border-top: 2px dotted #26302B; }
+.wire.on i { border: 0; height: 3px; border-radius: 2px; background: var(--grad); box-shadow: 0 0 10px rgba(155, 245, 92, 0.9); }
 
-.mapcard { background: var(--carbon); border-radius: 16px; padding: 16px; }
+.mapcard { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px; }
 .mapcard + .mapcard { margin-top: 12px; }
-.mapcard h2 { margin: 0; font-size: 19px; font-weight: 700; }
+.mapcard h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
 .mapcard .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.mapcard .time { color: var(--coolant); font-size: 13px; font-weight: 500; }
-.thumb { margin-top: 12px; height: 84px; border-radius: 8px; overflow: hidden; background: var(--steel); cursor: pointer; display: block; width: 100%; border: 0; padding: 0; }
+.mapcard .time { color: var(--neon); font-size: 12px; font-weight: 600; }
+.thumb { margin-top: 14px; height: 84px; border-radius: 10px; overflow: hidden; background: #0E1311; cursor: pointer; display: block; width: 100%; border: 0; padding: 0; box-shadow: 0 0 22px rgba(155, 245, 92, 0.12); }
 .thumb canvas { width: 100%; height: 100%; display: block; }
-.thumb.empty { background: none; border: 1px dashed var(--steel); display: flex; align-items: center; justify-content: center; color: var(--fog); font-size: 13px; cursor: default; }
-.progress { margin-top: 12px; }
-.progress .track { height: 6px; border-radius: 3px; background: var(--steel); overflow: hidden; }
-.progress .track i { display: block; height: 100%; background: var(--ignition); width: 0; }
-.mapcard .row { margin-top: 12px; }
+.thumb.empty { background: none; border: 1px dashed #24302A; display: flex; align-items: center; justify-content: center; color: var(--dim); font-size: 13px; cursor: default; box-shadow: none; }
+.progress { margin-top: 14px; }
+.progress .track { height: 6px; border-radius: 3px; background: #141B17; overflow: hidden; }
+.progress .track i { display: block; height: 100%; background: var(--grad); width: 0; box-shadow: 0 0 10px rgba(155, 245, 92, 0.7); }
+.mapcard .row { margin-top: 14px; }
 
-#gridView { position: fixed; inset: 0; background: var(--asphalt); z-index: 20; display: none; flex-direction: column; }
+#gridView { position: fixed; inset: 0; background: var(--void); z-index: 20; display: none; flex-direction: column; }
 #gridView.open { display: flex; }
-.gridbar { display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; border-bottom: 1px solid var(--steel); }
-.gridbar h2 { flex: 1; margin: 0; font-family: var(--cond); font-size: 26px; font-weight: 700; }
+.gridbar { display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 14px 10px; border-bottom: 1px solid var(--line); background: rgba(10, 13, 12, 0.92); }
+.gridbar h2 { flex: 1; margin: 0; font-size: 18px; font-weight: 800; text-align: center; }
 .gridscroll { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; }
-table.grid { border-collapse: separate; border-spacing: 1px; font-family: var(--cond); font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; }
-.grid th { position: sticky; background: var(--carbon); color: var(--fog); font-weight: 600; min-width: 48px; height: 30px; z-index: 1; }
+table.grid { border-collapse: separate; border-spacing: 1px; font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; }
+.grid th { position: sticky; background: #0B0F0D; color: var(--dim); font-weight: 600; min-width: 50px; height: 30px; z-index: 1; padding: 0 4px; }
 .grid thead th { top: 0; }
 .grid tbody th { left: 0; }
-.grid thead th:first-child { left: 0; z-index: 2; }
-.grid th.act { background: var(--bone); color: var(--asphalt); }
-.grid td { min-width: 50px; height: 30px; text-align: center; color: var(--asphalt); cursor: pointer; }
-.grid.has-sel td { opacity: .55; }
+.grid thead th:first-child { left: 0; z-index: 2; font-size: 10px; }
+.grid th.act { background: var(--grad); color: #05110A; }
+.grid td { min-width: 52px; height: 30px; text-align: center; color: #05110A; cursor: pointer; }
+.grid.has-sel td { opacity: .4; }
 .grid.has-sel td.cross { opacity: 1; }
-.grid td.sel { outline: 2px solid var(--bone); outline-offset: -2px; opacity: 1; }
-.selbar { display: flex; align-items: center; gap: 22px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--carbon); min-height: 70px; }
-.selbar .f span { display: block; color: var(--fog); font-size: 13px; font-weight: 500; }
-.selbar .f b { font-family: var(--cond); font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.grid td.sel { outline: 2px solid #fff; outline-offset: -2px; opacity: 1; box-shadow: 0 0 14px rgba(255, 255, 255, 0.6); position: relative; z-index: 1; }
+.grid td.live { box-shadow: inset 0 0 0 3px var(--void), inset 0 0 0 5px var(--neon), 0 0 16px var(--neon); opacity: 1; position: relative; z-index: 1; }
+.selbar { display: flex; align-items: center; gap: 24px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: rgba(10, 13, 12, 0.95); border-top: 1px solid var(--line); min-height: 72px; }
+.selbar .f span { display: block; color: var(--dim); font-size: 12px; font-weight: 600; }
+.selbar .f b { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.selbar .f:last-child b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
-.list { background: var(--carbon); border-radius: 14px; overflow: hidden; }
-.item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--steel); }
+.list { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
 .item:last-child { border-bottom: 0; }
-.item .name { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.item button { background: none; border: 0; font-weight: 600; font-size: 14px; color: var(--ignition); cursor: pointer; padding: 6px 2px; }
-.item button.del { color: var(--fog); }
-.found { width: 100%; background: none; border: 0; text-align: left; cursor: pointer; }
-.found .name strong { display: block; font-size: 16px; font-weight: 600; }
-.found .name small { color: var(--fog); font-size: 13px; }
-.bars { display: flex; align-items: flex-end; gap: 2px; }
-.bars i { display: block; width: 4px; border-radius: 1px; background: var(--steel); }
-.bars i.on { background: var(--coolant); }
-h3 { font-size: 17px; font-weight: 600; margin: 0 0 10px; }
+.item .name { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item button { background: none; border: 0; font-weight: 700; font-size: 13px; color: var(--volt); cursor: pointer; padding: 6px 2px; }
+.item button.del { color: var(--dim); }
 
-.seg { display: flex; background: var(--carbon); border-radius: 9px; padding: 2px; }
-.seg button { flex: 1; border: 0; background: none; padding: 8px; border-radius: 7px; font-weight: 600; font-size: 14px; color: var(--fog); cursor: pointer; }
-.seg button.on { background: var(--steel); color: var(--bone); }
-.console { background: var(--carbon); border-radius: 14px; padding: 14px; height: 52vh; overflow: auto; font-family: ui-monospace, Menlo, monospace; font-size: 12px; line-height: 1.5; }
+.seg { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg button { flex: 1; border: 0; background: none; padding: 9px; border-radius: 999px; font-weight: 700; font-size: 13px; color: var(--dim); cursor: pointer; }
+.seg button.on { background: var(--grad); color: #05110A; box-shadow: 0 0 16px rgba(155, 245, 92, 0.3); }
+.console { background: #050807; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; height: 52vh; overflow: auto; font-family: var(--mono); font-size: 12px; line-height: 1.55; }
 .console div { white-space: pre-wrap; word-break: break-all; }
-.console .tx { color: var(--ignition); }
-.console .rx { color: var(--bone); }
-.console .info { color: var(--coolant); }
+.console .tx { color: var(--volt); }
+.console .rx { color: #CFE8D8; }
+.console .info { color: var(--neon); }
 .cmd { display: flex; gap: 10px; }
-.cmd input { flex: 1; min-width: 0; height: 48px; border-radius: 10px; border: 1px solid var(--steel); background: var(--carbon); color: var(--bone); padding: 0 14px; font-family: ui-monospace, Menlo, monospace; font-size: 15px; text-transform: uppercase; }
-.cmd .btn { width: 96px; flex: none; }
-.stats { display: flex; background: var(--carbon); border-radius: 14px; padding: 14px 0; }
+.cmd input { flex: 1; min-width: 0; height: 52px; border-radius: var(--r-md); border: 1px solid var(--line-strong); background: var(--panel); color: var(--text); padding: 0 14px; font-family: var(--mono); font-size: 15px; text-transform: uppercase; }
+.cmd .btn { width: 100px; flex: none; }
+.stats { display: flex; border: 1px solid var(--line); background: linear-gradient(180deg, var(--panel-2), var(--panel)); border-radius: var(--r-lg); padding: 16px 0; }
 .stats > div { flex: 1; padding: 0 14px; }
-.stats > div + div { border-left: 1px solid var(--steel); }
-.stats span { display: block; color: var(--fog); font-size: 13px; font-weight: 500; }
-.stats b { font-family: var(--cond); font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stats > div + div { border-left: 1px solid var(--line); }
+.stats span { display: block; color: var(--dim); font-size: 12px; font-weight: 600; }
+.stats b { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .fields .item { padding: 10px 14px; }
-.fields .idx { width: 26px; color: var(--fog); font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
-.fields .lbl { flex: 1; font-size: 13px; font-weight: 500; }
-.fields .lbl.unknown { color: var(--ignition); }
-.fields .v { font-family: ui-monospace, Menlo, monospace; font-weight: 600; font-size: 15px; }
+.fields .idx { width: 26px; color: var(--dim); font-family: var(--mono); font-size: 12px; }
+.fields .lbl { flex: 1; font-size: 13px; font-weight: 600; }
+.fields .lbl.unknown { color: var(--volt); }
+.fields .v { font-family: var(--mono); font-weight: 600; font-size: 14px; color: var(--neon); }
 
-nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; background: var(--asphalt); border-top: 1px solid var(--steel); padding-bottom: env(safe-area-inset-bottom); }
-nav.tabs button { flex: 1; height: var(--tabbar); border: 0; background: none; color: var(--fog); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 600; cursor: pointer; }
-nav.tabs button.on { color: var(--ignition); }
-nav.tabs svg { width: 24px; height: 24px; }
-.hidden { display: none !important; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; margin-top: 12px; }
+.kv span { color: var(--dim); font-size: 12px; font-weight: 600; }
+.kv b { font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; }
+.kv b.hl { color: var(--neon); text-shadow: 0 0 10px rgba(61, 255, 143, 0.4); }
+details.raw { margin-top: 14px; }
+details.raw summary { color: var(--dim); font-size: 13px; font-weight: 600; cursor: pointer; }
+details.raw pre { white-space: pre-wrap; word-break: break-all; font-family: var(--mono); font-size: 11px; color: var(--dim); margin: 8px 0 0; }
+.coresel { display: flex; gap: 10px; }
+.coresel button { flex: 1; min-height: 62px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--panel); color: var(--dim); font-weight: 800; font-size: 16px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.coresel button small { font-size: 11px; font-weight: 600; }
+.coresel button.on { color: var(--text); border: 1px solid transparent; background: linear-gradient(var(--panel-2), var(--panel-2)) padding-box, var(--grad) border-box; box-shadow: 0 0 22px rgba(155, 245, 92, 0.18); }
+.coresel button.active-core small { color: var(--neon); }
+.coresel button:disabled { opacity: .35; }
+.wt-result { margin-top: 12px; font-size: 14px; font-weight: 600; line-height: 1.5; }
+.wt-result.ok { color: var(--neon); text-shadow: 0 0 10px rgba(61, 255, 143, 0.35); }
+.wt-result.fail { color: var(--danger); }
+.badge { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin-left: 8px; vertical-align: middle; border: 1px solid var(--volt); color: var(--volt); }
+
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; background: rgba(3, 4, 5, 0.88); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav.tabs button { position: relative; flex: 1; height: var(--tabbar); border: 0; background: none; color: #56635C; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 10px; font-weight: 700; cursor: pointer; }
+nav.tabs button.on { color: var(--text); }
+nav.tabs button.on svg { color: var(--neon); filter: drop-shadow(0 0 6px rgba(61, 255, 143, 0.8)); }
+nav.tabs button.on::before { content: ''; position: absolute; top: -1px; left: 28%; right: 28%; height: 2px; border-radius: 2px; background: var(--grad); box-shadow: 0 0 10px rgba(155, 245, 92, 0.9); }
+nav.tabs svg { width: 23px; height: 23px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
 </style>
 </head>
 <body>
@@ -182,7 +221,7 @@ nav.tabs svg { width: 24px; height: 24px; }
   </div>
   <div class="gauge-wrap">
     <canvas id="gauge" aria-hidden="true"></canvas>
-    <div class="gauge-center" role="img" aria-live="off" id="gaugeLabel">
+    <div class="gauge-center" role="img" id="gaugeLabel">
       <span id="rpm">0</span>
       <span class="muted">rpm, skala ×1000</span>
     </div>
@@ -196,7 +235,7 @@ nav.tabs svg { width: 24px; height: 24px; }
   <div class="readouts">
     <div class="readout"><div class="label">Bukaan gas</div><div><span class="val" id="r-tps">0</span><span class="unit">%</span></div><div class="bar"><i id="b-tps"></i></div></div>
     <div class="readout"><div class="label">AFR</div><div><span class="val" id="r-afr">-</span></div><div class="bar"><i id="b-afr"></i></div></div>
-    <div class="readout"><div class="label">Pengapian</div><div><span class="val" id="r-ign">-</span><span class="unit">°</span></div><div class="bar"><i id="b-ign" style="background:var(--coolant)"></i></div></div>
+    <div class="readout"><div class="label">Pengapian</div><div><span class="val" id="r-ign">-</span><span class="unit">°</span></div><div class="bar"><i id="b-ign"></i></div></div>
   </div>
   <div class="strips" id="strips"></div>
   <div>
@@ -212,12 +251,27 @@ nav.tabs svg { width: 24px; height: 24px; }
   <div class="head">
     <div>
       <h1>Map<span class="demo-flag">Demo</span></h1>
-      <p>Versi ini hanya membaca. Menulis ke ECU belum dibuka.</p>
+      <p id="mapSub">Pilih core yang mau dibaca.</p>
     </div>
   </div>
-  <button class="btn primary" id="readAll" disabled>Baca semua map dan simpan backup</button>
+  <div class="coresel" id="coreSel">
+    <button data-core="1"><span>Core 1</span><small>-</small></button>
+    <button data-core="2"><span>Core 2</span><small>-</small></button>
+  </div>
+  <div class="panel hidden" id="needConfig">
+    <p style="margin:0 0 10px;font-weight:600">Pengaturan ECU belum terbaca.</p>
+    <p class="muted" style="margin:0 0 12px">Slot memori tiap map ada di pengaturan ECU. Tanpa itu, map tidak bisa dibaca dari tempat yang benar.</p>
+    <button class="btn primary" id="cfgFromMap">Baca pengaturan ECU</button>
+  </div>
+  <button class="btn primary" id="readAll" disabled>Baca semua map core ini dan simpan backup</button>
   <div class="error" id="mapError"></div>
   <div id="mapCards"></div>
+  <div class="panel" id="writeTest">
+    <h3>Tes tulis aman</h3>
+    <p class="muted" style="margin:0">Mengirim ulang baris bukaan gas 0% dari Fuel Map core terpilih dengan nilai yang persis sama seperti hasil baca, lalu membacanya lagi untuk dicocokkan. Isi map tidak berubah. Tes ini memastikan format tulis diterima ECU sebelum fitur ubah map dibuka.</p>
+    <div style="margin-top:12px"><button class="btn" id="writeTestBtn" disabled>Jalankan tes tulis</button></div>
+    <div class="wt-result" id="wtResult"></div>
+  </div>
 </section>
 
 <section class="screen stack" id="tab-conn">
@@ -234,14 +288,21 @@ nav.tabs svg { width: 24px; height: 24px; }
     <div class="wire" id="w-2"><i></i></div>
     <div class="node" id="n-ecu"><div class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h3l2-3h5l1 2h3v3h2v4h-2v3h-5l-2 2H7v-5H4z"/></svg></div><strong>ECU Juken</strong><small>Menunggu</small></div>
   </div>
-  <div class="stack" style="--gap:10px">
+  <div class="stack">
     <button class="btn primary" id="connectBtn">Hubungkan bridge</button>
-    <button class="btn hidden" id="identityBtn">Baca identitas ECU</button>
     <button class="btn" id="demoBtn">Coba mode demo</button>
   </div>
   <div class="panel hidden" id="identityPanel">
     <div class="muted">Identitas ECU</div>
     <div class="num" style="font-size:22px;font-weight:600" id="identity"></div>
+  </div>
+  <div class="panel hidden" id="cfgPanel">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+      <strong style="font-size:17px">Pengaturan ECU</strong>
+      <button class="link" id="cfgBtn">Baca ulang</button>
+    </div>
+    <div id="cfgBody" class="muted" style="margin-top:8px">Belum dibaca.</div>
+    <details class="raw hidden" id="cfgRawWrap"><summary>Data mentah</summary><pre id="cfgRaw"></pre></details>
   </div>
   <div class="panel hidden" id="noBle">
     <p style="margin:0 0 6px;font-weight:600">Browser ini belum bisa memakai Bluetooth.</p>
@@ -265,7 +326,7 @@ nav.tabs svg { width: 24px; height: 24px; }
   <div>
     <h3>Backup map</h3>
     <div class="list" id="backupList"></div>
-    <p class="muted">Lihat memuat isi backup ke tab Map untuk dibaca saja. Tidak ada yang dikirim ke ECU.</p>
+    <p class="muted">Lihat memuat isi backup ke tab Map untuk dibaca saja. Tidak ada yang dikirim ke ECU. Backup lama tanpa keterangan core dibuat sebelum pembacaan slot diperbaiki.</p>
   </div>
   <div>
     <h3>Rekaman live data</h3>
@@ -332,36 +393,41 @@ nav.tabs svg { width: 24px; height: 24px; }
   const LIVE_STOP = '160B';
   const IDENTITY = '1617';
   const IDENTITY_PREFIX = '9616;';
+  const CONFIG = '1607';
+  const CONFIG_PREFIX = '9606';
+  const ACK = '1A00';
   const LIVE_SYNC = 'A603';
-  const CORE = '2';
   const MAX_RPM = 12000;
   const REDLINE = 9500;
   const ROW_TIMEOUT = 2000;
+  const ACK_TIMEOUT = 3000;
   const STALL_MS = 1500;
   const MAX_STALL_TRIES = 3;
   const MAX_RETRIES = 3;
+  const CONFIG_MIN_TOKENS = 33;
 
   const TPS = [0, 2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 100];
   const MAPS = [
-    { id: 'base', label: 'Base Map', op: '1601', rows: 21, cols: 61, dec: true },
-    { id: 'fuel', label: 'Fuel Map', op: '1602', rows: 21, cols: 61, dec: false },
-    { id: 'injector', label: 'Injector Map', op: '1603', rows: 21, cols: 61, dec: false },
-    { id: 'ignition', label: 'Ignition Map', op: '1605', rows: 21, cols: 31, dec: false }
+    { id: 'base', label: 'Base Map', op: '1601', rows: 21, cols: 61, step: 250, dec: true },
+    { id: 'fuel', label: 'Fuel Map', op: '1602', rows: 21, cols: 61, step: 250, dec: false },
+    { id: 'injector', label: 'Injector Map', op: '1603', rows: 21, cols: 61, step: 250, dec: false },
+    { id: 'ignition', label: 'Ignition Map', op: '1605', rows: 21, cols: 31, step: 500, dec: false }
   ];
-  const FIELD_NAMES = ['Sinkron', 'TPS (%)', 'Aki', 'Core', 'RPM', 'Suhu oli ×10', 'Koreksi fuel', 'AFR', 'Base map', 'Injector timing', 'Pengapian ×10', 'MAP (ADC)', 'Suhu udara ×10'];
+  const FIELD_NAMES = ['Sinkron', 'TPS (%)', 'Aki', 'Core aktif', 'RPM', 'Suhu mesin EOT ×10', 'Koreksi fuel', 'AFR', 'Base map', 'Injector timing', 'Pengapian ×10', 'MAP (ADC)', 'Suhu udara (tanpa sensor)'];
   const BACKUP_KEY = 'juken.backups';
 
-  const $ = (s) => document.querySelector(s);
+  const $ = (q) => document.querySelector(q);
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 
   const s = {
-    device: null, rx: null, bridge: false, ecu: false, userClosed: false,
-    demo: false, demoTimer: null,
-    live: false, frame: null, fields: [], frameTimes: [], lastFrameAt: 0, rate: 0, peak: 0, liveSince: 0, stallTries: 0, stalled: false,
-    identity: '',
-    maps: {}, reading: null, queue: [], row: 0, rows: [], retries: 0, token: 0, backupAfter: false,
+    device: null, rx: null, bridge: false, bridgeState: 'idle', ecu: false, userClosed: false,
+    demo: false, demoTimer: null, demoMem: {},
+    live: false, frame: null, fields: [], frameTimes: [], lastFrameAt: 0, rate: 0, peak: 0, liveSince: 0, stallTries: 0, stalled: false, liveCore: 0,
+    identity: '', config: null, cfgTokens: null, cfgTimer: null,
+    readCore: 0, maps: {}, reading: null, readSlot: '', queue: [], row: 0, rows: [], rawRows: [], retries: 0, token: 0, backupAfter: false,
+    writeTest: null,
     logging: false, logRows: [], logStart: 0, logs: [],
-    console: [], rawMode: false, tab: 'live', grid: null, sel: null, error: ''
+    console: [], rawMode: false, tab: 'live', grid: null, sel: null, liveCell: null, error: ''
   };
 
   let buffer = '';
@@ -371,12 +437,18 @@ nav.tabs svg { width: 24px; height: 24px; }
   const specOf = (id) => MAPS.find((m) => m.id === id);
   const fmt = (v, p) => (v === null || v === undefined || Number.isNaN(v)) ? '-' : Number(v).toFixed(p);
   const fmtCell = (spec, v) => spec.dec ? Number(v).toFixed(2) : String(Math.round(v));
+  const rpmOf = (spec, c) => 1000 + c * spec.step;
   const stamp = (d) => { const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; };
   const clock = (d) => d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   const canTalk = () => (s.bridge && s.ecu) || s.demo;
+  const activeCore = () => s.liveCore || (s.config && s.config.valid ? s.config.activeCore : 0);
+  const selectedCore = () => s.readCore || activeCore() || 0;
+  const slotFor = (spec, core) => (s.config && s.config.valid && core) ? s.config.slots[core][spec.id] : null;
+  const writeOp = (spec) => '2' + spec.op.slice(1);
+  const replyPrefix = (spec) => '9' + spec.op.slice(1) + ';';
 
   function heat(ratio) {
-    const stops = [[61, 199, 184], [237, 232, 219], [255, 107, 26], [240, 54, 64]];
+    const stops = [[28, 150, 92], [61, 255, 143], [205, 245, 80], [247, 231, 51]];
     const r = Math.min(1, Math.max(0, ratio)) * (stops.length - 1);
     const i = Math.min(Math.floor(r), stops.length - 2);
     const f = r - i;
@@ -411,14 +483,26 @@ nav.tabs svg { width: 24px; height: 24px; }
     return 100;
   }
 
+  function tpsRow(tps) {
+    if (tps < 1) return 0;
+    if (tps <= 2) return 1;
+    if (tps <= 94) return Math.floor((Math.round(tps * 2 / 10) * 10 / 2 + 5) / 5);
+    return 20;
+  }
+
+  function rpmCol(rpm, step, cols) {
+    const clamped = Math.min(16000, Math.max(1000, rpm));
+    const rounded = Math.round(clamped * 4 / 1000) * 1000 / 4;
+    return Math.min(cols - 1, Math.max(0, Math.floor((rounded - 1000) / step)));
+  }
+
   function parseLive(p) {
-    if (p.length < 13) return null;
+    if (p.length < 11) return null;
     const n = (i) => { const x = parseFloat(p[i]); return Number.isFinite(x) ? x : 0; };
-    const tps = Math.min(100, Math.max(0, Math.round(n(1))));
     return {
-      rpm: Math.round(n(4)), tps, battery: n(2), oil: n(5) / 10, intake: n(12) / 10, afr: n(7),
+      rpm: Math.round(n(4)), tps: Math.min(100, Math.max(0, Math.round(n(1)))), battery: n(2), oil: n(5) / 10, afr: n(7),
       base: n(8), injTiming: n(9), ignition: n(10) / 10, fuel: n(6),
-      mapPct: Math.min(100, Math.max(0, Math.round(mapVoltToPercent(n(11) * 5 / 1023)))),
+      mapPct: p.length > 11 ? Math.min(100, Math.max(0, Math.round(mapVoltToPercent(n(11) * 5 / 1023)))) : 0,
       core: p[3], raw: p.join(';'), t: Date.now()
     };
   }
@@ -435,6 +519,12 @@ nav.tabs svg { width: 24px; height: 24px; }
       const f = parseLive(fields);
       if (f) {
         s.frame = f;
+        const core = parseInt(f.core, 10);
+        if ((core === 1 || core === 2) && core !== s.liveCore) {
+          s.liveCore = core;
+          renderConn();
+          if (s.tab === 'map') renderMaps();
+        }
         if (f.rpm > s.peak) s.peak = f.rpm;
         if (s.logging) s.logRows.push(csvRow(f));
       }
@@ -442,19 +532,53 @@ nav.tabs svg { width: 24px; height: 24px; }
       return;
     }
     logConsole('rx', line);
+    if (s.cfgTokens && !/^(9601|9602|9603|9605|9606|9616|1A00|A603)(;|$)/.test(line)) { addConfigTokens(line); return; }
+    if (s.cfgTokens) finishConfig();
+    if (line === CONFIG_PREFIX || line.startsWith(CONFIG_PREFIX + ';')) { startConfig(line); return; }
     if (line.startsWith(IDENTITY_PREFIX)) {
       s.identity = line.slice(IDENTITY_PREFIX.length).split(';').map((x) => x.trim()).filter(Boolean).join(', ');
       renderConn();
       renderLiveStatic();
       return;
     }
-    if (s.reading) {
-      const prefix = '9' + s.reading.op.slice(1) + ';';
-      if (line.startsWith(prefix)) {
-        const values = line.slice(prefix.length).split(';').map((x) => x.trim()).filter((x) => x.length).map((x) => { const v = parseFloat(x); return Number.isFinite(v) ? v : 0; });
-        receiveRow(values);
-      }
+    if (s.writeTest) { writeTestLine(line); return; }
+    if (s.reading && line.startsWith(replyPrefix(s.reading))) {
+      const tokens = line.slice(replyPrefix(s.reading).length).split(';').map((x) => x.trim()).filter((x) => x.length);
+      receiveRow(tokens);
     }
+  }
+
+  function startConfig(line) {
+    s.cfgTokens = line.split(';').map((x) => x.trim());
+    clearTimeout(s.cfgTimer);
+    s.cfgTimer = setTimeout(finishConfig, 1200);
+    if (s.cfgTokens.length >= CONFIG_MIN_TOKENS + 2) finishConfig();
+  }
+
+  function addConfigTokens(line) {
+    s.cfgTokens.push(...line.split(';').map((x) => x.trim()));
+    if (s.cfgTokens.length >= CONFIG_MIN_TOKENS + 2) finishConfig();
+  }
+
+  function finishConfig() {
+    clearTimeout(s.cfgTimer);
+    const t = s.cfgTokens;
+    s.cfgTokens = null;
+    if (!t) return;
+    const num = (i) => (t[i] !== undefined && /^-?\d+$/.test(t[i])) ? t[i] : null;
+    const slots = {
+      1: { base: num(25), fuel: num(26), injector: num(27), ignition: num(28) },
+      2: { base: num(29), fuel: num(30), injector: num(31), ignition: num(32) }
+    };
+    const valid = t.length >= CONFIG_MIN_TOKENS && [1, 2].every((c) => MAPS.every((m) => slots[c][m.id] !== null));
+    s.config = {
+      valid, slots, raw: t.join(';'),
+      activeCore: t[24] === '0' ? 1 : 2,
+      shift: t[14], decFuel: t[15], limiter: t[16], dwell: t[17], decTime: t[34]
+    };
+    logConsole('info', valid ? `Pengaturan ECU terbaca (${t.length} field).` : `Pengaturan ECU terbaca tapi formatnya tidak sesuai dugaan (${t.length} field). Kirim screenshot Data mentah di tab Koneksi.`);
+    renderConn();
+    renderMaps();
   }
 
   function consume(text) {
@@ -469,7 +593,7 @@ nav.tabs svg { width: 24px; height: 24px; }
   }
 
   function send(cmd) {
-    logConsole('tx', cmd);
+    logConsole('tx', cmd.length > 90 ? cmd.slice(0, 90) + '…' : cmd);
     if (s.demo) { demoRespond(cmd); return; }
     if (!s.rx) return;
     const bytes = new TextEncoder().encode(cmd + '\r\n');
@@ -493,6 +617,7 @@ nav.tabs svg { width: 24px; height: 24px; }
       await openGatt();
     } catch (e) {
       if (e && e.name !== 'NotFoundError') logConsole('info', 'Gagal menghubungkan: ' + e.message);
+      s.bridgeState = s.bridge ? 'connected' : 'idle';
       renderAll();
     }
   }
@@ -520,9 +645,8 @@ nav.tabs svg { width: 24px; height: 24px; }
   function onDisconnected() {
     s.bridge = false;
     s.rx = null;
-    setEcu(false);
     s.bridgeState = 'idle';
-    renderAll();
+    setEcu(false);
     if (!s.userClosed && s.device) {
       logConsole('info', 'Bridge terputus, mencoba menyambung ulang.');
       setTimeout(() => { if (!s.userClosed && s.device && !s.bridge) openGatt().catch(() => onDisconnected()); }, 1500);
@@ -536,22 +660,42 @@ nav.tabs svg { width: 24px; height: 24px; }
     s.bridge = false;
     s.bridgeState = 'idle';
     setEcu(false);
-    renderAll();
+  }
+
+  function requestConfig() {
+    if (!canTalk() || s.reading || s.writeTest) return;
+    if (s.live) stopLive();
+    setTimeout(() => send(CONFIG), s.live ? 400 : 0);
   }
 
   function setEcu(on) {
     const was = s.ecu;
     s.ecu = on;
-    if (on && !was) setTimeout(() => { if (canTalk() && !s.reading) send(IDENTITY); }, 800);
+    if (on && !was) {
+      setTimeout(() => { if (canTalk() && !s.reading) send(IDENTITY); }, 800);
+      setTimeout(() => { if (canTalk() && !s.reading && !s.live) send(CONFIG); }, 1800);
+    }
     if (!on && was) {
       s.live = false;
+      s.liveCore = 0;
       if (s.reading) failRead('Koneksi ke ECU terputus saat membaca map.');
+      if (s.writeTest) finishWriteTest(false, 'Koneksi ke ECU terputus saat tes tulis. Baca ulang Fuel Map untuk memastikan isinya.');
     }
     renderAll();
   }
 
-  function startLive() { if (!canTalk() || s.reading) return; send(LIVE_START); s.live = true; s.liveSince = Date.now(); s.stallTries = 0; s.stalled = false; renderLiveStatic(); }
-  function stopLive() { if (canTalk()) send(LIVE_STOP); s.live = false; s.stalled = false; s.stallTries = 0; s.frameTimes = []; s.rate = 0; renderLiveStatic(); schedule(); }
+  function startLive() {
+    if (!canTalk() || s.reading || s.writeTest) return;
+    send(LIVE_START);
+    s.live = true; s.liveSince = Date.now(); s.stallTries = 0; s.stalled = false;
+    renderLiveStatic();
+  }
+  function stopLive() {
+    if (canTalk()) send(LIVE_STOP);
+    s.live = false; s.stalled = false; s.stallTries = 0; s.frameTimes = []; s.rate = 0;
+    renderLiveStatic();
+    schedule();
+  }
 
   function watchLive() {
     if (!s.live || !canTalk() || s.reading) return;
@@ -579,18 +723,19 @@ nav.tabs svg { width: 24px; height: 24px; }
     if (s.stallTries > 1) send(LIVE_STOP);
     setTimeout(() => { if (s.live) send(LIVE_START); }, s.stallTries > 1 ? 300 : 0);
     s.liveSince = now;
+    schedule();
   }
   setInterval(watchLive, 500);
 
   function csvRow(f) {
     const t = ((f.t - s.logStart) / 1000).toFixed(3);
-    return [t, f.rpm, f.tps, f.battery, f.oil, f.intake, f.afr, f.base, f.injTiming, f.ignition, f.fuel, f.mapPct, f.core, f.raw].join(',');
+    return [t, f.rpm, f.tps, f.battery, f.oil, f.afr, f.base, f.injTiming, f.ignition, f.fuel, f.mapPct, f.core, f.raw].join(',');
   }
   function startLog() { s.logging = true; s.logRows = []; s.logStart = Date.now(); renderLiveStatic(); }
   function stopLog() {
     s.logging = false;
     const name = 'live_' + stamp(new Date()) + '.csv';
-    const text = 'time_s,rpm,tps,battery,eot,iat,afr,base,inj_timing,ign_timing,fuel,map_pct,core,raw\n' + s.logRows.join('\n');
+    const text = 'time_s,rpm,tps,battery,eot,afr,base,inj_timing,ign_timing,fuel,map_pct,core,raw\n' + s.logRows.join('\n');
     s.logs.unshift({ name, text, rows: s.logRows.length });
     s.logRows = [];
     renderLiveStatic();
@@ -598,8 +743,10 @@ nav.tabs svg { width: 24px; height: 24px; }
   }
 
   function readMaps(specs, backup) {
-    if (!canTalk() || s.reading || !specs.length) return;
+    const core = selectedCore();
+    if (!canTalk() || s.reading || s.writeTest || !specs.length || !core || !slotFor(specs[0], core)) return;
     s.error = '';
+    s.readCoreActive = core;
     s.queue = specs.slice();
     s.backupAfter = backup;
     if (s.live) { stopLive(); setTimeout(nextMap, 400); } else nextMap();
@@ -612,8 +759,10 @@ nav.tabs svg { width: 24px; height: 24px; }
       return;
     }
     s.reading = s.queue.shift();
+    s.readSlot = slotFor(s.reading, s.readCoreActive);
     s.row = 0;
     s.rows = [];
+    s.rawRows = [];
     s.retries = 0;
     renderMaps();
     requestRow();
@@ -622,23 +771,24 @@ nav.tabs svg { width: 24px; height: 24px; }
     const spec = s.reading;
     if (!spec) return;
     const token = ++s.token;
-    send(`${spec.op};${CORE};${s.row}`);
+    send(`${spec.op};${s.readSlot};${s.row}`);
     setTimeout(() => {
       if (token !== s.token || !s.reading) return;
       if (s.retries < MAX_RETRIES) { s.retries++; requestRow(); }
       else failRead(`ECU tidak membalas baris ${s.row} setelah ${MAX_RETRIES} kali coba.`);
     }, ROW_TIMEOUT);
   }
-  function receiveRow(values) {
+  function receiveRow(tokens) {
     const spec = s.reading;
-    if (values.length !== spec.cols) logConsole('info', `Peringatan: baris ${s.row} berisi ${values.length} nilai, seharusnya ${spec.cols}.`);
-    s.rows[s.row] = values;
+    if (tokens.length !== spec.cols) logConsole('info', `Peringatan: baris ${s.row} berisi ${tokens.length} nilai, seharusnya ${spec.cols}.`);
+    s.rawRows[s.row] = tokens;
+    s.rows[s.row] = tokens.map((x) => { const v = parseFloat(x); return Number.isFinite(v) ? v : 0; });
     s.row++;
     s.retries = 0;
     if (s.row < spec.rows) { renderProgress(); requestRow(); }
     else {
       s.token++;
-      s.maps[spec.id] = { specID: spec.id, rows: s.rows, readAt: new Date().toISOString() };
+      s.maps[spec.id] = { specID: spec.id, core: s.readCoreActive, slot: s.readSlot, source: 'ecu', rows: s.rows, raw: s.rawRows, readAt: new Date().toISOString() };
       nextMap();
     }
   }
@@ -652,22 +802,85 @@ nav.tabs svg { width: 24px; height: 24px; }
     renderMaps();
   }
 
+  function setWriteResult(kind, text) {
+    const r = $('#wtResult');
+    r.className = 'wt-result' + (kind ? ' ' + kind : '');
+    r.textContent = text;
+  }
+
+  function startWriteTest() {
+    const spec = specOf('fuel');
+    const data = s.maps.fuel;
+    const core = selectedCore();
+    if (!canTalk() || s.reading || s.writeTest || !data || data.source !== 'ecu' || data.core !== core || !data.raw || !data.raw[0]) return;
+    const ok = confirm(`Tes tulis akan mengirim baris bukaan gas 0% Fuel Map core ${core} (slot ${data.slot}) ke ECU dengan ${data.raw[0].length} nilai yang sama persis seperti hasil baca. Isi map tidak berubah. Lanjutkan?`);
+    if (!ok) return;
+    if (s.live) stopLive();
+    s.writeTest = { spec, slot: data.slot, expected: data.raw[0], stage: 'ack', token: ++s.token };
+    setWriteResult('', 'Mengirim baris ke ECU…');
+    renderMaps();
+    setTimeout(() => {
+      if (!s.writeTest) return;
+      send(`${writeOp(spec)};${data.slot};0;${data.raw[0].join(';')}`);
+      armWriteTimeout('ECU tidak membalas 1A00 setelah perintah tulis. Map tidak dianggap berubah, tapi baca ulang Fuel Map untuk memastikan.');
+    }, s.live ? 400 : 50);
+  }
+
+  function armWriteTimeout(msg) {
+    const token = ++s.token;
+    s.writeTest.token = token;
+    setTimeout(() => { if (s.writeTest && s.writeTest.token === token) finishWriteTest(false, msg); }, ACK_TIMEOUT);
+  }
+
+  function writeTestLine(line) {
+    const w = s.writeTest;
+    if (w.stage === 'ack') {
+      if (line === ACK || line.startsWith(ACK)) {
+        w.stage = 'verify';
+        setWriteResult('', 'ECU menerima (1A00). Membaca ulang untuk dicocokkan…');
+        send(`${w.spec.op};${w.slot};0`);
+        armWriteTimeout('ECU menerima perintah tulis, tapi tidak membalas saat dibaca ulang. Baca ulang Fuel Map secara manual.');
+      }
+      return;
+    }
+    if (w.stage === 'verify' && line.startsWith(replyPrefix(w.spec))) {
+      const got = line.slice(replyPrefix(w.spec).length).split(';').map((x) => x.trim()).filter((x) => x.length);
+      const same = got.length === w.expected.length && got.every((x, i) => parseFloat(x) === parseFloat(w.expected[i]));
+      if (same) finishWriteTest(true, `Berhasil. ECU menerima format tulis (balasan 1A00) dan isi baris tetap sama persis (${got.length} nilai). Fitur ubah map siap dibuka di versi berikutnya.`);
+      else {
+        const diff = got.findIndex((x, i) => parseFloat(x) !== parseFloat(w.expected[i]));
+        finishWriteTest(false, `Isi baris berbeda setelah tes (kolom ${diff}: sebelum ${w.expected[diff]}, sesudah ${got[diff]}). Jangan pakai fitur tulis dulu. Kirim screenshot tab Konsol ke Claude.`);
+      }
+    }
+  }
+
+  function finishWriteTest(ok, msg) {
+    s.token++;
+    s.writeTest = null;
+    setWriteResult(ok ? 'ok' : 'fail', msg);
+    logConsole('info', 'Tes tulis: ' + msg);
+    renderMaps();
+  }
+
   function loadBackups() { try { return JSON.parse(localStorage.getItem(BACKUP_KEY) || '[]'); } catch (e) { return []; } }
   function storeBackups(list) {
     try { localStorage.setItem(BACKUP_KEY, JSON.stringify(list)); return true; }
     catch (e) { s.error = 'Penyimpanan Bluefy penuh. Unduh lalu hapus backup lama.'; renderMaps(); return false; }
   }
   function saveBackup() {
-    const maps = MAPS.map((m) => s.maps[m.id]).filter(Boolean);
+    const core = selectedCore();
+    const maps = MAPS.map((m) => s.maps[m.id]).filter((d) => d && d.core === core);
     if (!maps.length) return;
-    const backup = { name: 'backup_' + stamp(new Date()) + (s.demo ? '_demo' : ''), identity: s.identity, createdAt: new Date().toISOString(), maps };
+    const backup = { name: `backup_core${core}_${stamp(new Date())}${s.demo ? '_demo' : ''}`, identity: s.identity, core, config: s.config ? s.config.raw : '', createdAt: new Date().toISOString(), maps };
     const list = loadBackups();
     list.unshift(backup);
     if (storeBackups(list)) logConsole('info', 'Backup tersimpan: ' + backup.name);
     renderFiles();
   }
   function viewBackup(b) {
-    (b.maps || []).forEach((m) => { if (specOf(m.specID)) s.maps[m.specID] = m; });
+    const core = b.core || selectedCore() || 1;
+    (b.maps || []).forEach((m) => { if (specOf(m.specID)) s.maps[m.specID] = Object.assign({}, m, { core: m.core || core, source: 'backup', raw: null }); });
+    s.readCore = core;
     logConsole('info', 'Backup dimuat untuk dilihat: ' + (b.name || 'file'));
     switchTab('map');
   }
@@ -687,7 +900,7 @@ nav.tabs svg { width: 24px; height: 24px; }
     catch (e) { logConsole('info', 'Gagal menyalin: ' + e.message); }
   }
   function mapCsv(spec, data) {
-    const head = ['TPS%'].concat(Array.from({ length: spec.cols }, (_, i) => 'C' + i)).join(',');
+    const head = ['TPS%'].concat(Array.from({ length: spec.cols }, (_, i) => rpmOf(spec, i))).join(',');
     return [head].concat(data.rows.map((r, i) => [TPS[i] ?? i].concat(r.map((v) => fmtCell(spec, v))).join(','))).join('\n');
   }
 
@@ -703,14 +916,36 @@ nav.tabs svg { width: 24px; height: 24px; }
     s.demoTimer = null;
     s.demo = false;
     s.live = false;
+    s.config = null;
+    s.liveCore = 0;
     document.body.classList.remove('demo');
     setEcu(false);
     logConsole('info', 'Mode demo dimatikan.');
+  }
+  function demoRow(spec, slot, r) {
+    const key = `${spec.id}:${slot}:${r}`;
+    if (s.demoMem[key]) return s.demoMem[key];
+    const shift = (parseInt(slot, 10) || 0) * 0.07;
+    const vals = Array.from({ length: spec.cols }, (_, c) => {
+      const x = c / (spec.cols - 1), y = r / 20;
+      if (spec.id === 'ignition') return String(Math.round(10 + x * 26 - y * 8 + shift * 10));
+      if (spec.id === 'base') return (0.8 + y * 0.9 + Math.sin(x * 3 + shift) * 0.15).toFixed(2);
+      if (spec.id === 'injector') return String(Math.round(220 + x * 90));
+      return String(Math.round(y * 20 + Math.sin(x * 5 + y * 2 + shift) * 6));
+    });
+    s.demoMem[key] = vals;
+    return vals;
   }
   function demoRespond(cmd) {
     const up = cmd.toUpperCase();
     setTimeout(() => {
       if (up === IDENTITY) { onLine('9616;JUKEN 5+ RT DEMO;FW 1.0.18'); return; }
+      if (up === CONFIG) {
+        const t = ['9606', '1000', '0', '100', '257', '0', '1200', '1000', '60', '14', '16', '31', '0', '0', '80', '0', '9500', '10', '0', '85', '0', '0', '0', '0', '1', '1', '2', '3', '4', '5', '6', '7', '8', '0', '10', '0', '0', '0', '1000', '0'];
+        onLine(t.slice(0, 20).join(';'));
+        onLine(t.slice(20).join(';'));
+        return;
+      }
       if (up === LIVE_START) {
         clearInterval(s.demoTimer);
         const t0 = Date.now();
@@ -719,33 +954,37 @@ nav.tabs svg { width: 24px; height: 24px; }
           const wave = (Math.sin(t * 0.9) + 1) / 2;
           const blip = Math.max(0, Math.sin(t * 2.3)) ** 6;
           const rpm = Math.round(1600 + wave * 6800 + blip * 1800 + Math.random() * 60);
-          const tpsIdx = Math.min(100, Math.round(wave * 90 + blip * 10));
-          const afr = (13.2 + Math.sin(t * 1.7) * 1.2 + (wave > 0.9 ? 1.6 : 0)).toFixed(1);
-          const fields = ['A603', tpsIdx, (13.6 + Math.random() * 0.2).toFixed(1), 'R', rpm, Math.round(820 + t * 2) % 1150, Math.round(wave * 40), afr, (1 + wave * 0.6).toFixed(2), Math.round(240 + wave * 60), Math.round(100 + wave * 220), Math.round(200 + wave * 700), 335, 0, 1];
+          const tps = Math.min(100, Math.round(wave * 90 + blip * 10));
+          const fields = ['A603', tps, (13.6 + Math.random() * 0.2).toFixed(1), '2', rpm, Math.round(820 + t * 2) % 1150, Math.round(wave * 40), 0, (1 + wave * 0.6).toFixed(2), Math.round(240 + wave * 60), Math.round(100 + wave * 220), Math.round(200 + wave * 700), 0];
           onLine(fields.join(';'));
         }, 50);
         return;
       }
       if (up === LIVE_STOP) { clearInterval(s.demoTimer); s.demoTimer = null; return; }
-      const m = up.match(/^(16\d\d);2;(\d+)$/);
-      if (m) {
-        const spec = MAPS.find((x) => x.op === m[1]);
-        if (!spec) return;
-        const r = parseInt(m[2], 10);
-        const vals = Array.from({ length: spec.cols }, (_, c) => {
-          const x = c / (spec.cols - 1), y = r / 20;
-          if (spec.id === 'ignition') return Math.round(10 + x * 26 - y * 8);
-          if (spec.id === 'base') return (0.8 + y * 0.9 + Math.sin(x * 3) * 0.15).toFixed(2);
-          if (spec.id === 'injector') return Math.round(220 + x * 90);
-          return Math.round(y * 20 + Math.sin(x * 5 + y * 2) * 6);
-        });
-        onLine('9' + spec.op.slice(1) + ';' + vals.join(';'));
+      const rd = up.match(/^(160[1235]);(\d+);(\d+)$/);
+      if (rd) {
+        const spec = MAPS.find((x) => x.op === rd[1]);
+        onLine('9' + spec.op.slice(1) + ';' + demoRow(spec, rd[2], parseInt(rd[3], 10)).join(';'));
+        return;
       }
-    }, s.demo ? 25 : 0);
+      const wr = up.match(/^(260[1235]);(\d+);(\d+);(.+)$/);
+      if (wr) {
+        const spec = MAPS.find((x) => x.op === '1' + wr[1].slice(1));
+        s.demoMem[`${spec.id}:${wr[2]}:${parseInt(wr[3], 10)}`] = wr[4].split(';');
+        onLine(ACK);
+      }
+    }, 25);
   }
 
   const gauge = $('#gauge');
   let lastGauge = -1;
+  function segColor(segRpm) {
+    if (segRpm >= REDLINE) return '#FF4D5E';
+    const k = Math.min(1, segRpm / REDLINE);
+    const a = [61, 255, 143], b = [247, 231, 51];
+    return `rgb(${Math.round(a[0] + (b[0] - a[0]) * k)},${Math.round(a[1] + (b[1] - a[1]) * k)},${Math.round(a[2] + (b[2] - a[2]) * k)})`;
+  }
+
   function drawGauge(rpm) {
     const dpr = window.devicePixelRatio || 1;
     const w = gauge.clientWidth;
@@ -756,31 +995,45 @@ nav.tabs svg { width: 24px; height: 24px; }
     const ctx = gauge.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, w);
-    const c = w / 2, outer = w / 2 - 4, inner = outer - w * 0.1;
-    const segs = 48, start = 135, sweep = 270, per = sweep / segs, gap = 1.4;
+    const c = w / 2, outer = w / 2 - 14, inner = outer - w * 0.085;
+    const segs = 54, start = 135, sweep = 270, per = sweep / segs, gap = 1.6;
     const lit = rpm / MAX_RPM * segs;
     const rad = (d) => d * Math.PI / 180;
     const pt = (r, a) => [c + r * Math.cos(a), c + r * Math.sin(a)];
+    ctx.beginPath();
+    ctx.arc(c, c, inner - w * 0.025, rad(start), rad(start + sweep));
+    ctx.strokeStyle = 'rgba(120, 255, 170, 0.10)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
     for (let i = 0; i < segs; i++) {
       const a0 = rad(start + i * per + gap / 2), a1 = rad(start + (i + 1) * per - gap / 2);
       const segRpm = i / segs * MAX_RPM;
-      const zone = segRpm >= REDLINE ? '#F0353F' : segRpm >= REDLINE * 0.75 ? '#FF6A1A' : '#3CC6B8';
+      const on = i < lit;
       ctx.beginPath();
       ctx.moveTo(...pt(outer, a0));
       ctx.lineTo(...pt(outer, a1));
       ctx.lineTo(...pt(inner, a1));
       ctx.lineTo(...pt(inner, a0));
       ctx.closePath();
-      ctx.fillStyle = i < lit ? zone : '#2E353F';
+      if (on) {
+        const col = segColor(segRpm);
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = col;
+      } else {
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = segRpm >= REDLINE ? 'rgba(255, 77, 94, 0.16)' : '#121815';
+      }
       ctx.fill();
     }
-    ctx.font = `600 ${Math.round(w * 0.042)}px 'Barlow Condensed', sans-serif`;
+    ctx.shadowBlur = 0;
+    ctx.font = `700 ${Math.round(w * 0.04)}px Gotham, Montserrat, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const lr = inner - w * 0.07;
+    const lr = inner - w * 0.075;
     for (let k = 0; k <= MAX_RPM / 1000; k += 2) {
       const a = rad(start + (k * 1000 / MAX_RPM) * sweep);
-      ctx.fillStyle = k * 1000 >= REDLINE ? '#F0353F' : '#8C95A3';
+      ctx.fillStyle = k * 1000 >= REDLINE ? '#FF4D5E' : '#5D6A63';
       ctx.fillText(String(k), ...pt(lr, a));
     }
   }
@@ -788,12 +1041,17 @@ nav.tabs svg { width: 24px; height: 24px; }
   function schedule() {
     if (dirty) return;
     dirty = true;
-    requestAnimationFrame(() => { dirty = false; renderLiveData(); if (s.tab === 'console' && s.rawMode) renderRaw(); });
+    requestAnimationFrame(() => {
+      dirty = false;
+      renderLiveData();
+      if (s.tab === 'console' && s.rawMode) renderRaw();
+      if ($('#gridView').classList.contains('open')) markLiveCell();
+    });
   }
 
   const STRIPS = [
-    ['oil', 'Suhu oli'], ['intake', 'Suhu udara'], ['battery', 'Aki'], ['mapPct', 'MAP'],
-    ['injTiming', 'Injector timing'], ['base', 'Base map'], ['fuel', 'Koreksi fuel'], ['core', 'Core']
+    ['oil', 'Suhu mesin'], ['cell', 'Sel map'], ['battery', 'Aki'], ['mapPct', 'MAP'],
+    ['injTiming', 'Injector timing'], ['base', 'Base map'], ['fuel', 'Koreksi fuel'], ['core', 'Core aktif']
   ];
   const stripEls = {};
   STRIPS.forEach(([key, label]) => {
@@ -819,15 +1077,18 @@ nav.tabs svg { width: 24px; height: 24px; }
     $('#peakReset').disabled = s.peak === 0;
     $('#r-tps').textContent = f ? f.tps : 0;
     $('#b-tps').style.width = (f ? f.tps : 0) + '%';
-    $('#r-afr').textContent = f ? fmt(f.afr, 1) : '-';
-    $('#b-afr').style.width = f ? Math.min(100, Math.max(0, (f.afr - 10) * 10)) + '%' : '0';
-    $('#b-afr').style.background = f && f.afr > 15 ? 'var(--redline)' : 'var(--ignition)';
+    const hasAfr = f && f.afr > 0;
+    $('#r-afr').textContent = hasAfr ? fmt(f.afr, 1) : '-';
+    $('#b-afr').style.width = hasAfr ? Math.min(100, Math.max(0, (f.afr - 10) * 10)) + '%' : '0';
+    $('#b-afr').style.background = hasAfr && f.afr > 15 ? 'var(--danger)' : 'var(--grad)';
     $('#r-ign').textContent = f ? fmt(f.ignition, 1) : '-';
     $('#b-ign').style.width = f ? Math.min(100, Math.max(0, (f.ignition + 10) / 60 * 100)) + '%' : '0';
     if (f) {
       stripEls.oil.textContent = fmt(f.oil, 0) + '°C';
       stripEls.oil.className = f.oil >= 110 ? 'red' : '';
-      stripEls.intake.textContent = fmt(f.intake, 0) + '°C';
+      const row = tpsRow(f.tps);
+      const col = rpmCol(f.rpm, 250, 61);
+      stripEls.cell.textContent = `${TPS[row]}% / ${1000 + col * 250}`;
       stripEls.battery.textContent = fmt(f.battery, 1) + ' V';
       stripEls.battery.className = f.battery > 0 && f.battery < 12 ? 'warn' : '';
       stripEls.mapPct.textContent = f.mapPct + '%';
@@ -848,7 +1109,7 @@ nav.tabs svg { width: 24px; height: 24px; }
     const lb = $('#liveBtn');
     lb.textContent = s.live ? 'Stop live' : 'Mulai live';
     lb.className = 'btn' + (s.live ? '' : ' primary');
-    lb.disabled = !canTalk() || !!s.reading;
+    lb.disabled = !canTalk() || !!s.reading || !!s.writeTest;
     const gb = $('#logBtn');
     gb.textContent = s.logging ? 'Stop rekam' : 'Rekam';
     gb.className = 'btn' + (s.logging ? ' danger' : '');
@@ -860,7 +1121,7 @@ nav.tabs svg { width: 24px; height: 24px; }
   function renderConn() {
     const hasBle = !!navigator.bluetooth;
     const set = (id, on, text) => { const n = $(id); n.classList.toggle('on', on); n.querySelector('small').textContent = text; };
-    const st = s.bridgeState || 'idle';
+    const st = s.bridgeState;
     set('#n-phone', hasBle || s.demo, s.demo ? 'Demo' : hasBle ? 'Siap' : 'Tanpa Bluetooth');
     set('#n-bridge', s.bridge || s.demo, s.demo ? 'Simulasi' : s.bridge ? (s.device && s.device.name) || 'JukenBridge' : st === 'connecting' ? 'Menyambung' : 'Terputus');
     set('#n-ecu', s.ecu, s.ecu ? 'Terhubung' : 'Menunggu');
@@ -872,12 +1133,30 @@ nav.tabs svg { width: 24px; height: 24px; }
     else { cb.textContent = 'Hubungkan bridge'; cb.className = 'btn primary'; }
     cb.classList.toggle('hidden', s.demo);
     $('#demoBtn').textContent = s.demo ? 'Matikan mode demo' : 'Coba mode demo';
-    $('#identityBtn').classList.toggle('hidden', !canTalk());
-    $('#identityBtn').disabled = !!s.reading;
     $('#identityPanel').classList.toggle('hidden', !s.identity);
     $('#identity').textContent = s.identity;
     $('#noBle').classList.toggle('hidden', hasBle);
     $('#cmdSend').disabled = !canTalk();
+    $('#cfgPanel').classList.toggle('hidden', !canTalk() && !s.config);
+    $('#cfgBtn').disabled = !canTalk() || !!s.reading || !!s.writeTest;
+    const body = $('#cfgBody');
+    body.innerHTML = '';
+    const c = s.config;
+    if (!c) { body.textContent = 'Belum dibaca.'; }
+    else if (!c.valid) { body.textContent = 'Balasan ECU tidak sesuai format yang dikenal. Buka Data mentah lalu kirim screenshotnya.'; }
+    else {
+      const kv = el('div', 'kv');
+      const add = (k, v, hl) => { kv.append(el('span', '', k)); kv.append(el('b', hl ? 'hl' : '', v)); };
+      const ac = activeCore();
+      add('Core aktif', `Core ${ac}` + (s.liveCore ? ' (dari live)' : ''), true);
+      [1, 2].forEach((n) => add(`Slot core ${n}`, `B ${c.slots[n].base}, F ${c.slots[n].fuel}, I ${c.slots[n].injector}, IG ${c.slots[n].ignition}`, n === ac));
+      add('Limiter', `${c.limiter} rpm`);
+      add('Decel fuel', `${c.decFuel}`);
+      add('Decel delay', `${c.decTime ?? '-'}`);
+      body.append(kv);
+    }
+    $('#cfgRawWrap').classList.toggle('hidden', !c);
+    $('#cfgRaw').textContent = c ? c.raw : '';
   }
 
   function drawThumb(canvas, rows) {
@@ -899,19 +1178,37 @@ nav.tabs svg { width: 24px; height: 24px; }
   }
 
   function renderMaps() {
+    const core = selectedCore();
+    const ac = activeCore();
+    const hasCfg = !!(s.config && s.config.valid);
+    document.querySelectorAll('#coreSel button').forEach((b) => {
+      const n = parseInt(b.dataset.core, 10);
+      b.classList.toggle('on', n === core);
+      b.classList.toggle('active-core', n === ac);
+      const slotsTxt = hasCfg ? `slot ${s.config.slots[n].base}/${s.config.slots[n].fuel}/${s.config.slots[n].injector}/${s.config.slots[n].ignition}` : 'slot belum diketahui';
+      b.querySelector('small').textContent = (n === ac ? 'Aktif, ' : '') + slotsTxt;
+      b.disabled = !!s.reading || !!s.writeTest;
+    });
+    $('#mapSub').textContent = core ? `Menampilkan core ${core}. ${ac && core !== ac ? 'Ini bukan core yang sedang aktif.' : ''}` : 'Pilih core yang mau dibaca.';
+    $('#needConfig').classList.toggle('hidden', hasCfg || !canTalk());
+    $('#cfgFromMap').disabled = !!s.reading;
     const err = $('#mapError');
     err.textContent = s.error;
     err.classList.toggle('show', !!s.error);
-    $('#readAll').disabled = !canTalk() || !!s.reading;
+    const canRead = canTalk() && !s.reading && !s.writeTest && hasCfg && !!core;
+    $('#readAll').disabled = !canRead;
     const wrap = $('#mapCards');
     wrap.innerHTML = '';
     MAPS.forEach((spec) => {
-      const data = s.maps[spec.id];
+      const d = s.maps[spec.id];
+      const data = d && d.core === core ? d : null;
       const reading = s.reading && s.reading.id === spec.id;
       const card = el('div', 'mapcard');
       const top = el('div', 'top');
       const titles = el('div');
-      titles.append(el('h2', '', spec.label), el('div', 'muted', `${spec.rows} baris bukaan gas, ${spec.cols} kolom rpm`));
+      const h2 = el('h2', '', spec.label);
+      if (data && data.source === 'backup') h2.append(el('span', 'badge', 'Backup'));
+      titles.append(h2, el('div', 'muted', `${spec.rows} baris bukaan gas, ${spec.cols} kolom rpm 1000 sampai 16000` + (hasCfg && core ? `, slot ${slotFor(spec, core)}` : '')));
       top.append(titles);
       if (data) top.append(el('span', 'time', clock(new Date(data.readAt))));
       card.append(top);
@@ -924,7 +1221,7 @@ nav.tabs svg { width: 24px; height: 24px; }
         card.append(btn);
         requestAnimationFrame(() => drawThumb(cv, data.rows));
       } else if (!reading) {
-        card.append(el('div', 'thumb empty', 'Belum dibaca dari ECU'));
+        card.append(el('div', 'thumb empty', `Belum dibaca dari core ${core || '-'}`));
       }
       if (reading) {
         const p = el('div', 'progress');
@@ -939,8 +1236,8 @@ nav.tabs svg { width: 24px; height: 24px; }
         card.append(p);
       } else {
         const row = el('div', 'row');
-        const rb = el('button', 'btn', data ? 'Baca ulang' : 'Baca dari ECU');
-        rb.disabled = !canTalk() || !!s.reading;
+        const rb = el('button', 'btn', data && data.source === 'ecu' ? 'Baca ulang' : 'Baca dari ECU');
+        rb.disabled = !canRead;
         rb.onclick = () => readMaps([spec], false);
         row.append(rb);
         if (data) { const ob = el('button', 'btn', 'Buka tabel'); ob.onclick = () => openGrid(spec); row.append(ob); }
@@ -949,7 +1246,10 @@ nav.tabs svg { width: 24px; height: 24px; }
       wrap.append(card);
     });
     renderProgress();
-    $('#saveBackup').disabled = !Object.keys(s.maps).length;
+    const fuel = s.maps.fuel;
+    $('#writeTestBtn').disabled = !(canTalk() && !s.reading && !s.writeTest && fuel && fuel.source === 'ecu' && fuel.core === core && fuel.raw);
+    $('#writeTestBtn').textContent = s.writeTest ? 'Tes berjalan…' : `Jalankan tes tulis di core ${core || '-'}`;
+    $('#saveBackup').disabled = !MAPS.some((m) => s.maps[m.id] && s.maps[m.id].core === core);
     renderLiveStatic();
     renderConn();
   }
@@ -958,7 +1258,7 @@ nav.tabs svg { width: 24px; height: 24px; }
     const bar = $('#progBar'), label = $('#progLabel');
     if (!bar || !s.reading) return;
     bar.style.width = (s.row / s.reading.rows * 100) + '%';
-    label.textContent = `Membaca baris ${s.row} dari ${s.reading.rows}`;
+    label.textContent = `Membaca baris ${s.row} dari ${s.reading.rows}, core ${s.readCoreActive} slot ${s.readSlot}`;
   }
 
   function openGrid(spec) {
@@ -966,11 +1266,12 @@ nav.tabs svg { width: 24px; height: 24px; }
     if (!data) return;
     s.grid = spec;
     s.sel = null;
-    $('#gridTitle').textContent = spec.label;
+    s.liveCell = null;
+    $('#gridTitle').textContent = `${spec.label} core ${data.core}`;
     const all = data.rows.flat();
     const lo = Math.min(...all), hi = Math.max(...all), span = hi - lo;
-    let html = '<thead><tr><th>Gas</th>';
-    for (let c = 0; c < spec.cols; c++) html += `<th data-c="${c}">C${c}</th>`;
+    let html = '<thead><tr><th>Gas \\ rpm</th>';
+    for (let c = 0; c < spec.cols; c++) html += `<th data-c="${c}">${rpmOf(spec, c)}</th>`;
     html += '</tr></thead><tbody>';
     data.rows.forEach((r, i) => {
       html += `<tr><th data-r="${i}">${TPS[i] ?? i}%</th>`;
@@ -983,6 +1284,21 @@ nav.tabs svg { width: 24px; height: 24px; }
     grid.classList.remove('has-sel');
     renderSel();
     $('#gridView').classList.add('open');
+    markLiveCell();
+  }
+
+  function markLiveCell() {
+    const grid = $('#grid');
+    const prev = grid.querySelector('td.live');
+    if (!s.live || !s.frame || !s.grid) { if (prev) prev.classList.remove('live'); return; }
+    const r = tpsRow(s.frame.tps);
+    const c = rpmCol(s.frame.rpm, s.grid.step, s.grid.cols);
+    const key = r + ':' + c;
+    if (s.liveCell === key && prev) return;
+    s.liveCell = key;
+    if (prev) prev.classList.remove('live');
+    const td = grid.querySelector(`td[data-r="${r}"][data-c="${c}"]`);
+    if (td) td.classList.add('live');
   }
 
   function selectCell(r, c) {
@@ -1004,10 +1320,10 @@ nav.tabs svg { width: 24px; height: 24px; }
   function renderSel() {
     const bar = $('#selbar');
     bar.innerHTML = '';
-    if (!s.sel || !s.grid) { bar.append(el('span', 'muted', 'Ketuk sel untuk melihat posisi dan nilainya.')); return; }
+    if (!s.sel || !s.grid) { bar.append(el('span', 'muted', s.live ? 'Kotak bergaris hijau adalah sel yang sedang dipakai mesin. Ketuk sel untuk melihat nilainya.' : 'Ketuk sel untuk melihat posisi dan nilainya.')); return; }
     const data = s.maps[s.grid.id];
     const f = (label, value) => { const d = el('div', 'f'); d.append(el('span', '', label), el('b', '', value)); return d; };
-    bar.append(f('Bukaan gas', (TPS[s.sel.r] ?? s.sel.r) + '%'), f('Kolom', 'C' + s.sel.c), f('Nilai', fmtCell(s.grid, data.rows[s.sel.r][s.sel.c])));
+    bar.append(f('Bukaan gas', (TPS[s.sel.r] ?? s.sel.r) + '%'), f('RPM', String(rpmOf(s.grid, s.sel.c))), f('Nilai', fmtCell(s.grid, data.rows[s.sel.r][s.sel.c])));
   }
 
   function renderFiles() {
@@ -1017,7 +1333,7 @@ nav.tabs svg { width: 24px; height: 24px; }
     if (!backups.length) bl.append(el('div', 'item muted', 'Belum ada backup. Baca semua map di tab Map untuk membuat backup pertama.'));
     backups.forEach((b, i) => {
       const it = el('div', 'item');
-      it.append(el('div', 'name', b.name));
+      it.append(el('div', 'name', b.name + (b.core ? '' : ' (lama)')));
       const v = el('button', '', 'Lihat'); v.onclick = () => viewBackup(b);
       const d = el('button', '', 'Unduh'); d.onclick = () => download(b.name + '.json', JSON.stringify(b, null, 2), 'application/json');
       const c = el('button', '', 'Salin'); c.onclick = () => copyText(JSON.stringify(b), 'Backup');
@@ -1043,7 +1359,7 @@ nav.tabs svg { width: 24px; height: 24px; }
       it.append(d, c);
       ll.append(it);
     });
-    $('#saveBackup').disabled = !Object.keys(s.maps).length;
+    $('#saveBackup').disabled = !MAPS.some((m) => s.maps[m.id] && s.maps[m.id].core === selectedCore());
   }
 
   function renderConsole() {
@@ -1086,19 +1402,23 @@ nav.tabs svg { width: 24px; height: 24px; }
     document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
     if (tab === 'map') renderMaps();
     if (tab === 'file') renderFiles();
-    if (tab === 'console') { s.rawMode ? renderRaw() : renderConsole(); }
+    if (tab === 'console') { if (s.rawMode) renderRaw(); else renderConsole(); }
     if (tab === 'live') { lastGauge = -1; renderLiveData(); }
+    if (tab === 'conn') renderConn();
     window.scrollTo(0, 0);
   }
 
   document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  document.querySelectorAll('#coreSel button').forEach((b) => b.addEventListener('click', () => { s.readCore = parseInt(b.dataset.core, 10); s.error = ''; setWriteResult('', ''); renderMaps(); }));
   $('#connectBtn').onclick = () => (s.bridge || s.bridgeState === 'connecting') ? disconnectBridge() : connectBridge();
   $('#demoBtn').onclick = () => s.demo ? stopDemo() : startDemo();
-  $('#identityBtn').onclick = () => send(IDENTITY);
+  $('#cfgBtn').onclick = requestConfig;
+  $('#cfgFromMap').onclick = requestConfig;
   $('#liveBtn').onclick = () => s.live ? stopLive() : startLive();
   $('#logBtn').onclick = () => s.logging ? stopLog() : startLog();
   $('#peakReset').onclick = () => { s.peak = 0; schedule(); };
   $('#readAll').onclick = () => readMaps(MAPS, true);
+  $('#writeTestBtn').onclick = startWriteTest;
   $('#saveBackup').onclick = saveBackup;
   $('#importBtn').onclick = () => $('#importFile').click();
   $('#importFile').onchange = async (e) => {
@@ -1109,7 +1429,7 @@ nav.tabs svg { width: 24px; height: 24px; }
     e.target.value = '';
   };
   $('#gridBack').onclick = () => $('#gridView').classList.remove('open');
-  $('#gridCsv').onclick = () => { if (s.grid) download(`${s.grid.id}_map.csv`, mapCsv(s.grid, s.maps[s.grid.id]), 'text/csv'); };
+  $('#gridCsv').onclick = () => { if (s.grid) download(`${s.grid.id}_core${s.maps[s.grid.id].core}.csv`, mapCsv(s.grid, s.maps[s.grid.id]), 'text/csv'); };
   $('#grid').addEventListener('click', (e) => { const td = e.target.closest('td'); if (td) selectCell(+td.dataset.r, +td.dataset.c); });
   $('#clearConsole').onclick = () => { s.console = []; renderConsole(); };
   $('#segTraffic').onclick = () => { s.rawMode = false; $('#segTraffic').classList.add('on'); $('#segRaw').classList.remove('on'); $('#trafficView').classList.remove('hidden'); $('#rawView').classList.add('hidden'); $('#clearConsole').classList.remove('hidden'); $('#consoleSub').textContent = 'Komunikasi mentah dengan ECU. Hanya perintah baca 16xx yang bisa dikirim.'; renderConsole(); };
@@ -1120,7 +1440,7 @@ nav.tabs svg { width: 24px; height: 24px; }
     $('#cmdInput').value = '';
     if (!cmd) return;
     const op = cmd.split(';')[0];
-    if (!(op.length === 4 && op.startsWith('16'))) { logConsole('info', 'Diblokir: versi ini hanya mengizinkan perintah baca (16xx).'); return; }
+    if (!(op.length === 4 && op.startsWith('16'))) { logConsole('info', 'Diblokir: konsol hanya mengizinkan perintah baca (16xx).'); return; }
     if (!canTalk()) { logConsole('info', 'ECU belum terhubung.'); return; }
     send(cmd);
   };
