@@ -39,6 +39,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--ignition); 
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--steel); flex: none; }
 .dot.on { background: var(--coolant); }
 .chip.on { color: var(--coolant); }
+.chip.bad { color: var(--redline); }
+.chip.bad .dot { background: var(--redline); }
 .demo-flag { display: none; margin-left: 8px; font-size: 12px; font-weight: 600; color: var(--asphalt); background: var(--ignition); border-radius: 4px; padding: 2px 6px; vertical-align: middle; }
 body.demo .demo-flag { display: inline-block; }
 
@@ -335,6 +337,8 @@ nav.tabs svg { width: 24px; height: 24px; }
   const MAX_RPM = 12000;
   const REDLINE = 9500;
   const ROW_TIMEOUT = 2000;
+  const STALL_MS = 1500;
+  const MAX_STALL_TRIES = 3;
   const MAX_RETRIES = 3;
 
   const TPS = [0, 2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 100];
@@ -344,7 +348,7 @@ nav.tabs svg { width: 24px; height: 24px; }
     { id: 'injector', label: 'Injector Map', op: '1603', rows: 21, cols: 61, dec: false },
     { id: 'ignition', label: 'Ignition Map', op: '1605', rows: 21, cols: 31, dec: false }
   ];
-  const FIELD_NAMES = ['Sinkron', 'TPS (indeks)', 'Aki', 'Core', 'RPM', 'Suhu oli ×10', 'Koreksi fuel', 'AFR', 'Base map', 'Injector timing', 'Pengapian ×10', 'MAP (ADC)', 'Suhu udara ×10'];
+  const FIELD_NAMES = ['Sinkron', 'TPS (%)', 'Aki', 'Core', 'RPM', 'Suhu oli ×10', 'Koreksi fuel', 'AFR', 'Base map', 'Injector timing', 'Pengapian ×10', 'MAP (ADC)', 'Suhu udara ×10'];
   const BACKUP_KEY = 'juken.backups';
 
   const $ = (s) => document.querySelector(s);
@@ -353,7 +357,7 @@ nav.tabs svg { width: 24px; height: 24px; }
   const s = {
     device: null, rx: null, bridge: false, ecu: false, userClosed: false,
     demo: false, demoTimer: null,
-    live: false, frame: null, fields: [], frameTimes: [], lastFrameAt: 0, rate: 0, peak: 0,
+    live: false, frame: null, fields: [], frameTimes: [], lastFrameAt: 0, rate: 0, peak: 0, liveSince: 0, stallTries: 0, stalled: false,
     identity: '',
     maps: {}, reading: null, queue: [], row: 0, rows: [], retries: 0, token: 0, backupAfter: false,
     logging: false, logRows: [], logStart: 0, logs: [],
@@ -410,8 +414,7 @@ nav.tabs svg { width: 24px; height: 24px; }
   function parseLive(p) {
     if (p.length < 13) return null;
     const n = (i) => { const x = parseFloat(p[i]); return Number.isFinite(x) ? x : 0; };
-    const tr = Math.round(n(1));
-    const tps = tr < 1 ? 0 : tr === 1 ? 5 : tr <= 19 ? tr * 5 - 5 : 100;
+    const tps = Math.min(100, Math.max(0, Math.round(n(1))));
     return {
       rpm: Math.round(n(4)), tps, battery: n(2), oil: n(5) / 10, intake: n(12) / 10, afr: n(7),
       base: n(8), injTiming: n(9), ignition: n(10) / 10, fuel: n(6),
@@ -547,8 +550,37 @@ nav.tabs svg { width: 24px; height: 24px; }
     renderAll();
   }
 
-  function startLive() { if (!canTalk() || s.reading) return; send(LIVE_START); s.live = true; renderLiveStatic(); }
-  function stopLive() { if (canTalk()) send(LIVE_STOP); s.live = false; s.frameTimes = []; s.rate = 0; renderLiveStatic(); schedule(); }
+  function startLive() { if (!canTalk() || s.reading) return; send(LIVE_START); s.live = true; s.liveSince = Date.now(); s.stallTries = 0; s.stalled = false; renderLiveStatic(); }
+  function stopLive() { if (canTalk()) send(LIVE_STOP); s.live = false; s.stalled = false; s.stallTries = 0; s.frameTimes = []; s.rate = 0; renderLiveStatic(); schedule(); }
+
+  function watchLive() {
+    if (!s.live || !canTalk() || s.reading) return;
+    const now = Date.now();
+    const silent = now - Math.max(s.lastFrameAt, s.liveSince);
+    if (silent < STALL_MS) {
+      if (s.stallTries || s.stalled) {
+        logConsole('info', `Data live kembali mengalir setelah ${s.stallTries} kali minta ulang.`);
+        s.stallTries = 0;
+        s.stalled = false;
+        schedule();
+      }
+      return;
+    }
+    if (s.stallTries >= MAX_STALL_TRIES) {
+      if (!s.stalled) {
+        s.stalled = true;
+        logConsole('info', 'Data live tetap berhenti. Matikan lalu nyalakan kontak motor, kemudian tekan Mulai live.');
+        schedule();
+      }
+      return;
+    }
+    s.stallTries++;
+    logConsole('info', `Data live berhenti ${(silent / 1000).toFixed(1)} detik. Meminta ulang ke ECU (${s.stallTries}/${MAX_STALL_TRIES}).`);
+    if (s.stallTries > 1) send(LIVE_STOP);
+    setTimeout(() => { if (s.live) send(LIVE_START); }, s.stallTries > 1 ? 300 : 0);
+    s.liveSince = now;
+  }
+  setInterval(watchLive, 500);
 
   function csvRow(f) {
     const t = ((f.t - s.logStart) / 1000).toFixed(3);
@@ -687,7 +719,7 @@ nav.tabs svg { width: 24px; height: 24px; }
           const wave = (Math.sin(t * 0.9) + 1) / 2;
           const blip = Math.max(0, Math.sin(t * 2.3)) ** 6;
           const rpm = Math.round(1600 + wave * 6800 + blip * 1800 + Math.random() * 60);
-          const tpsIdx = Math.round(wave * 18 + blip * 2);
+          const tpsIdx = Math.min(100, Math.round(wave * 90 + blip * 10));
           const afr = (13.2 + Math.sin(t * 1.7) * 1.2 + (wave > 0.9 ? 1.6 : 0)).toFixed(1);
           const fields = ['A603', tpsIdx, (13.6 + Math.random() * 0.2).toFixed(1), 'R', rpm, Math.round(820 + t * 2) % 1150, Math.round(wave * 40), afr, (1 + wave * 0.6).toFixed(2), Math.round(240 + wave * 60), Math.round(100 + wave * 220), Math.round(200 + wave * 700), 335, 0, 1];
           onLine(fields.join(';'));
@@ -807,7 +839,8 @@ nav.tabs svg { width: 24px; height: 24px; }
     const chip = $('#liveChip');
     chip.classList.toggle('on', s.live);
     chip.querySelector('.dot').classList.toggle('on', s.live);
-    chip.lastChild.textContent = s.live ? `${s.rate.toFixed(0)} data/detik` : 'Diam';
+    chip.lastChild.textContent = !s.live ? 'Diam' : s.stalled ? 'Data berhenti' : s.stallTries ? 'Menyambung ulang data' : `${s.rate.toFixed(0)} data/detik`;
+    chip.classList.toggle('bad', s.live && (s.stalled || s.stallTries > 0));
   }
 
   function renderLiveStatic() {
