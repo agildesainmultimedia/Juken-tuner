@@ -388,6 +388,7 @@ nav.tabs svg { width: 23px; height: 23px; }
   const RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
   const TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
   const STATUS = '6e400004-b5a3-f393-e0a9-e50e24dcca9e';
+  const CONTROL = '6e400005-b5a3-f393-e0a9-e50e24dcca9e';
 
   const LIVE_START = '160A';
   const LIVE_STOP = '160B';
@@ -402,7 +403,8 @@ nav.tabs svg { width: 23px; height: 23px; }
   const ROW_TIMEOUT = 2000;
   const ACK_TIMEOUT = 3000;
   const STALL_MS = 1500;
-  const MAX_STALL_TRIES = 3;
+  const MAX_STALL_TRIES = 4;
+  const STOP_TRIES = 10;
   const MAX_RETRIES = 3;
   const CONFIG_MIN_TOKENS = 33;
 
@@ -420,9 +422,9 @@ nav.tabs svg { width: 23px; height: 23px; }
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 
   const s = {
-    device: null, rx: null, bridge: false, bridgeState: 'idle', ecu: false, userClosed: false,
+    device: null, rx: null, ctl: null, bridge: false, bridgeState: 'idle', ecu: false, userClosed: false,
     demo: false, demoTimer: null, demoMem: {},
-    live: false, frame: null, fields: [], frameTimes: [], lastFrameAt: 0, rate: 0, peak: 0, liveSince: 0, stallTries: 0, stalled: false, liveCore: 0,
+    live: false, frame: null, fields: [], frameTimes: [], lastFrameAt: 0, rate: 0, peak: 0, liveSince: 0, stallTries: 0, stalled: false, liveCore: 0, stopping: null, stopTimer: null, relinking: false, resumeLive: false,
     identity: '', config: null, cfgTokens: null, cfgTimer: null,
     readCore: 0, maps: {}, reading: null, readSlot: '', queue: [], row: 0, rows: [], rawRows: [], retries: 0, token: 0, backupAfter: false,
     writeTest: null,
@@ -532,6 +534,7 @@ nav.tabs svg { width: 23px; height: 23px; }
       return;
     }
     logConsole('rx', line);
+    if (s.stopping && line.includes(ACK)) { clearTimeout(s.stopTimer); s.stopping = null; return; }
     if (s.cfgTokens && !/^(9601|9602|9603|9605|9606|9616|1A00|A603)(;|$)/.test(line)) { addConfigTokens(line); return; }
     if (s.cfgTokens) finishConfig();
     if (line === CONFIG_PREFIX || line.startsWith(CONFIG_PREFIX + ';')) { startConfig(line); return; }
@@ -630,6 +633,7 @@ nav.tabs svg { width: 23px; height: 23px; }
     s.rx = await service.getCharacteristic(RX);
     const tx = await service.getCharacteristic(TX);
     const st = await service.getCharacteristic(STATUS);
+    try { s.ctl = await service.getCharacteristic(CONTROL); } catch (e) { s.ctl = null; }
     tx.addEventListener('characteristicvaluechanged', (ev) => consume(new TextDecoder().decode(ev.target.value)));
     await tx.startNotifications();
     st.addEventListener('characteristicvaluechanged', (ev) => setEcu(ev.target.value.getUint8(0) === 49));
@@ -638,6 +642,7 @@ nav.tabs svg { width: 23px; height: 23px; }
     s.bridge = true;
     s.bridgeState = 'connected';
     logConsole('info', 'Bridge terhubung: ' + (s.device.name || 'JukenBridge'));
+    if (!s.ctl) logConsole('info', 'Program ESP32 masih versi lama, fitur sambung ulang kabel BRT belum tersedia. Upload JukenBridge.ino terbaru, lalu lupakan JukenBridge di pengaturan Bluetooth iPhone dan pairing ulang.');
     setEcu(v.getUint8(0) === 49);
     renderAll();
   }
@@ -653,6 +658,23 @@ nav.tabs svg { width: 23px; height: 23px; }
     }
   }
 
+  function sendControl(code) {
+    if (!s.ctl) return false;
+    const bytes = new TextEncoder().encode(code);
+    writeChain = writeChain.then(() => (s.ctl.writeValueWithResponse ? s.ctl.writeValueWithResponse(bytes) : s.ctl.writeValue(bytes)))
+      .catch((e) => logConsole('info', 'Gagal mengirim perintah ke bridge: ' + e.message));
+    return true;
+  }
+
+  function afterQuiet(fn) {
+    const started = Date.now();
+    const wait = () => {
+      if (!s.stopping || Date.now() - started > 3000) { setTimeout(fn, 150); return; }
+      setTimeout(wait, 100);
+    };
+    wait();
+  }
+
   function disconnectBridge() {
     s.userClosed = true;
     if (s.device && s.device.gatt.connected) s.device.gatt.disconnect();
@@ -664,20 +686,31 @@ nav.tabs svg { width: 23px; height: 23px; }
 
   function requestConfig() {
     if (!canTalk() || s.reading || s.writeTest) return;
-    if (s.live) stopLive();
-    setTimeout(() => send(CONFIG), s.live ? 400 : 0);
+    if (s.live) { stopLive(); afterQuiet(() => send(CONFIG)); } else send(CONFIG);
   }
 
   function setEcu(on) {
     const was = s.ecu;
     s.ecu = on;
     if (on && !was) {
-      setTimeout(() => { if (canTalk() && !s.reading) send(IDENTITY); }, 800);
-      setTimeout(() => { if (canTalk() && !s.reading && !s.live) send(CONFIG); }, 1800);
+      if (s.resumeLive) {
+        s.resumeLive = false;
+        setTimeout(() => {
+          s.relinking = false;
+          if (!canTalk()) return;
+          send(LIVE_START);
+          s.live = true;
+          s.liveSince = Date.now();
+          logConsole('info', 'Kabel BRT tersambung lagi. Live data dilanjutkan.');
+          renderLiveStatic();
+        }, 1200);
+      } else {
+        setTimeout(() => { if (canTalk() && !s.reading) send(IDENTITY); }, 800);
+        setTimeout(() => { if (canTalk() && !s.reading && !s.live) send(CONFIG); }, 1800);
+      }
     }
     if (!on && was) {
-      s.live = false;
-      s.liveCore = 0;
+      if (!s.resumeLive) { s.live = false; s.liveCore = 0; }
       if (s.reading) failRead('Koneksi ke ECU terputus saat membaca map.');
       if (s.writeTest) finishWriteTest(false, 'Koneksi ke ECU terputus saat tes tulis. Baca ulang Fuel Map untuk memastikan isinya.');
     }
@@ -691,37 +724,57 @@ nav.tabs svg { width: 23px; height: 23px; }
     renderLiveStatic();
   }
   function stopLive() {
-    if (canTalk()) send(LIVE_STOP);
     s.live = false; s.stalled = false; s.stallTries = 0; s.frameTimes = []; s.rate = 0;
+    s.relinking = false; s.resumeLive = false;
+    clearTimeout(s.stopTimer);
+    if (canTalk()) {
+      s.stopping = { tries: 0 };
+      const tick = () => {
+        if (!s.stopping) return;
+        if (s.stopping.tries >= STOP_TRIES || !canTalk()) { s.stopping = null; return; }
+        s.stopping.tries++;
+        send(LIVE_STOP);
+        s.stopTimer = setTimeout(tick, 200);
+      };
+      tick();
+    }
     renderLiveStatic();
     schedule();
   }
 
   function watchLive() {
-    if (!s.live || !canTalk() || s.reading) return;
+    if (!s.live || !canTalk() || s.reading || s.relinking) return;
     const now = Date.now();
     const silent = now - Math.max(s.lastFrameAt, s.liveSince);
-    if (silent < STALL_MS) {
-      if (s.stallTries || s.stalled) {
-        logConsole('info', `Data live kembali mengalir setelah ${s.stallTries} kali minta ulang.`);
-        s.stallTries = 0;
-        s.stalled = false;
-        schedule();
-      }
+    if ((s.stallTries || s.stalled) && s.lastFrameAt > s.liveSince) {
+      logConsole('info', `Data live kembali mengalir (pemulihan ke-${s.stallTries}).`);
+      s.stallTries = 0;
+      s.stalled = false;
+      schedule();
       return;
     }
+    if (silent < STALL_MS) return;
     if (s.stallTries >= MAX_STALL_TRIES) {
       if (!s.stalled) {
         s.stalled = true;
-        logConsole('info', 'Data live tetap berhenti. Matikan lalu nyalakan kontak motor, kemudian tekan Mulai live.');
+        logConsole('info', 'Data live tetap berhenti walau kabel BRT sudah disambung ulang. Matikan lalu nyalakan kontak motor, kemudian tekan Mulai live.');
         schedule();
       }
       return;
     }
     s.stallTries++;
-    logConsole('info', `Data live berhenti ${(silent / 1000).toFixed(1)} detik. Meminta ulang ke ECU (${s.stallTries}/${MAX_STALL_TRIES}).`);
-    if (s.stallTries > 1) send(LIVE_STOP);
-    setTimeout(() => { if (s.live) send(LIVE_START); }, s.stallTries > 1 ? 300 : 0);
+    const relink = s.stallTries % 2 === 0 && !!s.ctl && !s.demo;
+    if (relink) {
+      logConsole('info', `Data live berhenti ${(silent / 1000).toFixed(1)} detik. Menyambung ulang kabel BRT (${s.stallTries}/${MAX_STALL_TRIES}).`);
+      s.relinking = true;
+      s.resumeLive = true;
+      sendControl('R');
+      setTimeout(() => { if (s.relinking && s.resumeLive) { s.relinking = false; s.resumeLive = false; } }, 20000);
+    } else {
+      logConsole('info', `Data live berhenti ${(silent / 1000).toFixed(1)} detik. Meminta ulang ke ECU (${s.stallTries}/${MAX_STALL_TRIES}).`);
+      if (!s.ctl && s.stallTries > 1) send(LIVE_STOP);
+      setTimeout(() => { if (s.live) send(LIVE_START); }, !s.ctl && s.stallTries > 1 ? 300 : 0);
+    }
     s.liveSince = now;
     schedule();
   }
@@ -749,7 +802,7 @@ nav.tabs svg { width: 23px; height: 23px; }
     s.readCoreActive = core;
     s.queue = specs.slice();
     s.backupAfter = backup;
-    if (s.live) { stopLive(); setTimeout(nextMap, 400); } else nextMap();
+    if (s.live) { stopLive(); afterQuiet(nextMap); } else nextMap();
   }
   function nextMap() {
     if (!s.queue.length) {
@@ -819,11 +872,11 @@ nav.tabs svg { width: 23px; height: 23px; }
     s.writeTest = { spec, slot: data.slot, expected: data.raw[0], stage: 'ack', token: ++s.token };
     setWriteResult('', 'Mengirim baris ke ECU…');
     renderMaps();
-    setTimeout(() => {
+    afterQuiet(() => {
       if (!s.writeTest) return;
       send(`${writeOp(spec)};${data.slot};0;${data.raw[0].join(';')}`);
       armWriteTimeout('ECU tidak membalas 1A00 setelah perintah tulis. Map tidak dianggap berubah, tapi baca ulang Fuel Map untuk memastikan.');
-    }, s.live ? 400 : 50);
+    });
   }
 
   function armWriteTimeout(msg) {
@@ -960,7 +1013,7 @@ nav.tabs svg { width: 23px; height: 23px; }
         }, 50);
         return;
       }
-      if (up === LIVE_STOP) { clearInterval(s.demoTimer); s.demoTimer = null; return; }
+      if (up === LIVE_STOP) { clearInterval(s.demoTimer); s.demoTimer = null; onLine(ACK); return; }
       const rd = up.match(/^(160[1235]);(\d+);(\d+)$/);
       if (rd) {
         const spec = MAPS.find((x) => x.op === rd[1]);
@@ -1100,7 +1153,7 @@ nav.tabs svg { width: 23px; height: 23px; }
     const chip = $('#liveChip');
     chip.classList.toggle('on', s.live);
     chip.querySelector('.dot').classList.toggle('on', s.live);
-    chip.lastChild.textContent = !s.live ? 'Diam' : s.stalled ? 'Data berhenti' : s.stallTries ? 'Menyambung ulang data' : `${s.rate.toFixed(0)} data/detik`;
+    chip.lastChild.textContent = !s.live ? 'Diam' : s.stalled ? 'Data berhenti' : s.relinking ? 'Menyambung ulang kabel' : s.stallTries ? 'Meminta ulang data' : `${s.rate.toFixed(0)} data/detik`;
     chip.classList.toggle('bad', s.live && (s.stalled || s.stallTries > 0));
   }
 
