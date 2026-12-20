@@ -2,304 +2,1659 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sys cutter</title>
-<meta name="claude:search" content="Sys cutter is a browser tool that speeds up songs, cuts them into 7-minute parts and saves them as numbered MP3 files for uploading to Roblox. Add one or many songs, give each its own output name, set reverb with a slider, press process, then save each part or a zip. Black gradient background with frosted glass panels and an animated silver headline.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030405">
+<title>Juken Tuner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--ink:#f2f3f5;--mut:#9a9ca3;--glass:rgba(255,255,255,.045);--edge:rgba(255,255,255,.12);--ok:#7ef0b4}
-*{box-sizing:border-box;min-width:0}
-html{background:#000}
-body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(70vw 55vh at 50% -10%,rgba(255,255,255,.13),transparent 70%),radial-gradient(45vw 45vh at 100% 60%,rgba(150,170,195,.08),transparent 70%),radial-gradient(45vw 45vh at 0% 90%,rgba(255,255,255,.05),transparent 70%),linear-gradient(180deg,#0d0e10,#000 60%)}
-.glass{background:var(--glass);border:1px solid var(--edge);border-radius:22px;backdrop-filter:blur(18px) saturate(120%);-webkit-backdrop-filter:blur(18px) saturate(120%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.6)}
-button,input{font:inherit;color:inherit}
-:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.wrap{max-width:880px;margin:0 auto;padding:0 20px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root {
+  --void: #030405;
+  --panel: #0A0D0C;
+  --panel-2: #0F1412;
+  --line: rgba(120, 255, 170, 0.10);
+  --line-strong: rgba(120, 255, 170, 0.22);
+  --text: #EEF5EF;
+  --dim: #7D8A83;
+  --volt: #F7E733;
+  --neon: #3DFF8F;
+  --danger: #FF4D5E;
+  --grad: linear-gradient(100deg, #F7E733 0%, #9BF55C 50%, #3DFF8F 100%);
+  --glow-neon: 0 0 18px rgba(61, 255, 143, 0.35);
+  --glow-volt: 0 0 18px rgba(247, 231, 51, 0.30);
+  --font: 'Gotham', 'Montserrat', system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --tabbar: 66px;
+  --r-lg: 18px;
+  --r-md: 12px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; color: var(--text); font-family: var(--font); font-size: 15px; background: var(--void); }
+body {
+  min-height: 100vh;
+  padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(120% 60% at 85% -10%, rgba(247, 231, 51, 0.10), transparent 60%),
+    radial-gradient(100% 50% at 0% 0%, rgba(61, 255, 143, 0.10), transparent 55%),
+    radial-gradient(rgba(120, 255, 170, 0.07) 1px, transparent 1.2px) 0 0 / 14px 14px,
+    var(--void);
+  background-attachment: fixed;
+}
+button { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+.num { font-family: var(--font); font-variant-numeric: tabular-nums; }
+.screen { display: none; padding: calc(14px + env(safe-area-inset-top)) 20px 32px; max-width: 560px; margin: 0 auto; }
+.screen.active { display: block; }
+.stack > * + * { margin-top: 18px; }
+.hidden { display: none !important; }
+
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.head h1 { font-weight: 800; font-size: 34px; line-height: 1.05; margin: 0; letter-spacing: -0.8px; }
+.head p { margin: 6px 0 0; color: var(--dim); font-size: 13px; font-weight: 500; line-height: 1.45; }
+.demo-flag { display: none; margin-left: 10px; font-size: 11px; font-weight: 700; color: var(--void); background: var(--grad); border-radius: 999px; padding: 3px 9px; vertical-align: middle; letter-spacing: 0; }
+body.demo .demo-flag { display: inline-block; }
+.chip { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--dim); white-space: nowrap; margin-top: 8px; padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line); background: rgba(10, 13, 12, 0.7); }
+.chip.on { color: var(--neon); border-color: rgba(61, 255, 143, 0.35); box-shadow: var(--glow-neon); }
+.chip.bad { color: var(--danger); border-color: rgba(255, 77, 94, 0.4); box-shadow: 0 0 16px rgba(255, 77, 94, 0.3); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #26302B; flex: none; }
+.dot.on { background: var(--neon); box-shadow: 0 0 8px var(--neon); }
+.chip.bad .dot { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; padding: 0 16px; border-radius: var(--r-md); border: 1px solid var(--line-strong); background: rgba(15, 20, 18, 0.85); color: var(--text); font-weight: 700; font-size: 15px; cursor: pointer; transition: box-shadow .2s, opacity .2s; }
+.btn.primary { background: var(--grad); border-color: transparent; color: #05110A; box-shadow: 0 6px 24px rgba(155, 245, 92, 0.25); }
+.btn.danger { color: var(--danger); border-color: rgba(255, 77, 94, 0.45); }
+.btn:disabled { opacity: .3; cursor: default; box-shadow: none; }
+.btn:active:not(:disabled) { opacity: .75; }
+.row { display: flex; gap: 12px; }
+.link { background: none; border: 0; color: var(--volt); font-weight: 700; font-size: 14px; padding: 8px 0; cursor: pointer; }
+.link:disabled { color: #3A4540; }
+.panel { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px; }
+.muted { color: var(--dim); font-size: 13px; font-weight: 500; line-height: 1.5; }
+.error { border: 1px solid rgba(255, 77, 94, 0.5); background: rgba(255, 77, 94, 0.06); border-radius: var(--r-md); padding: 14px; display: none; color: #FFC9CF; }
+.error.show { display: block; }
+h3 { font-size: 16px; font-weight: 700; margin: 0 0 10px; }
+
+.gauge-wrap { position: relative; width: 100%; max-width: 360px; margin: 0 auto -12%; aspect-ratio: 1; }
+#gauge { width: 100%; height: 100%; display: block; }
+.gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 14px; pointer-events: none; }
+#rpm { font-weight: 800; font-size: 68px; line-height: 1; letter-spacing: -2px; font-variant-numeric: tabular-nums; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 14px rgba(155, 245, 92, 0.45)); }
+#rpm.red { background: none; color: var(--danger); filter: drop-shadow(0 0 16px rgba(255, 77, 94, 0.6)); }
+.gauge-center .muted { margin-top: 6px; font-size: 12px; }
+.peak { display: flex; align-items: baseline; gap: 10px; }
+.peak b { font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; color: var(--volt); text-shadow: 0 0 12px rgba(247, 231, 51, 0.35); }
+.peak b.red { color: var(--danger); text-shadow: 0 0 12px rgba(255, 77, 94, 0.45); }
+.peak .spacer { flex: 1; }
+
+.readouts { display: flex; border-radius: var(--r-lg); padding: 18px 0; border: 1px solid transparent; background: linear-gradient(180deg, var(--panel-2), var(--panel)) padding-box, linear-gradient(120deg, rgba(247, 231, 51, 0.55), rgba(61, 255, 143, 0.15) 45%, rgba(61, 255, 143, 0.55)) border-box; box-shadow: 0 0 30px rgba(61, 255, 143, 0.08); }
+.readout { flex: 1; padding: 0 14px; min-width: 0; }
+.readout + .readout { border-left: 1px solid var(--line); }
+.readout .label { color: var(--dim); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.readout .val { font-weight: 800; font-size: 30px; line-height: 1.2; letter-spacing: -0.8px; font-variant-numeric: tabular-nums; }
+.readout .unit { color: var(--dim); font-size: 12px; font-weight: 600; margin-left: 3px; }
+.bar { height: 4px; border-radius: 2px; background: #141B17; overflow: hidden; margin-top: 8px; }
+.bar i { display: block; height: 100%; width: 0; background: var(--grad); box-shadow: 0 0 10px rgba(155, 245, 92, 0.6); }
+
+.strips { display: grid; grid-template-columns: 1fr 1fr; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); background: linear-gradient(180deg, var(--panel-2), var(--panel)); }
+.strip { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 14px; border-bottom: 1px solid var(--line); }
+.strip:nth-child(odd) { border-right: 1px solid var(--line); }
+.strip:nth-last-child(-n+2) { border-bottom: 0; }
+.strip span { color: var(--dim); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.strip b { white-space: nowrap; }
+.strip b { font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+.strip b.red { color: var(--danger); text-shadow: 0 0 10px rgba(255, 77, 94, 0.5); }
+.strip b.warn { color: var(--volt); text-shadow: var(--glow-volt); }
+
+.chain { display: flex; align-items: flex-start; padding: 6px 0; }
+.node { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.node .ring { width: 64px; height: 64px; border-radius: 50%; background: var(--panel); border: 1.5px solid #1E2723; display: flex; align-items: center; justify-content: center; color: var(--dim); transition: box-shadow .3s, border-color .3s; }
+.node.on .ring { border-color: var(--neon); color: var(--text); box-shadow: var(--glow-neon), inset 0 0 14px rgba(61, 255, 143, 0.15); }
+.node strong { font-size: 13px; font-weight: 700; }
+.node small { font-size: 12px; color: var(--dim); font-weight: 500; }
+.node.on small { color: var(--neon); }
+.wire { width: 24px; height: 64px; display: flex; align-items: center; flex: none; }
+.wire i { display: block; width: 100%; border-top: 2px dotted #26302B; }
+.wire.on i { border: 0; height: 3px; border-radius: 2px; background: var(--grad); box-shadow: 0 0 10px rgba(155, 245, 92, 0.9); }
+
+.mapcard { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px; }
+.mapcard + .mapcard { margin-top: 12px; }
+.mapcard h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+.mapcard .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.mapcard .time { color: var(--neon); font-size: 12px; font-weight: 600; }
+.thumb { margin-top: 14px; height: 84px; border-radius: 10px; overflow: hidden; background: #0E1311; cursor: pointer; display: block; width: 100%; border: 0; padding: 0; box-shadow: 0 0 22px rgba(155, 245, 92, 0.12); }
+.thumb canvas { width: 100%; height: 100%; display: block; }
+.thumb.empty { background: none; border: 1px dashed #24302A; display: flex; align-items: center; justify-content: center; color: var(--dim); font-size: 13px; cursor: default; box-shadow: none; }
+.progress { margin-top: 14px; }
+.progress .track { height: 6px; border-radius: 3px; background: #141B17; overflow: hidden; }
+.progress .track i { display: block; height: 100%; background: var(--grad); width: 0; box-shadow: 0 0 10px rgba(155, 245, 92, 0.7); }
+.mapcard .row { margin-top: 14px; }
+
+#gridView { position: fixed; inset: 0; background: var(--void); z-index: 20; display: none; flex-direction: column; }
+#gridView.open { display: flex; }
+.gridbar { display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 14px 10px; border-bottom: 1px solid var(--line); background: rgba(10, 13, 12, 0.92); }
+.gridbar h2 { flex: 1; margin: 0; font-size: 18px; font-weight: 800; text-align: center; }
+.gridscroll { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; }
+table.grid { border-collapse: separate; border-spacing: 1px; font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; }
+.grid th { position: sticky; background: #0B0F0D; color: var(--dim); font-weight: 600; min-width: 50px; height: 30px; z-index: 1; padding: 0 4px; }
+.grid thead th { top: 0; }
+.grid tbody th { left: 0; }
+.grid thead th:first-child { left: 0; z-index: 2; font-size: 10px; }
+.grid th.act { background: var(--grad); color: #05110A; }
+.grid td { min-width: 52px; height: 30px; text-align: center; color: #05110A; cursor: pointer; }
+.grid.has-sel td { opacity: .4; }
+.grid.has-sel td.cross { opacity: 1; }
+.grid td.sel { outline: 2px solid #fff; outline-offset: -2px; opacity: 1; box-shadow: 0 0 14px rgba(255, 255, 255, 0.6); position: relative; z-index: 1; }
+.grid td.live { box-shadow: inset 0 0 0 3px var(--void), inset 0 0 0 5px var(--neon), 0 0 16px var(--neon); opacity: 1; position: relative; z-index: 1; }
+.selbar { display: flex; align-items: center; gap: 24px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: rgba(10, 13, 12, 0.95); border-top: 1px solid var(--line); min-height: 72px; }
+.selbar .f span { display: block; color: var(--dim); font-size: 12px; font-weight: 600; }
+.selbar .f b { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.selbar .f:last-child b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.list { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.item:last-child { border-bottom: 0; }
+.item .name { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item button { background: none; border: 0; font-weight: 700; font-size: 13px; color: var(--volt); cursor: pointer; padding: 6px 2px; }
+.item button.del { color: var(--dim); }
+
+.seg { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg button { flex: 1; border: 0; background: none; padding: 9px; border-radius: 999px; font-weight: 700; font-size: 13px; color: var(--dim); cursor: pointer; }
+.seg button.on { background: var(--grad); color: #05110A; box-shadow: 0 0 16px rgba(155, 245, 92, 0.3); }
+.console { background: #050807; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; height: 52vh; overflow: auto; font-family: var(--mono); font-size: 12px; line-height: 1.55; }
+.console div { white-space: pre-wrap; word-break: break-all; }
+.console .tx { color: var(--volt); }
+.console .rx { color: #CFE8D8; }
+.console .info { color: var(--neon); }
+.cmd { display: flex; gap: 10px; }
+.cmd input { flex: 1; min-width: 0; height: 52px; border-radius: var(--r-md); border: 1px solid var(--line-strong); background: var(--panel); color: var(--text); padding: 0 14px; font-family: var(--mono); font-size: 15px; text-transform: uppercase; }
+.cmd .btn { width: 100px; flex: none; }
+.stats { display: flex; border: 1px solid var(--line); background: linear-gradient(180deg, var(--panel-2), var(--panel)); border-radius: var(--r-lg); padding: 16px 0; }
+.stats > div { flex: 1; padding: 0 14px; }
+.stats > div + div { border-left: 1px solid var(--line); }
+.stats span { display: block; color: var(--dim); font-size: 12px; font-weight: 600; }
+.stats b { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fields .item { padding: 10px 14px; }
+.fields .idx { width: 26px; color: var(--dim); font-family: var(--mono); font-size: 12px; }
+.fields .lbl { flex: 1; font-size: 13px; font-weight: 600; }
+.fields .lbl.unknown { color: var(--volt); }
+.fields .v { font-family: var(--mono); font-weight: 600; font-size: 14px; color: var(--neon); }
+
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; margin-top: 12px; }
+.kv span { color: var(--dim); font-size: 12px; font-weight: 600; }
+.kv b { font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; }
+.kv b.hl { color: var(--neon); text-shadow: 0 0 10px rgba(61, 255, 143, 0.4); }
+details.raw { margin-top: 14px; }
+details.raw summary { color: var(--dim); font-size: 13px; font-weight: 600; cursor: pointer; }
+details.raw pre { white-space: pre-wrap; word-break: break-all; font-family: var(--mono); font-size: 11px; color: var(--dim); margin: 8px 0 0; }
+.coresel { display: flex; gap: 10px; }
+.coresel button { flex: 1; min-height: 62px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--panel); color: var(--dim); font-weight: 800; font-size: 16px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.coresel button small { font-size: 11px; font-weight: 600; }
+.coresel button.on { color: var(--text); border: 1px solid transparent; background: linear-gradient(var(--panel-2), var(--panel-2)) padding-box, var(--grad) border-box; box-shadow: 0 0 22px rgba(155, 245, 92, 0.18); }
+.coresel button.active-core small { color: var(--neon); }
+.coresel button:disabled { opacity: .35; }
+.wt-result { margin-top: 12px; font-size: 14px; font-weight: 600; line-height: 1.5; }
+.wt-result.ok { color: var(--neon); text-shadow: 0 0 10px rgba(61, 255, 143, 0.35); }
+.wt-result.fail { color: var(--danger); }
+.badge { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin-left: 8px; vertical-align: middle; border: 1px solid var(--volt); color: var(--volt); }
+
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; background: rgba(3, 4, 5, 0.88); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav.tabs button { position: relative; flex: 1; height: var(--tabbar); border: 0; background: none; color: #56635C; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 10px; font-weight: 700; cursor: pointer; }
+nav.tabs button.on { color: var(--text); }
+nav.tabs button.on svg { color: var(--neon); filter: drop-shadow(0 0 6px rgba(61, 255, 143, 0.8)); }
+nav.tabs button.on::before { content: ''; position: absolute; top: -1px; left: 28%; right: 28%; height: 2px; border-radius: 2px; background: var(--grad); box-shadow: 0 0 10px rgba(155, 245, 92, 0.9); }
+nav.tabs svg { width: 23px; height: 23px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
 </style>
 </head>
 <body>
-<style>
-.hero{padding:70px 0 30px;text-align:center}
-.hero h1{font:700 clamp(46px,10vw,100px)/1.05 Unbounded,sans-serif;letter-spacing:-.02em;margin:0;display:inline-block;color:transparent;background:linear-gradient(100deg,#76797f 0%,#fff 20%,#c9ccd2 35%,#76797f 50%,#fff 70%,#c9ccd2 85%,#76797f 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;animation:rise 1.4s cubic-bezier(.2,.8,.2,1) both,sheen 18s linear infinite}
-@keyframes rise{from{opacity:0;transform:translateY(.45em);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
-@keyframes sheen{from{background-position:0% 0}to{background-position:-200% 0}}
-.hero p{max-width:58ch;margin:20px auto 0;color:var(--mut);font-size:17px}
-.hero p strong{color:var(--ink)}
-</style>
-<header class="wrap hero">
- <h1>Sys cutter</h1>
- <p>Ubah lagu jadi file yang siap di-upload ke Roblox. Lagu dipercepat supaya lolos saat di-upload, dipotong per 7 menit, lalu disimpan sebagai MP3 bernomor. Di game, setel <strong>PlaybackSpeed</strong> Sound ke <strong>0.47</strong>.</p>
-</header>
 
-<style>
-.tool{padding:26px;display:grid;gap:18px}
-.nmf{grid-column:1/-1;display:grid;gap:4px;font-size:14px;font-weight:600;margin-top:6px}
-.nmf input{height:46px;border-radius:12px;border:1px solid var(--edge);background:rgba(0,0,0,.55);padding:0 14px;font-size:16px}
-.nmf input:disabled{opacity:.6}
-.nmf small{color:var(--mut);font-weight:400;font-size:13px}
-.drop{display:flex;align-items:center;gap:18px;border:1px dashed rgba(255,255,255,.22);border-radius:18px;padding:22px;cursor:pointer;background:rgba(255,255,255,.02);transition:border-color .2s,background .2s}
-.drop:hover,.drop.on{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.05)}
-.ico{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--edge);background:rgba(255,255,255,.06)}
-.ico svg{width:24px;height:24px}
-.drop b{display:block;font-size:17px}
-.drop span{color:var(--mut);font-size:14px}
-#file{display:none}
-.list{display:grid;gap:8px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
-.row .nm{font-weight:600;overflow-wrap:anywhere}
-.row .st{color:var(--mut);font-size:14px;grid-column:1}
-.row .x{grid-row:1/3;align-self:start;grid-column:2;width:40px;height:40px;border-radius:10px;border:1px solid var(--edge);background:transparent;cursor:pointer;color:var(--mut)}
-.row .x:hover{color:#fff;border-color:#fff}
-.bar{grid-column:1/-1;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b8e95,#fff);transition:width .3s}
-.row.done .bar i{background:var(--ok)}
-.row.err .st{color:#ff9090}
-.parts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.rv{display:grid;gap:8px;padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
-.rv .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}
-.rv output{font:600 15px Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff}
-.rv small{color:var(--mut);font-size:13px}
-.rv input{width:100%;height:28px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer}
-.rv input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.12) var(--p,0%))}
-.rv input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.12) var(--p,0%))}
-.rv input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 6px rgba(255,255,255,.12)}
-.rv input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 6px rgba(255,255,255,.12)}
-.rv input:disabled{opacity:.5;cursor:default}
-.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.btn{min-height:44px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.06);padding:0 16px;font-weight:600;font-size:15px;cursor:pointer;transition:background .15s}
-.btn:hover{background:rgba(255,255,255,.13)}
-.btn.main{border:0;background:#fff;color:#000;padding:0 22px;font-weight:700}
-.btn.main:hover{background:#dcdde0}
-.btn:disabled{opacity:.4;cursor:default}
-#msg{color:var(--mut);font-size:14px}
-</style>
-<main class="wrap">
- <section class="glass tool" aria-label="Proses lagu">
-  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Pilih file lagu">
-   <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div>
-   <div><b>Pilih atau seret lagu ke sini</b><span>Bisa banyak lagu sekaligus. mp3, wav, m4a, flac dan ogg didukung.</span></div>
+<section class="screen active stack" id="tab-live">
+  <div class="head">
+    <div>
+      <h1>Live<span class="demo-flag">Demo</span></h1>
+      <p id="liveSub">ECU belum terhubung</p>
+    </div>
+    <span class="chip" id="liveChip"><span class="dot"></span><span>Diam</span></span>
   </div>
-  <input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac,.opus,.webm" multiple>
-  <div class="list" id="list"></div>
-  <div class="rv">
-   <label class="hd" for="rv">Reverb<output id="rvo" for="rv">0%</output></label>
-   <input id="rv" type="range" min="0" max="100" step="1" value="0">
-   <small>Berlaku untuk semua lagu di daftar. 0% berarti tanpa reverb.</small>
+  <div class="gauge-wrap">
+    <canvas id="gauge" aria-hidden="true"></canvas>
+    <div class="gauge-center" role="img" id="gaugeLabel">
+      <span id="rpm">0</span>
+      <span class="muted">rpm, skala ×1000</span>
+    </div>
   </div>
-  <div class="acts">
-   <button class="btn main" id="go" type="button" disabled>Proses lagu</button>
-   <button class="btn" id="saveall" type="button" hidden>Simpan semua hasil (.zip)</button>
-   <button class="btn" id="clear" type="button" hidden>Kosongkan daftar</button>
-   <span id="msg" role="status"></span>
+  <div class="peak">
+    <span class="muted">Puncak</span>
+    <b id="peak">0 rpm</b>
+    <span class="spacer"></span>
+    <button class="link" id="peakReset" disabled>Reset</button>
   </div>
- </section>
+  <div class="readouts">
+    <div class="readout"><div class="label">Bukaan gas</div><div><span class="val" id="r-tps">0</span><span class="unit">%</span></div><div class="bar"><i id="b-tps"></i></div></div>
+    <div class="readout"><div class="label">AFR</div><div><span class="val" id="r-afr">-</span></div><div class="bar"><i id="b-afr"></i></div></div>
+    <div class="readout"><div class="label">Pengapian</div><div><span class="val" id="r-ign">-</span><span class="unit">°</span></div><div class="bar"><i id="b-ign"></i></div></div>
+  </div>
+  <div class="strips" id="strips"></div>
+  <div>
+    <div class="row">
+      <button class="btn primary" id="liveBtn" disabled>Mulai live</button>
+      <button class="btn" id="logBtn" disabled>Rekam</button>
+    </div>
+    <p class="muted" id="liveHint">Hubungkan bridge dan ECU di tab Koneksi untuk melihat data.</p>
+  </div>
+</section>
 
- <style>
- .how{margin:30px 0 70px;padding:26px}
- .how h2{font:500 22px/1.2 Unbounded,sans-serif;margin:0 0 18px}
- .how ol{list-style:none;margin:0;padding:0;display:grid;gap:16px;counter-reset:s}
- .how li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start;counter-increment:s}
- .how li::before{content:counter(s);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 16px Unbounded,sans-serif;background:rgba(255,255,255,.06);border:1px solid var(--edge)}
- .how li b{display:block}
- .how li span{color:var(--mut)}
- .how code{font:700 15px Manrope,system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);padding:1px 8px;border-radius:7px}
- </style>
- <section class="glass how" aria-labelledby="hh">
-  <h2 id="hh">Cara pakai</h2>
-  <ol>
-   <li><div><b>Masukkan lagu</b><span>Pilih satu atau banyak lagu sekaligus. Lagu yang salah bisa dihapus dari daftar sebelum diproses.</span></div></li>
-   <li><div><b>Beri nama output tiap lagu</b><span>Setiap lagu di daftar punya kolom nama sendiri, misalnya Baile jadi Baile_1, Baile_2, Baile_3. Kalau dikosongkan, nama file lagu yang dipakai.</span></div></li>
-   <li><div><b>Atur reverb kalau perlu</b><span>Geser slider Reverb dari 0% sampai 100%. Makin tinggi, makin terasa gema ruangannya.</span></div></li>
-   <li><div><b>Tekan Proses lagu</b><span>Semua lagu di daftar diproses berurutan. Set 60 menit biasanya selesai dalam kurang dari satu menit.</span></div></li>
-   <li><div><b>Simpan hasilnya</b><span>Simpan per part, per lagu dalam .zip, atau semua hasil sekaligus.</span></div></li>
-   <li><div><b>Upload ke Roblox dan atur kecepatannya</b><span>Upload tiap part sebagai audio, lalu di Sound setel <code>PlaybackSpeed = 0.47</code>.</span></div></li>
-  </ol>
- </section>
-</main>
+<section class="screen stack" id="tab-map">
+  <div class="head">
+    <div>
+      <h1>Map<span class="demo-flag">Demo</span></h1>
+      <p id="mapSub">Pilih core yang mau dibaca.</p>
+    </div>
+  </div>
+  <div class="coresel" id="coreSel">
+    <button data-core="1"><span>Core 1</span><small>-</small></button>
+    <button data-core="2"><span>Core 2</span><small>-</small></button>
+  </div>
+  <div class="panel hidden" id="needConfig">
+    <p style="margin:0 0 10px;font-weight:600">Pengaturan ECU belum terbaca.</p>
+    <p class="muted" style="margin:0 0 12px">Slot memori tiap map ada di pengaturan ECU. Tanpa itu, map tidak bisa dibaca dari tempat yang benar.</p>
+    <p class="muted" style="margin:0 0 12px">Catatan: membaca pengaturan membuat live data ECU 5++ berhenti sampai kontak dimatikan-nyalakan. Cukup sekali, hasilnya disimpan.</p>
+    <button class="btn primary" id="cfgFromMap">Baca pengaturan ECU</button>
+  </div>
+  <button class="btn primary" id="readAll" disabled>Baca semua map core ini dan simpan backup</button>
+  <div class="error" id="mapError"></div>
+  <div id="mapCards"></div>
+  <div class="panel" id="writeTest">
+    <h3>Tes tulis aman</h3>
+    <p class="muted" style="margin:0">Mengirim ulang baris bukaan gas 0% dari Fuel Map core terpilih dengan nilai yang persis sama seperti hasil baca, lalu membacanya lagi untuk dicocokkan. Isi map tidak berubah. Tes ini memastikan format tulis diterima ECU sebelum fitur ubah map dibuka.</p>
+    <div style="margin-top:12px"><button class="btn" id="writeTestBtn" disabled>Jalankan tes tulis</button></div>
+    <div class="wt-result" id="wtResult"></div>
+  </div>
+</section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<section class="screen stack" id="tab-conn">
+  <div class="head">
+    <div>
+      <h1>Koneksi</h1>
+      <p id="connSub">Sambungkan iPhone ke bridge ESP32.</p>
+    </div>
+  </div>
+  <div class="chain">
+    <div class="node" id="n-phone"><div class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div><strong>iPhone</strong><small>Siap</small></div>
+    <div class="wire" id="w-1"><i></i></div>
+    <div class="node" id="n-bridge"><div class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2.5v3.5M15 2.5v3.5M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></svg></div><strong>Bridge</strong><small>Terputus</small></div>
+    <div class="wire" id="w-2"><i></i></div>
+    <div class="node" id="n-ecu"><div class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h3l2-3h5l1 2h3v3h2v4h-2v3h-5l-2 2H7v-5H4z"/></svg></div><strong>ECU Juken</strong><small>Menunggu</small></div>
+  </div>
+  <div class="stack">
+    <button class="btn primary" id="connectBtn">Hubungkan bridge</button>
+    <button class="btn" id="demoBtn">Coba mode demo</button>
+  </div>
+  <div class="panel hidden" id="identityPanel">
+    <div class="muted">Identitas ECU</div>
+    <div class="num" style="font-size:22px;font-weight:600" id="identity"></div>
+  </div>
+  <div class="panel hidden" id="cfgPanel">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+      <strong style="font-size:17px">Pengaturan ECU</strong>
+      <button class="link" id="cfgBtn">Baca ulang</button>
+    </div>
+    <div id="cfgBody" class="muted" style="margin-top:8px">Belum dibaca.</div>
+    <details class="raw hidden" id="cfgRawWrap"><summary>Data mentah</summary><pre id="cfgRaw"></pre></details>
+  </div>
+  <div class="panel hidden" id="noBle">
+    <p style="margin:0 0 6px;font-weight:600">Browser ini belum bisa memakai Bluetooth.</p>
+    <p class="muted" style="margin:0">Safari di iPhone tidak mendukung Web Bluetooth. Buka halaman ini di app Bluefy. Mode demo tetap bisa dicoba di sini.</p>
+  </div>
+  <p class="muted"><strong id="pageVer" style="color:var(--volt)"></strong></p>
+  <p class="muted">Pertama kali terhubung, iPhone meminta kode pairing. Masukkan angka BRIDGE_PASSKEY dari program ESP32. Selama halaman ini terbuka, koneksi yang putus akan disambung ulang otomatis.</p>
+</section>
+
+<section class="screen stack" id="tab-file">
+  <div class="head">
+    <div>
+      <h1>File</h1>
+      <p>Backup disimpan di Bluefy pada iPhone ini. Unduh salinannya supaya aman.</p>
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn" id="saveBackup" disabled>Simpan map yang dibaca</button>
+    <button class="btn" id="importBtn">Buka file backup</button>
+  </div>
+  <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+  <div>
+    <h3>Backup map</h3>
+    <div class="list" id="backupList"></div>
+    <p class="muted">Lihat memuat isi backup ke tab Map untuk dibaca saja. Tidak ada yang dikirim ke ECU. Backup lama tanpa keterangan core dibuat sebelum pembacaan slot diperbaiki.</p>
+  </div>
+  <div>
+    <h3>Rekaman live data</h3>
+    <div class="list" id="logList"></div>
+    <p class="muted">Rekaman hanya tersimpan sampai halaman ditutup. Unduh atau salin setelah selesai merekam.</p>
+  </div>
+</section>
+
+<section class="screen stack" id="tab-console">
+  <div class="head">
+    <div>
+      <h1>Konsol</h1>
+      <p id="consoleSub">Komunikasi mentah dengan ECU. Hanya perintah baca 16xx yang bisa dikirim.</p>
+    </div>
+    <button class="link" id="clearConsole">Bersihkan</button>
+  </div>
+  <div class="seg" role="tablist">
+    <button class="on" id="segTraffic">Komunikasi</button>
+    <button id="segRaw">Live mentah</button>
+  </div>
+  <div id="trafficView" class="stack">
+    <div class="console" id="console"></div>
+    <form class="cmd" id="cmdForm">
+      <input id="cmdInput" placeholder="Perintah baca, mis. 1617" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button class="btn primary" type="submit" id="cmdSend" disabled>Kirim</button>
+    </form>
+  </div>
+  <div id="rawView" class="stack hidden">
+    <div class="stats">
+      <div><span>Data per detik</span><b id="s-rate">0.0</b></div>
+      <div><span>Data terakhir</span><b id="s-age">-</b></div>
+      <div><span>Jumlah field</span><b id="s-count">0</b></div>
+    </div>
+    <div class="list fields" id="fieldList"></div>
+  </div>
+</section>
+
+<div id="gridView" role="dialog" aria-modal="true">
+  <div class="gridbar">
+    <button class="link" id="gridBack">Kembali</button>
+    <h2 id="gridTitle"></h2>
+    <button class="link" id="gridCsv">Unduh CSV</button>
+  </div>
+  <div class="gridscroll"><table class="grid" id="grid"></table></div>
+  <div class="selbar" id="selbar"></div>
+</div>
+
+<nav class="tabs" aria-label="Menu">
+  <button class="on" data-tab="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13.5l4-4"/><circle cx="12" cy="13.5" r="1.3" fill="currentColor"/></svg>Live</button>
+  <button data-tab="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg>Map</button>
+  <button data-tab="conn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Koneksi</button>
+  <button data-tab="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>File</button>
+  <button data-tab="console"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7 10l3 2.5L7 15M12.5 15H17"/></svg>Konsol</button>
+</nav>
+
 <script>
-{
-const CORE='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/';
-const SPEED=2.25,VOL=-4,PART=420,BR='320',SR='48000';
-const $=id=>document.getElementById(id);
-let items=[],counters={},ready=null,worker=null,pending=null,onlog=null,busy=false,dl=null,uid=0;
+(() => {
+  const PAGE_VERSION = '0.11';
+  const SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+  const RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+  const TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+  const STATUS = '6e400004-b5a3-f393-e0a9-e50e24dcca9e';
+  const CONTROL = '6e400005-b5a3-f393-e0a9-e50e24dcca9e';
 
-try{window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
+  const LIVE_START = '160A';
+  const LIVE_STOP = '160B';
+  const IDENTITY = '1617';
+  const IDENTITY_PREFIX = '9616;';
+  const CONFIG_CMDS = ['1606', '1607'];
+  const CONFIG_PREFIX = '9606';
+  const ACK = '1A00';
+  const ECHO = '1B00';
+  const REMOTE_MODE = '1618';
+  const ECHO_REPLY = '1B01';
+  const KICK_TRIES = 25;
+  const KICK_INTERVAL = 250;
+  const LIVE_SYNC = 'A603';
+  const MAX_RPM = 12000;
+  const REDLINE = 9500;
+  const ROW_TIMEOUT = 2000;
+  const ACK_TIMEOUT = 3000;
+  const STALL_MS = 1500;
+  const MAX_STALL_TRIES = 4;
+  const STOP_TRIES = 10;
+  const MAX_RETRIES = 3;
+  const CONFIG_MIN_TOKENS = 33;
 
+  const TPS = [0, 2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 100];
+  const MAPS = [
+    { id: 'base', label: 'Base Map', op: '1601', rows: 21, cols: 61, step: 250, dec: true },
+    { id: 'fuel', label: 'Fuel Map', op: '1602', rows: 21, cols: 61, step: 250, dec: false },
+    { id: 'injector', label: 'Injector Map', op: '1603', rows: 21, cols: 61, step: 250, dec: false },
+    { id: 'ignition', label: 'Ignition Map', op: '1605', rows: 21, cols: 31, step: 500, dec: false }
+  ];
+  const FIELD_NAMES = ['Sinkron', 'TPS (%)', 'Aki', 'Core aktif', 'RPM', 'Suhu mesin EOT ×10', 'Koreksi fuel', 'AFR', 'Base map', 'Injector timing', 'Pengapian ×10', 'MAP (ADC)', 'Suhu udara (tanpa sensor)'];
+  const BACKUP_KEY = 'juken.backups';
+  const CONFIG_KEY = 'juken.config';
 
-const clean=s=>s.replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N} ._-]+/gu,'_').replace(/\s+/g,' ').trim();
-function fmt(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
-function mb(b){return (b/1048576).toFixed(1)+' MB'}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function say(t){$('msg').textContent=t}
+  const $ = (q) => document.querySelector(q);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 
-const WORKER=`let core;
-onmessage=async({data:m})=>{try{
-if(m.t==='load'){importScripts(m.core);core=await createFFmpegCore({mainScriptUrlOrBlob:m.core+'#'+btoa(JSON.stringify({wasmURL:m.wasm,workerURL:''}))});core.setLogger(d=>postMessage({t:'log',m:d.message}));postMessage({t:'ok'});return}
-if(m.t==='run'){core.FS.writeFile(m.name,new Uint8Array(m.buf));(m.extra||[]).forEach(f=>core.FS.writeFile(f.name,f.data));const r=core.exec(...m.args);core.reset();
-const names=core.FS.readdir('/').filter(n=>n.startsWith('out_')).sort();
-const files=names.map(n=>{const d=core.FS.readFile('/'+n);core.FS.unlink('/'+n);return d});
-try{core.FS.unlink(m.name)}catch(e){}(m.extra||[]).forEach(f=>{try{core.FS.unlink(f.name)}catch(e){}});
-postMessage({t:'ok',r,files},files.map(f=>f.buffer))}
-}catch(e){postMessage({t:'err',m:String(e&&e.message||e)})}}`;
-
-function call(msg,transfer){return new Promise((res,rej)=>{pending={res,rej};worker.postMessage(msg,transfer||[])})}
-async function grab(url,type){
-  const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);
-  const total=+r.headers.get('content-length')||0,rd=r.body.getReader(),parts=[];let got=0;
-  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
-    if(busy)say(`Menyiapkan engine audio, ${mb(got)}${total?' dari '+mb(total):''}`)}
-  return URL.createObjectURL(new Blob(parts,{type}));
-}
-function engine(){
-  if(ready)return ready;
-  ready=(async()=>{
-    const core=await grab(CORE+'ffmpeg-core.js','text/javascript');
-    const wasm=await grab(CORE+'ffmpeg-core.wasm','application/wasm');
-    worker=new Worker(URL.createObjectURL(new Blob([WORKER],{type:'text/javascript'})));
-    worker.onmessage=({data:m})=>{
-      if(m.t==='log'){onlog&&onlog(m.m);return}
-      const p=pending;pending=null;if(!p)return;
-      m.t==='ok'?p.res(m):p.rej(new Error(m.m));
-    };
-    worker.onerror=e=>{const p=pending;pending=null;p&&p.rej(new Error(e.message||'Worker error'))};
-    await call({t:'load',core,wasm});
-  })();
-  ready.catch(()=>{ready=null});
-  return ready;
-}
-
-function sync(){
-  const wait=items.filter(i=>i.state==='wait').length,done=items.filter(i=>i.state==='done');
-  $('go').disabled=busy||!wait;
-  $('go').textContent=busy?'Memproses…':wait>1?`Proses ${wait} lagu`:'Proses lagu';
-  $('saveall').hidden=busy||done.length<2;
-  $('clear').hidden=busy||!items.length;
-}
-
-function addFiles(list){
-  const fs=[...list].filter(f=>f.size>0);if(!fs.length)return;
-  for(const f of fs){
-    const it={id:'it'+(uid++),file:f,state:'wait',parts:[]};
-    items.push(it);
-    const el=document.createElement('div');el.className='row';el.id=it.id;
-    el.innerHTML=`<span class="nm">${esc(f.name)}</span><span class="st">${mb(f.size)} · siap diproses</span><button class="x" type="button" aria-label="Hapus ${esc(f.name)} dari daftar">✕</button><label class="nmf">Nama output<input id="n-${it.id}" type="text" value="${esc(clean(f.name))}" placeholder="Contoh: Baile" autocomplete="off" spellcheck="false" maxlength="60"><small></small></label><div class="bar"><i></i></div><div class="parts"></div>`;
-    const ni=el.querySelector('.nmf input'),nh=el.querySelector('.nmf small');
-    const hint=()=>{const n=clean(ni.value)||clean(f.name)||'lagu';nh.textContent=`Jadi ${n}_1.mp3, ${n}_2.mp3, dan seterusnya.`};
-    ni.addEventListener('input',hint);hint();
-    el.querySelector('.x').onclick=()=>{if(it.state==='run')return;items=items.filter(i=>i!==it);el.remove();sync()};
-    $('list').appendChild(el);
-  }
-  say('');sync();engine().catch(()=>{});
-}
-
-async function run(){
-  if(busy)return;busy=true;sync();
-  try{await engine()}catch(e){busy=false;sync();say('Engine audio gagal dimuat. Periksa koneksi internet, lalu tekan Proses lagi.');return}
-  say('');
-  const rv=+$('rv').value;$('rv').disabled=true;
-  for(const it of items)if(it.state==='wait'){it.rv=rv;await process(it)}
-  $('rv').disabled=false;
-  busy=false;sync();
-  const n=items.filter(i=>i.state==='done').reduce((a,i)=>a+i.parts.length,0);
-  if(n)say(`Selesai. ${n} part siap disimpan.`);
-}
-
-async function process(it){
-  const el=$(it.id),st=el.querySelector('.st'),bar=el.querySelector('.bar i'),x=el.querySelector('.x'),ni=el.querySelector('.nmf input');
-  const out=clean(ni.value)||clean(it.file.name)||'lagu';
-  it.state='run';x.hidden=true;ni.disabled=true;st.textContent='Membaca file…';
-  const buf=await it.file.arrayBuffer();
-  const ext=(it.file.name.match(/\.([a-z0-9]{1,5})$/i)||[,'bin'])[1].toLowerCase();
-  let inDur=0;
-  onlog=line=>{
-    let m=line.match(/Duration:\s*(\d+):(\d+):([\d.]+)/);
-    if(m&&!inDur)inDur=+m[1]*3600+ +m[2]*60+ +m[3];
-    m=line.match(/time=\s*(\d+):(\d+):([\d.]+)/);
-    if(m&&inDur&&!/Duration/.test(line)){const t=+m[1]*3600+ +m[2]*60+ +m[3],p=Math.min(1,t/(inDur/SPEED));
-      bar.style.width=(p*100).toFixed(1)+'%';st.textContent=`Memproses ${Math.round(p*100)}%`}
+  const s = {
+    device: null, rx: null, ctl: null, bridge: false, bridgeState: 'idle', ecu: false, userClosed: false,
+    demo: false, demoTimer: null, demoMem: {},
+    live: false, frame: null, fields: [], frameTimes: [], lastFrameAt: 0, rate: 0, peak: 0, liveSince: 0, stallTries: 0, stalled: false, liveCore: 0, stopping: null, stopTimer: null, relinking: false, resumeLive: false, booting: false, stopRequestedAt: 0, kicking: false, kickTimer: null, echoWait: null,
+    identity: '', config: null, cfgTokens: null, cfgTimer: null,
+    readCore: 0, maps: {}, reading: null, readSlot: '', queue: [], row: 0, rows: [], rawRows: [], retries: 0, token: 0, backupAfter: false,
+    writeTest: null,
+    logging: false, logRows: [], logStart: 0, logs: [],
+    console: [], rawMode: false, tab: 'live', grid: null, sel: null, liveCell: null, error: ''
   };
-  st.textContent='Memproses…';
-  const rv=it.rv,base=`aresample=44100,asetrate=${44100*SPEED},aresample=${SR},volume=${VOL}dB`;
-  const enc=['-c:a','libmp3lame','-b:a',BR+'k','-ar',SR,'-f','segment','-segment_time',String(PART),'-reset_timestamps','1','out_%03d.mp3'];
-  let args,extra=[];
-  if(rv>0){
-    const w=rv/100,D=Math.cos(w*Math.PI/2).toFixed(4),W=(.1895*Math.sin(w*Math.PI/2)).toFixed(4);
-    extra=[{name:'ir.wav',data:irWav()}];
-    args=['-hide_banner','-i','in.'+ext,'-i','ir.wav','-vn','-map_metadata','-1','-filter_complex',
-      `[0:a:0]aformat=channel_layouts=stereo,${base},aformat=sample_fmts=fltp:sample_rates=${SR}:channel_layouts=stereo,asplit=2[d][w];[w][1:a]afir=gtype=none,aformat=sample_fmts=fltp:sample_rates=${SR}:channel_layouts=stereo[r];[d][r]amerge=inputs=2,pan=stereo|c0=${D}*c0+${W}*c2|c1=${D}*c1+${W}*c3,alimiter=limit=0.98:level=0[o]`,
-      '-map','[o]',...enc];
-  }else{
-    args=['-hide_banner','-i','in.'+ext,'-vn','-map','0:a:0','-map_metadata','-1','-af',base,...enc];
-  }
-  try{
-    const r=await call({t:'run',name:'in.'+ext,buf,args,extra},[buf]);
-    if(r.r!==0||!r.files.length)throw new Error('format file tidak didukung atau file rusak. Coba file lain.');
-    const outDur=inDur/SPEED,start=counters[out]||0;
-    counters[out]=start+r.files.length;
-    it.out=out;it.zip=r.files.length>1?`${out}_${start+1}-${start+r.files.length}.zip`:'';
-    it.parts=r.files.map((d,i)=>({name:`${out}_${start+i+1}.mp3`,blob:new Blob([d],{type:'audio/mpeg'}),dur:inDur?Math.min(PART,outDur-i*PART):0}));
-    it.state='done';el.classList.add('done');bar.style.width='100%';
-    st.textContent=`Selesai, ${it.parts.length} part`;
-    const box=el.querySelector('.parts');
-    box.innerHTML=it.parts.map((p,i)=>`<button class="btn" type="button" data-i="${i}">Simpan ${esc(p.name)}${p.dur?' ('+fmt(p.dur)+')':''}</button>`).join('')+(it.parts.length>1?`<button class="btn main" type="button" data-z="1">Simpan semua part (.zip)</button>`:'');
-    box.onclick=e=>{const b=e.target.closest('button');if(!b)return;
-      if(b.dataset.z)zip(it.parts,it.zip);else save(it.parts[+b.dataset.i].name,it.parts[+b.dataset.i].blob)};
-  }catch(e){
-    it.state='err';el.classList.add('err');st.textContent='Gagal: '+e.message;x.hidden=false;ni.disabled=false;
-  }
-  onlog=null;
-}
 
-async function save(name,blob){
-  if(dl){
-    try{await dl.save({filename:name,data:blob});say('Tersimpan: '+name)}
-    catch(e){say(e&&e.code==='declined'?'Penyimpanan dibatalkan.':'Tidak bisa menyimpan file: '+(e&&e.message||e))}
-    return;
-  }
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Tersimpan: '+name);
-}
-async function zip(parts,name){
-  if(!window.JSZip){say('Pembuat zip gagal dimuat. Simpan per part saja.');return}
-  say('Menyusun zip…');
-  const z=new JSZip();parts.forEach(p=>z.file(p.name,p.blob));
-  save(name,await z.generate_async({type:'blob',compression:'STORE'}));
-}
+  let buffer = '';
+  let writeChain = Promise.resolve();
+  let dirty = false;
 
-let IR=null;
-function irWav(){
-  if(IR)return IR.slice();
-  const sr=+SR,T=2.6,n=Math.round(sr*3.2),pre=Math.round(.01*sr),len=pre+n,ch=[new Float32Array(len),new Float32Array(len)];
-  let seed=7;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296*2-1};
-  let e=0;
-  for(const c of ch){let y=0;for(let i=0;i<n;i++){const x=(rnd()+rnd()+rnd())*Math.exp(-6.9*i/sr/T);y=x*.75+y*.25;c[pre+i]=y;}let q=0;for(const v of c)q+=v*v;e=Math.max(e,q)}
-  const g=1/Math.sqrt(e),buf=new ArrayBuffer(44+len*8),v=new DataView(buf);
-  const str=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
-  str(0,'RIFF');v.setUint32(4,36+len*8,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,3,true);v.setUint16(22,2,true);
-  v.setUint32(24,sr,true);v.setUint32(28,sr*8,true);v.setUint16(32,8,true);v.setUint16(34,32,true);str(36,'data');v.setUint32(40,len*8,true);
-  for(let i=0;i<len;i++){v.setFloat32(44+i*8,ch[0][i]*g,true);v.setFloat32(48+i*8,ch[1][i]*g,true)}
-  IR=new Uint8Array(buf);return IR.slice();
-}
-const rvUI=()=>{const x=$('rv');$('rvo').textContent=x.value+'%';x.style.setProperty('--p',x.value+'%')};
-$('rv').addEventListener('input',rvUI);rvUI();
-$('go').onclick=run;
-$('saveall').onclick=()=>{const d=items.filter(i=>i.state==='done');zip(d.flatMap(i=>i.parts),(d[0].out||'sys_cutter')+'_semua.zip')};
-$('clear').onclick=()=>{if(busy)return;items=[];$('list').innerHTML='';say('');sync()};
-const drop=$('drop');
-drop.onclick=()=>$('file').click();
-drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
-drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};
-drop.ondragleave=()=>drop.classList.remove('on');
-drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');addFiles(e.dataTransfer.files)};
-$('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
-sync();
-}
+  const specOf = (id) => MAPS.find((m) => m.id === id);
+  const fmt = (v, p) => (v === null || v === undefined || Number.isNaN(v)) ? '-' : Number(v).toFixed(p);
+  const fmtCell = (spec, v) => spec.dec ? Number(v).toFixed(2) : String(Math.round(v));
+  const rpmOf = (spec, c) => 1000 + c * spec.step;
+  const stamp = (d) => { const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; };
+  const clock = (d) => d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  const canTalk = () => (s.bridge && s.ecu) || s.demo;
+  const activeCore = () => s.liveCore || (s.config && s.config.valid ? s.config.activeCore : 0);
+  const selectedCore = () => s.readCore || activeCore() || 0;
+  const slotFor = (spec, core) => (s.config && s.config.valid && core) ? s.config.slots[core][spec.id] : null;
+  const writeOp = (spec) => '2' + spec.op.slice(1);
+  const replyPrefix = (spec) => '9' + spec.op.slice(1) + ';';
+
+  function heat(ratio) {
+    const stops = [[28, 150, 92], [61, 255, 143], [205, 245, 80], [247, 231, 51]];
+    const r = Math.min(1, Math.max(0, ratio)) * (stops.length - 1);
+    const i = Math.min(Math.floor(r), stops.length - 2);
+    const f = r - i;
+    const a = stops[i], b = stops[i + 1];
+    return `rgb(${Math.round(a[0] + (b[0] - a[0]) * f)},${Math.round(a[1] + (b[1] - a[1]) * f)},${Math.round(a[2] + (b[2] - a[2]) * f)})`;
+  }
+
+  function logConsole(kind, text) {
+    s.console.push({ kind, text });
+    if (s.console.length > 400) s.console.splice(0, s.console.length - 300);
+    if (s.tab === 'console' && !s.rawMode) renderConsole();
+  }
+
+  function liveFields(line) {
+    const up = line.toUpperCase();
+    const at = up.indexOf(LIVE_SYNC + ';');
+    if (at < 0) return null;
+    return up.slice(at).split(';').map((x) => x.trim());
+  }
+
+  function mapVoltToPercent(v) {
+    if (v < 0.3) return 100 * v / 3;
+    if (v < 0.6) return 100 * (v - 0.3) / 3 + 10;
+    if (v < 1.1) return 100 * (v - 0.6) / 5 + 20;
+    if (v < 1.7) return 100 * (v - 1.1) / 6 + 30;
+    if (v < 2.2) return 100 * (v - 1.7) / 5 + 40;
+    if (v < 2.7) return 100 * (v - 2.2) / 5 + 50;
+    if (v < 3.3) return 100 * (v - 2.7) / 6 + 60;
+    if (v < 3.8) return 100 * (v - 3.3) / 5 + 70;
+    if (v < 4.4) return 100 * (v - 3.8) / 6 + 80;
+    if (v < 4.9) return 100 * (v - 4.4) / 5 + 90;
+    return 100;
+  }
+
+  function tpsRow(tps) {
+    if (tps < 1) return 0;
+    if (tps <= 2) return 1;
+    if (tps <= 94) return Math.floor((Math.round(tps * 2 / 10) * 10 / 2 + 5) / 5);
+    return 20;
+  }
+
+  function rpmCol(rpm, step, cols) {
+    const clamped = Math.min(16000, Math.max(1000, rpm));
+    const rounded = Math.round(clamped * 4 / 1000) * 1000 / 4;
+    return Math.min(cols - 1, Math.max(0, Math.floor((rounded - 1000) / step)));
+  }
+
+  function parseLive(p) {
+    if (p.length < 11) return null;
+    const n = (i) => { const x = parseFloat(p[i]); return Number.isFinite(x) ? x : 0; };
+    return {
+      rpm: Math.round(n(4)), tps: Math.min(100, Math.max(0, Math.round(n(1)))), battery: n(2), oil: n(5) / 10, afr: n(7),
+      base: n(8), injTiming: n(9), ignition: n(10) / 10, fuel: n(6),
+      mapPct: p.length > 11 ? Math.min(100, Math.max(0, Math.round(mapVoltToPercent(n(11) * 5 / 1023)))) : 0,
+      core: p[3], raw: p.join(';'), t: Date.now()
+    };
+  }
+
+  function onLine(line) {
+    const fields = liveFields(line);
+    if (fields) {
+      s.fields = fields;
+      const now = Date.now();
+      s.lastFrameAt = now;
+      s.frameTimes.push(now);
+      while (s.frameTimes.length && now - s.frameTimes[0] > 3000) s.frameTimes.shift();
+      if (s.frameTimes.length > 1) s.rate = (s.frameTimes.length - 1) / ((now - s.frameTimes[0]) / 1000);
+      if (!s.live && !s.stopping && !s.writeTest && !s.relinking && now - s.stopRequestedAt > 1500) {
+        s.live = true;
+        s.liveSince = now;
+        s.stallTries = 0;
+        s.stalled = false;
+        logConsole('info', 'ECU sedang mengirim live data. Pengawas data aktif.');
+        renderLiveStatic();
+      }
+      const f = parseLive(fields);
+      if (f) {
+        s.frame = f;
+        const core = parseInt(f.core, 10);
+        if ((core === 1 || core === 2) && core !== s.liveCore) {
+          s.liveCore = core;
+          renderConn();
+          if (s.tab === 'map') renderMaps();
+        }
+        if (f.rpm > s.peak) s.peak = f.rpm;
+        if (s.logging) s.logRows.push(csvRow(f));
+      }
+      schedule();
+      return;
+    }
+    logConsole('rx', line);
+    if (s.echoWait && line.toUpperCase().includes(ECHO_REPLY)) { const cb = s.echoWait.cb; clearTimeout(s.echoWait.timer); s.echoWait = null; cb(true); return; }
+    if (s.stopping && line.toUpperCase().includes(ACK)) { clearTimeout(s.stopTimer); s.stopping = null; s.stopRequestedAt = Date.now(); return; }
+    if (s.cfgTokens && !/^(9601|9602|9603|9605|9606|9616|1A00|A603)(;|$)/.test(line)) { addConfigTokens(line); return; }
+    if (s.cfgTokens) finishConfig();
+    if (line === CONFIG_PREFIX || line.startsWith(CONFIG_PREFIX + ';')) { startConfig(line); return; }
+    if (line.startsWith(IDENTITY_PREFIX)) {
+      s.identity = line.slice(IDENTITY_PREFIX.length).split(';').map((x) => x.trim()).filter(Boolean).join(', ');
+      renderConn();
+      renderLiveStatic();
+      return;
+    }
+    if (s.writeTest) { writeTestLine(line); return; }
+    if (s.reading && line.startsWith(replyPrefix(s.reading))) {
+      const tokens = line.slice(replyPrefix(s.reading).length).split(';').map((x) => x.trim()).filter((x) => x.length);
+      receiveRow(tokens);
+    }
+  }
+
+  function startConfig(line) {
+    s.cfgTokens = line.split(';').map((x) => x.trim());
+    clearTimeout(s.cfgTimer);
+    s.cfgTimer = setTimeout(finishConfig, 1200);
+    if (s.cfgTokens.length >= CONFIG_MIN_TOKENS + 2) finishConfig();
+  }
+
+  function addConfigTokens(line) {
+    s.cfgTokens.push(...line.split(';').map((x) => x.trim()));
+    if (s.cfgTokens.length >= CONFIG_MIN_TOKENS + 2) finishConfig();
+  }
+
+  function finishConfig() {
+    clearTimeout(s.cfgTimer);
+    const t = s.cfgTokens;
+    s.cfgTokens = null;
+    if (!t) return;
+    const num = (i) => (t[i] !== undefined && /^-?\d+$/.test(t[i])) ? t[i] : null;
+    const slots = {
+      1: { base: num(25), fuel: num(26), injector: num(27), ignition: num(28) },
+      2: { base: num(29), fuel: num(30), injector: num(31), ignition: num(32) }
+    };
+    const valid = t.length >= CONFIG_MIN_TOKENS && [1, 2].every((c) => MAPS.every((m) => slots[c][m.id] !== null));
+    s.config = {
+      valid, slots, raw: t.join(';'), at: Date.now(),
+      activeCore: t[24] === '0' ? 1 : 2,
+      shift: t[14], decFuel: t[15], limiter: t[16], dwell: t[17], decTime: t[34]
+    };
+    if (valid) { try { localStorage.setItem(CONFIG_KEY, JSON.stringify(s.config)); } catch (e) { s.error = ''; } }
+    logConsole('info', valid ? `Pengaturan ECU terbaca dan disimpan (${t.length} field).` : `Pengaturan ECU terbaca tapi formatnya tidak sesuai dugaan (${t.length} field). Kirim screenshot Data mentah di tab Koneksi.`);
+    renderConn();
+    renderMaps();
+  }
+
+  function consume(text) {
+    buffer += text;
+    let i;
+    while ((i = buffer.indexOf('\n')) >= 0) {
+      const line = buffer.slice(0, i).replace(/\r/g, '').trim();
+      buffer = buffer.slice(i + 1);
+      if (line) onLine(line);
+    }
+    if (buffer.length > 8192) buffer = '';
+  }
+
+  function send(cmd, quiet) {
+    if (!quiet) logConsole('tx', cmd.length > 90 ? cmd.slice(0, 90) + '…' : cmd);
+    if (s.demo) { demoRespond(cmd); return; }
+    if (!s.rx) return;
+    const bytes = new TextEncoder().encode(cmd + '\r\n');
+    writeChain = writeChain.then(async () => {
+      for (let o = 0; o < bytes.length; o += 20) {
+        const chunk = bytes.slice(o, o + 20);
+        if (s.rx.writeValueWithResponse) await s.rx.writeValueWithResponse(chunk);
+        else await s.rx.writeValue(chunk);
+      }
+    }).catch((e) => logConsole('info', 'Gagal mengirim: ' + e.message));
+  }
+
+  async function connectBridge() {
+    if (!navigator.bluetooth) { $('#noBle').classList.remove('hidden'); return; }
+    if (s.demo) stopDemo();
+    try {
+      const device = await navigator.bluetooth.requestDevice({ filters: [{ services: [SERVICE] }], optionalServices: [SERVICE] });
+      s.device = device;
+      s.userClosed = false;
+      device.addEventListener('gattserverdisconnected', onDisconnected);
+      await openGatt();
+    } catch (e) {
+      if (e && e.name !== 'NotFoundError') logConsole('info', 'Gagal menghubungkan: ' + e.message);
+      s.bridgeState = s.bridge ? 'connected' : 'idle';
+      renderAll();
+    }
+  }
+
+  async function openGatt() {
+    s.bridgeState = 'connecting';
+    renderConn();
+    const server = await s.device.gatt.connect();
+    const service = await server.getPrimaryService(SERVICE);
+    s.rx = await service.getCharacteristic(RX);
+    const tx = await service.getCharacteristic(TX);
+    const st = await service.getCharacteristic(STATUS);
+    try { s.ctl = await service.getCharacteristic(CONTROL); } catch (e) { s.ctl = null; }
+    tx.addEventListener('characteristicvaluechanged', (ev) => consume(new TextDecoder().decode(ev.target.value)));
+    await tx.startNotifications();
+    st.addEventListener('characteristicvaluechanged', (ev) => setEcu(ev.target.value.getUint8(0) === 49));
+    await st.startNotifications();
+    const v = await st.readValue();
+    s.bridge = true;
+    s.bridgeState = 'connected';
+    logConsole('info', 'Bridge terhubung: ' + (s.device.name || 'JukenBridge'));
+    if (!s.ctl) logConsole('info', 'Program ESP32 masih versi lama, fitur sambung ulang kabel BRT belum tersedia. Upload JukenBridge.ino terbaru, lalu lupakan JukenBridge di pengaturan Bluetooth iPhone dan pairing ulang.');
+    setEcu(v.getUint8(0) === 49);
+    renderAll();
+  }
+
+  function onDisconnected() {
+    s.bridge = false;
+    s.rx = null;
+    s.bridgeState = 'idle';
+    setEcu(false);
+    if (!s.userClosed && s.device) {
+      logConsole('info', 'Bridge terputus, mencoba menyambung ulang.');
+      setTimeout(() => { if (!s.userClosed && s.device && !s.bridge) openGatt().catch(() => onDisconnected()); }, 1500);
+    }
+  }
+
+  function sendControl(code) {
+    if (!s.ctl) return false;
+    const bytes = new TextEncoder().encode(code);
+    writeChain = writeChain.then(() => (s.ctl.writeValueWithResponse ? s.ctl.writeValueWithResponse(bytes) : s.ctl.writeValue(bytes)))
+      .catch((e) => logConsole('info', 'Gagal mengirim perintah ke bridge: ' + e.message));
+    return true;
+  }
+
+  function afterQuiet(fn) {
+    const started = Date.now();
+    const wait = () => {
+      if (!s.stopping || Date.now() - started > 3000) { setTimeout(fn, 150); return; }
+      setTimeout(wait, 100);
+    };
+    wait();
+  }
+
+  function disconnectBridge() {
+    s.userClosed = true;
+    if (s.device && s.device.gatt.connected) s.device.gatt.disconnect();
+    s.device = null;
+    s.bridge = false;
+    s.bridgeState = 'idle';
+    setEcu(false);
+  }
+
+  function requestConfig(onDone) {
+    const done = () => { if (typeof onDone === 'function') onDone(); };
+    if (!canTalk() || s.reading || s.writeTest) { done(); return; }
+    const go = (i) => {
+      s.liveSince = Date.now() + 4000;
+      const before = s.config ? s.config.at : 0;
+      send(CONFIG_CMDS[Math.min(i, CONFIG_CMDS.length - 1)]);
+      setTimeout(() => {
+        const got = s.config && s.config.at > before && s.config.valid;
+        if (got || i >= 3 || !canTalk()) {
+          if (!got) logConsole('info', 'ECU tidak membalas permintaan pengaturan. Tekan Baca ulang di tab Koneksi.');
+          done();
+          return;
+        }
+        go(i + 1);
+      }, 1500);
+    };
+    go(0);
+  }
+
+  function echoHandshake(cb) {
+    if (s.echoWait) { clearTimeout(s.echoWait.timer); s.echoWait = null; }
+    let tries = 0;
+    const finish = (ok) => { if (!ok) logConsole('info', 'ECU tidak membalas sapaan 1B00, lanjut tanpa balasan.'); cb(ok); };
+    s.echoWait = { cb: finish, timer: null };
+    const tick = () => {
+      if (!s.echoWait) return;
+      if (tries >= 5 || !canTalk()) { s.echoWait = null; finish(false); return; }
+      tries++;
+      send(ECHO, tries > 1);
+      s.echoWait.timer = setTimeout(tick, 200);
+    };
+    tick();
+  }
+
+  function loadSavedConfig() {
+    if (s.config || s.demo) return;
+    try {
+      const c = JSON.parse(localStorage.getItem(CONFIG_KEY) || 'null');
+      if (c && c.valid) { s.config = c; logConsole('info', 'Pengaturan ECU diambil dari simpanan. Tekan Baca ulang di tab Koneksi kalau slot map berubah.'); }
+    } catch (e) { s.config = null; }
+  }
+
+  function bootEcu() {
+    if (!canTalk()) return;
+    s.booting = true;
+    loadSavedConfig();
+    echoHandshake(() => {
+      if (!canTalk()) { s.booting = false; return; }
+      send(IDENTITY);
+      setTimeout(() => {
+        if (s.demo && !s.config) { requestConfig(() => { s.booting = false; startLive(); }); return; }
+        s.booting = false;
+        if (Date.now() - s.lastFrameAt > 1500 && canTalk() && !s.reading && !s.writeTest) startLive();
+        renderAll();
+      }, 1200);
+    });
+  }
+
+  function setEcu(on) {
+    const was = s.ecu;
+    s.ecu = on;
+    if (on && !was) {
+      if (s.resumeLive) {
+        s.resumeLive = false;
+        setTimeout(() => {
+          if (!canTalk()) { s.relinking = false; return; }
+          logConsole('info', 'Kabel BRT tersambung lagi. Meminta live data.');
+          echoHandshake(() => {
+            s.relinking = false;
+            s.liveSince = Date.now();
+            resumeStream();
+          });
+        }, 1200);
+      } else {
+        setTimeout(bootEcu, 600);
+      }
+    }
+    if (!on && was) {
+      if (!s.resumeLive) { s.live = false; s.liveCore = 0; }
+      if (s.reading) failRead('Koneksi ke ECU terputus saat membaca map.');
+      if (s.writeTest) finishWriteTest(false, 'Koneksi ke ECU terputus saat tes tulis. Baca ulang Fuel Map untuk memastikan isinya.');
+    }
+    renderAll();
+  }
+
+  function kickLive(onFail) {
+    clearTimeout(s.kickTimer);
+    const startAt = Date.now();
+    let n = 0;
+    s.kicking = true;
+    const tick = () => {
+      if (!s.live || !canTalk()) { s.kicking = false; return; }
+      if (s.lastFrameAt > startAt) {
+        s.kicking = false;
+        if (n > 1) logConsole('info', `Live data masuk setelah ${n} kali 160A.`);
+        return;
+      }
+      if (n >= KICK_TRIES) {
+        s.kicking = false;
+        logConsole('info', `ECU tidak memulai live data setelah ${n} kali 160A.`);
+        s.liveSince = Date.now() - STALL_MS;
+        if (onFail) onFail();
+        return;
+      }
+      n++;
+      send(LIVE_START, n > 1);
+      s.kickTimer = setTimeout(tick, KICK_INTERVAL);
+    };
+    tick();
+  }
+
+  function resumeStream(onFail) {
+    clearTimeout(s.kickTimer);
+    const startAt = Date.now();
+    let n = 0;
+    s.kicking = true;
+    s.live = true;
+    const tick = () => {
+      if (!canTalk()) { s.kicking = false; return; }
+      if (s.lastFrameAt > startAt) {
+        s.kicking = false;
+        s.liveSince = Date.now();
+        logConsole('info', `Live data mengalir lagi setelah ${n} kali 1618.`);
+        renderLiveStatic();
+        return;
+      }
+      if (n >= 3) {
+        s.kicking = false;
+        logConsole('info', '1618 tidak menyalakan live data. Mencoba 160A.');
+        s.liveSince = Date.now();
+        kickLive(onFail);
+        return;
+      }
+      n++;
+      send(REMOTE_MODE, n > 1);
+      s.kickTimer = setTimeout(tick, 800);
+    };
+    tick();
+    renderLiveStatic();
+  }
+
+  function startLive() {
+    if (!canTalk() || s.reading || s.writeTest) return;
+    s.live = true; s.liveSince = Date.now(); s.stallTries = 0; s.stalled = false;
+    resumeStream();
+    renderLiveStatic();
+  }
+  function stopLive() {
+    s.live = false; s.stalled = false; s.stallTries = 0; s.frameTimes = []; s.rate = 0;
+    s.relinking = false; s.resumeLive = false;
+    s.stopRequestedAt = Date.now();
+    clearTimeout(s.stopTimer);
+    clearTimeout(s.kickTimer);
+    s.kicking = false;
+    if (canTalk()) {
+      s.stopping = { tries: 0 };
+      const tick = () => {
+        if (!s.stopping) return;
+        if (s.stopping.tries >= STOP_TRIES || !canTalk()) { s.stopping = null; s.stopRequestedAt = Date.now(); return; }
+        s.stopping.tries++;
+        send(LIVE_STOP);
+        s.stopTimer = setTimeout(tick, 200);
+      };
+      tick();
+    }
+    renderLiveStatic();
+    schedule();
+  }
+
+  function watchLive() {
+    if (!s.live || !canTalk() || s.reading || s.relinking || s.kicking || s.echoWait || s.booting) return;
+    const now = Date.now();
+    const silent = now - Math.max(s.lastFrameAt, s.liveSince);
+    if ((s.stallTries || s.stalled) && s.lastFrameAt > s.liveSince) {
+      logConsole('info', `Data live kembali mengalir (pemulihan ke-${s.stallTries}).`);
+      s.stallTries = 0;
+      s.stalled = false;
+      schedule();
+      return;
+    }
+    if (silent < STALL_MS) return;
+    if (s.stallTries >= MAX_STALL_TRIES) {
+      if (!s.stalled) {
+        s.stalled = true;
+        logConsole('info', 'Data live tetap berhenti setelah semua cara pemulihan. Matikan lalu nyalakan kontak motor.');
+        schedule();
+      }
+      return;
+    }
+    s.stallTries++;
+    s.liveSince = now;
+    const step = s.stallTries;
+    if (step === 1 || step === 2) {
+      logConsole('info', `Data live berhenti. Kembalikan ECU ke mode streaming (1618) (${step}/${MAX_STALL_TRIES}).`);
+      if (step === 2) echoHandshake(() => resumeStream()); else resumeStream();
+    } else if (step === 3 && s.ctl && !s.demo) {
+      logConsole('info', `Data live berhenti. Menyambung ulang kabel BRT (${step}/${MAX_STALL_TRIES}).`);
+      s.relinking = true;
+      s.resumeLive = true;
+      sendControl('R');
+      setTimeout(() => { if (s.relinking && s.resumeLive) { s.relinking = false; s.resumeLive = false; } }, 20000);
+    } else {
+      logConsole('info', `Data live berhenti ${(silent / 1000).toFixed(1)} detik. Minta live ulang ke ECU (${step}/${MAX_STALL_TRIES}).`);
+      kickLive();
+    }
+    schedule();
+  }
+  setInterval(watchLive, 500);
+  setInterval(() => { if (s.live || s.booting) schedule(); }, 500);
+
+  function csvRow(f) {
+    const t = ((f.t - s.logStart) / 1000).toFixed(3);
+    return [t, f.rpm, f.tps, f.battery, f.oil, f.afr, f.base, f.injTiming, f.ignition, f.fuel, f.mapPct, f.core, f.raw].join(',');
+  }
+  function startLog() { s.logging = true; s.logRows = []; s.logStart = Date.now(); renderLiveStatic(); }
+  function stopLog() {
+    s.logging = false;
+    const name = 'live_' + stamp(new Date()) + '.csv';
+    const text = 'time_s,rpm,tps,battery,eot,afr,base,inj_timing,ign_timing,fuel,map_pct,core,raw\n' + s.logRows.join('\n');
+    s.logs.unshift({ name, text, rows: s.logRows.length });
+    s.logRows = [];
+    renderLiveStatic();
+    renderFiles();
+  }
+
+  function readMaps(specs, backup) {
+    const core = selectedCore();
+    if (!canTalk() || s.reading || s.writeTest || !specs.length || !core || !slotFor(specs[0], core)) return;
+    s.error = '';
+    s.readCoreActive = core;
+    s.queue = specs.slice();
+    s.backupAfter = backup;
+    nextMap();
+  }
+  function nextMap() {
+    if (!s.queue.length) {
+      s.reading = null;
+      setTimeout(() => { if (canTalk() && !s.reading && !s.writeTest) startLive(); }, 500);
+      if (s.backupAfter) { s.backupAfter = false; saveBackup(); }
+      renderMaps();
+      return;
+    }
+    s.reading = s.queue.shift();
+    s.readSlot = slotFor(s.reading, s.readCoreActive);
+    s.row = 0;
+    s.rows = [];
+    s.rawRows = [];
+    s.retries = 0;
+    renderMaps();
+    requestRow();
+  }
+  function requestRow() {
+    const spec = s.reading;
+    if (!spec) return;
+    const token = ++s.token;
+    send(`${spec.op};${s.readSlot};${s.row}`);
+    setTimeout(() => {
+      if (token !== s.token || !s.reading) return;
+      if (s.retries < MAX_RETRIES) { s.retries++; requestRow(); }
+      else failRead(`ECU tidak membalas baris ${s.row} setelah ${MAX_RETRIES} kali coba.`);
+    }, ROW_TIMEOUT);
+  }
+  function receiveRow(tokens) {
+    const spec = s.reading;
+    if (tokens.length !== spec.cols) logConsole('info', `Peringatan: baris ${s.row} berisi ${tokens.length} nilai, seharusnya ${spec.cols}.`);
+    s.rawRows[s.row] = tokens;
+    s.rows[s.row] = tokens.map((x) => { const v = parseFloat(x); return Number.isFinite(v) ? v : 0; });
+    s.row++;
+    s.retries = 0;
+    if (s.row < spec.rows) { renderProgress(); requestRow(); }
+    else {
+      s.token++;
+      s.maps[spec.id] = { specID: spec.id, core: s.readCoreActive, slot: s.readSlot, source: 'ecu', rows: s.rows, raw: s.rawRows, readAt: new Date().toISOString() };
+      nextMap();
+    }
+  }
+  function failRead(msg) {
+    s.token++;
+    s.queue = [];
+    s.backupAfter = false;
+    s.reading = null;
+    s.error = msg;
+    logConsole('info', msg);
+    renderMaps();
+  }
+
+  function setWriteResult(kind, text) {
+    const r = $('#wtResult');
+    r.className = 'wt-result' + (kind ? ' ' + kind : '');
+    r.textContent = text;
+  }
+
+  function startWriteTest() {
+    const spec = specOf('fuel');
+    const data = s.maps.fuel;
+    const core = selectedCore();
+    if (!canTalk() || s.reading || s.writeTest || !data || data.source !== 'ecu' || data.core !== core || !data.raw || !data.raw[0]) return;
+    const ok = confirm(`Tes tulis akan mengirim baris bukaan gas 0% Fuel Map core ${core} (slot ${data.slot}) ke ECU dengan ${data.raw[0].length} nilai yang sama persis seperti hasil baca. Isi map tidak berubah. Lanjutkan?`);
+    if (!ok) return;
+    if (s.live) stopLive();
+    s.writeTest = { spec, slot: data.slot, expected: data.raw[0], stage: 'ack', token: ++s.token };
+    setWriteResult('', 'Mengirim baris ke ECU…');
+    renderMaps();
+    afterQuiet(() => {
+      if (!s.writeTest) return;
+      send(`${writeOp(spec)};${data.slot};0;${data.raw[0].join(';')}`);
+      armWriteTimeout('ECU tidak membalas 1A00 setelah perintah tulis. Map tidak dianggap berubah, tapi baca ulang Fuel Map untuk memastikan.');
+    });
+  }
+
+  function armWriteTimeout(msg) {
+    const token = ++s.token;
+    s.writeTest.token = token;
+    setTimeout(() => { if (s.writeTest && s.writeTest.token === token) finishWriteTest(false, msg); }, ACK_TIMEOUT);
+  }
+
+  function writeTestLine(line) {
+    const w = s.writeTest;
+    if (w.stage === 'ack') {
+      if (line === ACK || line.startsWith(ACK)) {
+        w.stage = 'verify';
+        setWriteResult('', 'ECU menerima (1A00). Membaca ulang untuk dicocokkan…');
+        send(`${w.spec.op};${w.slot};0`);
+        armWriteTimeout('ECU menerima perintah tulis, tapi tidak membalas saat dibaca ulang. Baca ulang Fuel Map secara manual.');
+      }
+      return;
+    }
+    if (w.stage === 'verify' && line.startsWith(replyPrefix(w.spec))) {
+      const got = line.slice(replyPrefix(w.spec).length).split(';').map((x) => x.trim()).filter((x) => x.length);
+      const same = got.length === w.expected.length && got.every((x, i) => parseFloat(x) === parseFloat(w.expected[i]));
+      if (same) finishWriteTest(true, `Berhasil. ECU menerima format tulis (balasan 1A00) dan isi baris tetap sama persis (${got.length} nilai). Fitur ubah map siap dibuka di versi berikutnya.`);
+      else {
+        const diff = got.findIndex((x, i) => parseFloat(x) !== parseFloat(w.expected[i]));
+        finishWriteTest(false, `Isi baris berbeda setelah tes (kolom ${diff}: sebelum ${w.expected[diff]}, sesudah ${got[diff]}). Jangan pakai fitur tulis dulu. Kirim screenshot tab Konsol ke Claude.`);
+      }
+    }
+  }
+
+  function finishWriteTest(ok, msg) {
+    s.token++;
+    s.writeTest = null;
+    setTimeout(() => { if (canTalk() && !s.live && !s.reading) startLive(); }, 600);
+    setWriteResult(ok ? 'ok' : 'fail', msg);
+    logConsole('info', 'Tes tulis: ' + msg);
+    renderMaps();
+  }
+
+  function loadBackups() { try { return JSON.parse(localStorage.getItem(BACKUP_KEY) || '[]'); } catch (e) { return []; } }
+  function storeBackups(list) {
+    try { localStorage.setItem(BACKUP_KEY, JSON.stringify(list)); return true; }
+    catch (e) { s.error = 'Penyimpanan Bluefy penuh. Unduh lalu hapus backup lama.'; renderMaps(); return false; }
+  }
+  function saveBackup() {
+    const core = selectedCore();
+    const maps = MAPS.map((m) => s.maps[m.id]).filter((d) => d && d.core === core);
+    if (!maps.length) return;
+    const backup = { name: `backup_core${core}_${stamp(new Date())}${s.demo ? '_demo' : ''}`, identity: s.identity, core, config: s.config ? s.config.raw : '', createdAt: new Date().toISOString(), maps };
+    const list = loadBackups();
+    list.unshift(backup);
+    if (storeBackups(list)) logConsole('info', 'Backup tersimpan: ' + backup.name);
+    renderFiles();
+  }
+  function viewBackup(b) {
+    const core = b.core || selectedCore() || 1;
+    (b.maps || []).forEach((m) => { if (specOf(m.specID)) s.maps[m.specID] = Object.assign({}, m, { core: m.core || core, source: 'backup', raw: null }); });
+    s.readCore = core;
+    logConsole('info', 'Backup dimuat untuk dilihat: ' + (b.name || 'file'));
+    switchTab('map');
+  }
+  function download(name, text, type) {
+    const blob = new Blob([text], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  async function copyText(text, label) {
+    try { await navigator.clipboard.writeText(text); logConsole('info', label + ' disalin ke clipboard.'); }
+    catch (e) { logConsole('info', 'Gagal menyalin: ' + e.message); }
+  }
+  function mapCsv(spec, data) {
+    const head = ['TPS%'].concat(Array.from({ length: spec.cols }, (_, i) => rpmOf(spec, i))).join(',');
+    return [head].concat(data.rows.map((r, i) => [TPS[i] ?? i].concat(r.map((v) => fmtCell(spec, v))).join(','))).join('\n');
+  }
+
+  function startDemo() {
+    if (s.bridge) disconnectBridge();
+    s.demo = true;
+    document.body.classList.add('demo');
+    logConsole('info', 'Mode demo aktif. Semua data adalah simulasi, tidak ada yang dikirim ke ECU.');
+    setEcu(true);
+  }
+  function stopDemo() {
+    clearInterval(s.demoTimer);
+    s.demoTimer = null;
+    s.demo = false;
+    s.live = false;
+    s.config = null;
+    s.liveCore = 0;
+    document.body.classList.remove('demo');
+    setEcu(false);
+    logConsole('info', 'Mode demo dimatikan.');
+  }
+  function demoRow(spec, slot, r) {
+    const key = `${spec.id}:${slot}:${r}`;
+    if (s.demoMem[key]) return s.demoMem[key];
+    const shift = (parseInt(slot, 10) || 0) * 0.07;
+    const vals = Array.from({ length: spec.cols }, (_, c) => {
+      const x = c / (spec.cols - 1), y = r / 20;
+      if (spec.id === 'ignition') return String(Math.round(10 + x * 26 - y * 8 + shift * 10));
+      if (spec.id === 'base') return (0.8 + y * 0.9 + Math.sin(x * 3 + shift) * 0.15).toFixed(2);
+      if (spec.id === 'injector') return String(Math.round(220 + x * 90));
+      return String(Math.round(y * 20 + Math.sin(x * 5 + y * 2 + shift) * 6));
+    });
+    s.demoMem[key] = vals;
+    return vals;
+  }
+  function demoRespond(cmd) {
+    const up = cmd.toUpperCase();
+    setTimeout(() => {
+      if (up === ECHO) { onLine(ECHO_REPLY); return; }
+      if (up === IDENTITY) { onLine('9616;JUKEN 5+ RT DEMO;FW 1.0.18'); return; }
+      if (up === REMOTE_MODE) {
+        if (window.__demoNo1618) return;
+        clearInterval(s.demoTimer);
+        demoStream();
+        return;
+      }
+      if (up === '1606') {
+        clearInterval(s.demoTimer);
+        const t = ['9606', '1000', '0', '100', '257', '0', '1200', '1000', '60', '14', '16', '31', '0', '0', '80', '0', '9500', '10', '0', '85', '0', '0', '0', '0', '1', '1', '2', '3', '4', '5', '6', '7', '8', '0', '10', '0', '0', '0', '1000', '0'];
+        onLine(t.slice(0, 20).join(';'));
+        onLine(t.slice(20).join(';'));
+        return;
+      }
+      if (up === LIVE_START) {
+        if (window.__demo160aDead) return;
+        clearInterval(s.demoTimer);
+        demoStream();
+        return;
+      }
+      function demoStream() {
+        const t0 = Date.now();
+        s.demoTimer = setInterval(() => {
+          const t = (Date.now() - t0) / 1000;
+          const wave = (Math.sin(t * 0.9) + 1) / 2;
+          const blip = Math.max(0, Math.sin(t * 2.3)) ** 6;
+          const rpm = Math.round(1600 + wave * 6800 + blip * 1800 + Math.random() * 60);
+          const tps = Math.min(100, Math.round(wave * 90 + blip * 10));
+          const fields = ['A603', tps, (13.6 + Math.random() * 0.2).toFixed(1), '2', rpm, Math.round(820 + t * 2) % 1150, Math.round(wave * 40), 0, (1 + wave * 0.6).toFixed(2), Math.round(240 + wave * 60), Math.round(100 + wave * 220), Math.round(200 + wave * 700), 0];
+          onLine(fields.join(';'));
+        }, 50);
+        return;
+      }
+      if (up === LIVE_STOP) { clearInterval(s.demoTimer); s.demoTimer = null; onLine(ACK); return; }
+      const rd = up.match(/^(160[1235]);(\d+);(\d+)$/);
+      if (rd) {
+        const spec = MAPS.find((x) => x.op === rd[1]);
+        onLine('9' + spec.op.slice(1) + ';' + demoRow(spec, rd[2], parseInt(rd[3], 10)).join(';'));
+        return;
+      }
+      const wr = up.match(/^(260[1235]);(\d+);(\d+);(.+)$/);
+      if (wr) {
+        const spec = MAPS.find((x) => x.op === '1' + wr[1].slice(1));
+        s.demoMem[`${spec.id}:${wr[2]}:${parseInt(wr[3], 10)}`] = wr[4].split(';');
+        onLine(ACK);
+      }
+    }, 25);
+  }
+
+  const gauge = $('#gauge');
+  let lastGauge = -1;
+  function segColor(segRpm) {
+    if (segRpm >= REDLINE) return '#FF4D5E';
+    const k = Math.min(1, segRpm / REDLINE);
+    const a = [61, 255, 143], b = [247, 231, 51];
+    return `rgb(${Math.round(a[0] + (b[0] - a[0]) * k)},${Math.round(a[1] + (b[1] - a[1]) * k)},${Math.round(a[2] + (b[2] - a[2]) * k)})`;
+  }
+
+  function drawGauge(rpm) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = gauge.clientWidth;
+    if (!w) return;
+    if (gauge.width !== Math.round(w * dpr)) { gauge.width = Math.round(w * dpr); gauge.height = Math.round(w * dpr); lastGauge = -1; }
+    if (rpm === lastGauge) return;
+    lastGauge = rpm;
+    const ctx = gauge.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, w);
+    const c = w / 2, outer = w / 2 - 14, inner = outer - w * 0.085;
+    const segs = 54, start = 135, sweep = 270, per = sweep / segs, gap = 1.6;
+    const lit = rpm / MAX_RPM * segs;
+    const rad = (d) => d * Math.PI / 180;
+    const pt = (r, a) => [c + r * Math.cos(a), c + r * Math.sin(a)];
+    ctx.beginPath();
+    ctx.arc(c, c, inner - w * 0.025, rad(start), rad(start + sweep));
+    ctx.strokeStyle = 'rgba(120, 255, 170, 0.10)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    for (let i = 0; i < segs; i++) {
+      const a0 = rad(start + i * per + gap / 2), a1 = rad(start + (i + 1) * per - gap / 2);
+      const segRpm = i / segs * MAX_RPM;
+      const on = i < lit;
+      ctx.beginPath();
+      ctx.moveTo(...pt(outer, a0));
+      ctx.lineTo(...pt(outer, a1));
+      ctx.lineTo(...pt(inner, a1));
+      ctx.lineTo(...pt(inner, a0));
+      ctx.closePath();
+      if (on) {
+        const col = segColor(segRpm);
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = col;
+      } else {
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = segRpm >= REDLINE ? 'rgba(255, 77, 94, 0.16)' : '#121815';
+      }
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    ctx.font = `700 ${Math.round(w * 0.04)}px Gotham, Montserrat, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const lr = inner - w * 0.075;
+    for (let k = 0; k <= MAX_RPM / 1000; k += 2) {
+      const a = rad(start + (k * 1000 / MAX_RPM) * sweep);
+      ctx.fillStyle = k * 1000 >= REDLINE ? '#FF4D5E' : '#5D6A63';
+      ctx.fillText(String(k), ...pt(lr, a));
+    }
+  }
+
+  function schedule() {
+    if (dirty) return;
+    dirty = true;
+    requestAnimationFrame(() => {
+      dirty = false;
+      renderLiveData();
+      if (s.tab === 'console' && s.rawMode) renderRaw();
+      if ($('#gridView').classList.contains('open')) markLiveCell();
+    });
+  }
+
+  const STRIPS = [
+    ['oil', 'Suhu mesin'], ['cell', 'Sel map'], ['battery', 'Aki'], ['mapPct', 'MAP'],
+    ['injTiming', 'Injector timing'], ['base', 'Base map'], ['fuel', 'Koreksi fuel'], ['core', 'Core aktif']
+  ];
+  const stripEls = {};
+  STRIPS.forEach(([key, label]) => {
+    const d = el('div', 'strip');
+    d.append(el('span', '', label));
+    const b = el('b', '', '-');
+    d.append(b);
+    stripEls[key] = b;
+    $('#strips').append(d);
+  });
+
+  function renderLiveData() {
+    const f = s.frame;
+    const rpm = f ? f.rpm : 0;
+    drawGauge(rpm);
+    const rpmEl = $('#rpm');
+    rpmEl.textContent = rpm;
+    rpmEl.classList.toggle('red', rpm >= REDLINE);
+    $('#gaugeLabel').setAttribute('aria-label', `Putaran mesin ${rpm} rpm`);
+    const pk = $('#peak');
+    pk.textContent = s.peak + ' rpm';
+    pk.classList.toggle('red', s.peak >= REDLINE);
+    $('#peakReset').disabled = s.peak === 0;
+    $('#r-tps').textContent = f ? f.tps : 0;
+    $('#b-tps').style.width = (f ? f.tps : 0) + '%';
+    const hasAfr = f && f.afr > 0;
+    $('#r-afr').textContent = hasAfr ? fmt(f.afr, 1) : '-';
+    $('#b-afr').style.width = hasAfr ? Math.min(100, Math.max(0, (f.afr - 10) * 10)) + '%' : '0';
+    $('#b-afr').style.background = hasAfr && f.afr > 15 ? 'var(--danger)' : 'var(--grad)';
+    $('#r-ign').textContent = f ? fmt(f.ignition, 1) : '-';
+    $('#b-ign').style.width = f ? Math.min(100, Math.max(0, (f.ignition + 10) / 60 * 100)) + '%' : '0';
+    if (f) {
+      stripEls.oil.textContent = fmt(f.oil, 0) + '°C';
+      stripEls.oil.className = f.oil >= 110 ? 'red' : '';
+      const row = tpsRow(f.tps);
+      const col = rpmCol(f.rpm, 250, 61);
+      stripEls.cell.textContent = `${TPS[row]}% / ${1000 + col * 250}`;
+      stripEls.battery.textContent = fmt(f.battery, 1) + ' V';
+      stripEls.battery.className = f.battery > 0 && f.battery < 12 ? 'warn' : '';
+      stripEls.mapPct.textContent = f.mapPct + '%';
+      stripEls.injTiming.textContent = fmt(f.injTiming, 0);
+      stripEls.base.textContent = fmt(f.base, 2);
+      stripEls.fuel.textContent = fmt(f.fuel, 0);
+      stripEls.core.textContent = f.core || '-';
+    }
+    const chip = $('#liveChip');
+    chip.classList.toggle('on', s.live);
+    chip.querySelector('.dot').classList.toggle('on', s.live);
+    const waiting = s.live && (s.kicking || s.echoWait) && Date.now() - s.lastFrameAt > 600;
+    chip.lastChild.textContent = !s.live ? (s.booting ? 'Menyiapkan' : 'Diam') : s.stalled ? 'Data berhenti' : s.relinking ? 'Menyambung ulang kabel' : waiting ? 'Meminta data' : `${s.rate.toFixed(0)} data/detik`;
+    chip.classList.toggle('bad', s.live && (s.stalled || s.stallTries > 0));
+  }
+
+  function renderLiveStatic() {
+    $('#liveSub').textContent = s.identity || (canTalk() ? 'ECU terhubung' : 'ECU belum terhubung');
+    const lb = $('#liveBtn');
+    lb.textContent = s.live ? 'Stop live' : 'Mulai live';
+    lb.className = 'btn' + (s.live ? '' : ' primary');
+    lb.disabled = !canTalk() || !!s.reading || !!s.writeTest || s.booting;
+    const gb = $('#logBtn');
+    gb.textContent = s.logging ? 'Stop rekam' : 'Rekam';
+    gb.className = 'btn' + (s.logging ? ' danger' : '');
+    gb.disabled = !canTalk() && !s.logging;
+    $('#liveHint').classList.toggle('hidden', canTalk());
+    renderLiveData();
+  }
+
+  function renderConn() {
+    const hasBle = !!navigator.bluetooth;
+    const set = (id, on, text) => { const n = $(id); n.classList.toggle('on', on); n.querySelector('small').textContent = text; };
+    const st = s.bridgeState;
+    set('#n-phone', hasBle || s.demo, s.demo ? 'Demo' : hasBle ? 'Siap' : 'Tanpa Bluetooth');
+    set('#n-bridge', s.bridge || s.demo, s.demo ? 'Simulasi' : s.bridge ? (s.device && s.device.name) || 'JukenBridge' : st === 'connecting' ? 'Menyambung' : 'Terputus');
+    set('#n-ecu', s.ecu, s.ecu ? 'Terhubung' : 'Menunggu');
+    $('#w-1').classList.toggle('on', s.bridge || s.demo);
+    $('#w-2').classList.toggle('on', (s.bridge || s.demo) && s.ecu);
+    $('#connSub').textContent = s.demo ? 'Mode demo. Data simulasi, tidak tersambung ke motor.' : s.ecu ? 'Semua terhubung. Siap membaca data.' : s.bridge ? 'Bridge tersambung. Nyalakan kontak motor.' : 'Sambungkan iPhone ke bridge ESP32.';
+    const cb = $('#connectBtn');
+    if (s.bridge || st === 'connecting') { cb.textContent = 'Putuskan bridge'; cb.className = 'btn danger'; }
+    else { cb.textContent = 'Hubungkan bridge'; cb.className = 'btn primary'; }
+    cb.classList.toggle('hidden', s.demo);
+    $('#demoBtn').textContent = s.demo ? 'Matikan mode demo' : 'Coba mode demo';
+    $('#identityPanel').classList.toggle('hidden', !s.identity);
+    $('#identity').textContent = s.identity;
+    $('#noBle').classList.toggle('hidden', hasBle);
+    $('#cmdSend').disabled = !canTalk();
+    $('#cfgPanel').classList.toggle('hidden', !canTalk() && !s.config);
+    $('#cfgBtn').disabled = !canTalk() || !!s.reading || !!s.writeTest;
+    const body = $('#cfgBody');
+    body.innerHTML = '';
+    const c = s.config;
+    if (!c) { body.textContent = 'Belum dibaca.'; }
+    else if (!c.valid) { body.textContent = 'Balasan ECU tidak sesuai format yang dikenal. Buka Data mentah lalu kirim screenshotnya.'; }
+    else {
+      const kv = el('div', 'kv');
+      const add = (k, v, hl) => { kv.append(el('span', '', k)); kv.append(el('b', hl ? 'hl' : '', v)); };
+      const ac = activeCore();
+      add('Core aktif', `Core ${ac}` + (s.liveCore ? ' (dari live)' : ''), true);
+      [1, 2].forEach((n) => add(`Slot core ${n}`, `B ${c.slots[n].base}, F ${c.slots[n].fuel}, I ${c.slots[n].injector}, IG ${c.slots[n].ignition}`, n === ac));
+      add('Limiter', `${c.limiter} rpm`);
+      add('Decel fuel', `${c.decFuel}`);
+      add('Decel delay', `${c.decTime ?? '-'}`);
+      body.append(kv);
+    }
+    $('#cfgRawWrap').classList.toggle('hidden', !c);
+    $('#cfgRaw').textContent = c ? c.raw : '';
+  }
+
+  function drawThumb(canvas, rows) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const all = rows.flat();
+    const lo = Math.min(...all), hi = Math.max(...all), span = hi - lo;
+    const cols = Math.max(...rows.map((r) => r.length));
+    const cw = w / cols, ch = h / rows.length;
+    rows.forEach((r, i) => r.forEach((v, j) => {
+      ctx.fillStyle = heat(span > 0 ? (v - lo) / span : 0);
+      ctx.fillRect(j * cw, i * ch, cw + 0.5, ch + 0.5);
+    }));
+  }
+
+  function renderMaps() {
+    const core = selectedCore();
+    const ac = activeCore();
+    const hasCfg = !!(s.config && s.config.valid);
+    document.querySelectorAll('#coreSel button').forEach((b) => {
+      const n = parseInt(b.dataset.core, 10);
+      b.classList.toggle('on', n === core);
+      b.classList.toggle('active-core', n === ac);
+      const slotsTxt = hasCfg ? `slot ${s.config.slots[n].base}/${s.config.slots[n].fuel}/${s.config.slots[n].injector}/${s.config.slots[n].ignition}` : 'slot belum diketahui';
+      b.querySelector('small').textContent = (n === ac ? 'Aktif, ' : '') + slotsTxt;
+      b.disabled = !!s.reading || !!s.writeTest;
+    });
+    $('#mapSub').textContent = core ? `Menampilkan core ${core}. ${ac && core !== ac ? 'Ini bukan core yang sedang aktif.' : ''}` : 'Pilih core yang mau dibaca.';
+    $('#needConfig').classList.toggle('hidden', hasCfg || !canTalk());
+    $('#cfgFromMap').disabled = !!s.reading;
+    const err = $('#mapError');
+    err.textContent = s.error;
+    err.classList.toggle('show', !!s.error);
+    const canRead = canTalk() && !s.reading && !s.writeTest && hasCfg && !!core;
+    $('#readAll').disabled = !canRead;
+    const wrap = $('#mapCards');
+    wrap.innerHTML = '';
+    MAPS.forEach((spec) => {
+      const d = s.maps[spec.id];
+      const data = d && d.core === core ? d : null;
+      const reading = s.reading && s.reading.id === spec.id;
+      const card = el('div', 'mapcard');
+      const top = el('div', 'top');
+      const titles = el('div');
+      const h2 = el('h2', '', spec.label);
+      if (data && data.source === 'backup') h2.append(el('span', 'badge', 'Backup'));
+      titles.append(h2, el('div', 'muted', `${spec.rows} baris bukaan gas, ${spec.cols} kolom rpm 1000 sampai 16000` + (hasCfg && core ? `, slot ${slotFor(spec, core)}` : '')));
+      top.append(titles);
+      if (data) top.append(el('span', 'time', clock(new Date(data.readAt))));
+      card.append(top);
+      if (data) {
+        const btn = el('button', 'thumb');
+        btn.setAttribute('aria-label', 'Buka tabel ' + spec.label);
+        const cv = el('canvas');
+        btn.append(cv);
+        btn.onclick = () => openGrid(spec);
+        card.append(btn);
+        requestAnimationFrame(() => drawThumb(cv, data.rows));
+      } else if (!reading) {
+        card.append(el('div', 'thumb empty', `Belum dibaca dari core ${core || '-'}`));
+      }
+      if (reading) {
+        const p = el('div', 'progress');
+        const track = el('div', 'track');
+        const bar = el('i');
+        bar.id = 'progBar';
+        track.append(bar);
+        const label = el('div', 'muted');
+        label.id = 'progLabel';
+        label.style.marginTop = '6px';
+        p.append(track, label);
+        card.append(p);
+      } else {
+        const row = el('div', 'row');
+        const rb = el('button', 'btn', data && data.source === 'ecu' ? 'Baca ulang' : 'Baca dari ECU');
+        rb.disabled = !canRead;
+        rb.onclick = () => readMaps([spec], false);
+        row.append(rb);
+        if (data) { const ob = el('button', 'btn', 'Buka tabel'); ob.onclick = () => openGrid(spec); row.append(ob); }
+        card.append(row);
+      }
+      wrap.append(card);
+    });
+    renderProgress();
+    const fuel = s.maps.fuel;
+    $('#writeTestBtn').disabled = !(canTalk() && !s.reading && !s.writeTest && fuel && fuel.source === 'ecu' && fuel.core === core && fuel.raw);
+    $('#writeTestBtn').textContent = s.writeTest ? 'Tes berjalan…' : `Jalankan tes tulis di core ${core || '-'}`;
+    $('#saveBackup').disabled = !MAPS.some((m) => s.maps[m.id] && s.maps[m.id].core === core);
+    renderLiveStatic();
+    renderConn();
+  }
+
+  function renderProgress() {
+    const bar = $('#progBar'), label = $('#progLabel');
+    if (!bar || !s.reading) return;
+    bar.style.width = (s.row / s.reading.rows * 100) + '%';
+    label.textContent = `Membaca baris ${s.row} dari ${s.reading.rows}, core ${s.readCoreActive} slot ${s.readSlot}`;
+  }
+
+  function openGrid(spec) {
+    const data = s.maps[spec.id];
+    if (!data) return;
+    s.grid = spec;
+    s.sel = null;
+    s.liveCell = null;
+    $('#gridTitle').textContent = `${spec.label} core ${data.core}`;
+    const all = data.rows.flat();
+    const lo = Math.min(...all), hi = Math.max(...all), span = hi - lo;
+    let html = '<thead><tr><th>Gas \\ rpm</th>';
+    for (let c = 0; c < spec.cols; c++) html += `<th data-c="${c}">${rpmOf(spec, c)}</th>`;
+    html += '</tr></thead><tbody>';
+    data.rows.forEach((r, i) => {
+      html += `<tr><th data-r="${i}">${TPS[i] ?? i}%</th>`;
+      r.forEach((v, j) => { html += `<td data-r="${i}" data-c="${j}" style="background:${heat(span > 0 ? (v - lo) / span : 0)}">${fmtCell(spec, v)}</td>`; });
+      html += '</tr>';
+    });
+    html += '</tbody>';
+    const grid = $('#grid');
+    grid.innerHTML = html;
+    grid.classList.remove('has-sel');
+    renderSel();
+    $('#gridView').classList.add('open');
+    markLiveCell();
+  }
+
+  function markLiveCell() {
+    const grid = $('#grid');
+    const prev = grid.querySelector('td.live');
+    if (!s.live || !s.frame || !s.grid) { if (prev) prev.classList.remove('live'); return; }
+    const r = tpsRow(s.frame.tps);
+    const c = rpmCol(s.frame.rpm, s.grid.step, s.grid.cols);
+    const key = r + ':' + c;
+    if (s.liveCell === key && prev) return;
+    s.liveCell = key;
+    if (prev) prev.classList.remove('live');
+    const td = grid.querySelector(`td[data-r="${r}"][data-c="${c}"]`);
+    if (td) td.classList.add('live');
+  }
+
+  function selectCell(r, c) {
+    s.sel = s.sel && s.sel.r === r && s.sel.c === c ? null : { r, c };
+    const grid = $('#grid');
+    grid.classList.toggle('has-sel', !!s.sel);
+    grid.querySelectorAll('td').forEach((td) => {
+      const tr = +td.dataset.r, tc = +td.dataset.c;
+      td.classList.toggle('cross', !!s.sel && (tr === s.sel.r || tc === s.sel.c));
+      td.classList.toggle('sel', !!s.sel && tr === s.sel.r && tc === s.sel.c);
+    });
+    grid.querySelectorAll('th').forEach((th) => {
+      const on = !!s.sel && ((th.dataset.r !== undefined && +th.dataset.r === s.sel.r) || (th.dataset.c !== undefined && +th.dataset.c === s.sel.c));
+      th.classList.toggle('act', on);
+    });
+    renderSel();
+  }
+
+  function renderSel() {
+    const bar = $('#selbar');
+    bar.innerHTML = '';
+    if (!s.sel || !s.grid) { bar.append(el('span', 'muted', s.live ? 'Kotak bergaris hijau adalah sel yang sedang dipakai mesin. Ketuk sel untuk melihat nilainya.' : 'Ketuk sel untuk melihat posisi dan nilainya.')); return; }
+    const data = s.maps[s.grid.id];
+    const f = (label, value) => { const d = el('div', 'f'); d.append(el('span', '', label), el('b', '', value)); return d; };
+    bar.append(f('Bukaan gas', (TPS[s.sel.r] ?? s.sel.r) + '%'), f('RPM', String(rpmOf(s.grid, s.sel.c))), f('Nilai', fmtCell(s.grid, data.rows[s.sel.r][s.sel.c])));
+  }
+
+  function renderFiles() {
+    const bl = $('#backupList');
+    bl.innerHTML = '';
+    const backups = loadBackups();
+    if (!backups.length) bl.append(el('div', 'item muted', 'Belum ada backup. Baca semua map di tab Map untuk membuat backup pertama.'));
+    backups.forEach((b, i) => {
+      const it = el('div', 'item');
+      it.append(el('div', 'name', b.name + (b.core ? '' : ' (lama)')));
+      const v = el('button', '', 'Lihat'); v.onclick = () => viewBackup(b);
+      const d = el('button', '', 'Unduh'); d.onclick = () => download(b.name + '.json', JSON.stringify(b, null, 2), 'application/json');
+      const c = el('button', '', 'Salin'); c.onclick = () => copyText(JSON.stringify(b), 'Backup');
+      const x = el('button', 'del', 'Hapus');
+      x.onclick = () => {
+        if (!confirm(`Hapus ${b.name}? Backup yang dihapus tidak bisa dikembalikan.`)) return;
+        const list = loadBackups();
+        list.splice(i, 1);
+        storeBackups(list);
+        renderFiles();
+      };
+      it.append(v, d, c, x);
+      bl.append(it);
+    });
+    const ll = $('#logList');
+    ll.innerHTML = '';
+    if (!s.logs.length) ll.append(el('div', 'item muted', 'Belum ada rekaman. Tekan Rekam di tab Live.'));
+    s.logs.forEach((g) => {
+      const it = el('div', 'item');
+      it.append(el('div', 'name', `${g.name} (${g.rows} baris)`));
+      const d = el('button', '', 'Unduh'); d.onclick = () => download(g.name, g.text, 'text/csv');
+      const c = el('button', '', 'Salin'); c.onclick = () => copyText(g.text, 'Rekaman');
+      it.append(d, c);
+      ll.append(it);
+    });
+    $('#saveBackup').disabled = !MAPS.some((m) => s.maps[m.id] && s.maps[m.id].core === selectedCore());
+  }
+
+  function renderConsole() {
+    const box = $('#console');
+    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    box.innerHTML = '';
+    const mark = { tx: '» ', rx: '« ', info: '• ' };
+    const frag = document.createDocumentFragment();
+    s.console.forEach((l) => frag.append(el('div', l.kind, mark[l.kind] + l.text)));
+    box.append(frag);
+    if (atBottom) box.scrollTop = box.scrollHeight;
+  }
+
+  function renderRaw() {
+    $('#s-rate').textContent = s.rate.toFixed(1);
+    $('#s-count').textContent = s.fields.length;
+    const list = $('#fieldList');
+    if (!s.fields.length) { list.innerHTML = ''; list.append(el('div', 'item muted', 'Belum ada data. Tekan Mulai live di tab Live, lalu kembali ke sini.')); return; }
+    if (list.children.length !== s.fields.length || !list.querySelector('.v')) {
+      list.innerHTML = '';
+      s.fields.forEach((_, i) => {
+        const it = el('div', 'item');
+        it.append(el('span', 'idx', String(i)), el('span', 'lbl' + (i < FIELD_NAMES.length ? '' : ' unknown'), FIELD_NAMES[i] || 'Belum diketahui'), el('span', 'v', ''));
+        list.append(it);
+      });
+    }
+    list.querySelectorAll('.v').forEach((n, i) => { n.textContent = s.fields[i]; });
+  }
+
+  setInterval(() => {
+    if (s.tab !== 'console' || !s.rawMode) return;
+    $('#s-age').textContent = s.lastFrameAt ? (Date.now() - s.lastFrameAt < 10000 ? (Date.now() - s.lastFrameAt) + ' ms' : '> 10 s') : '-';
+  }, 250);
+
+  function renderAll() { renderConn(); renderLiveStatic(); renderMaps(); }
+
+  function switchTab(tab) {
+    s.tab = tab;
+    document.querySelectorAll('.screen').forEach((n) => n.classList.toggle('active', n.id === 'tab-' + tab));
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+    if (tab === 'map') renderMaps();
+    if (tab === 'file') renderFiles();
+    if (tab === 'console') { if (s.rawMode) renderRaw(); else renderConsole(); }
+    if (tab === 'live') { lastGauge = -1; renderLiveData(); }
+    if (tab === 'conn') renderConn();
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  document.querySelectorAll('#coreSel button').forEach((b) => b.addEventListener('click', () => { s.readCore = parseInt(b.dataset.core, 10); s.error = ''; setWriteResult('', ''); renderMaps(); }));
+  $('#connectBtn').onclick = () => (s.bridge || s.bridgeState === 'connecting') ? disconnectBridge() : connectBridge();
+  $('#demoBtn').onclick = () => s.demo ? stopDemo() : startDemo();
+  $('#cfgBtn').onclick = () => { if (confirm('Membaca pengaturan akan menghentikan live data ECU sampai kontak dimatikan-nyalakan. Lanjutkan?')) requestConfig(); };
+  $('#cfgFromMap').onclick = () => requestConfig();
+  $('#liveBtn').onclick = () => s.live ? stopLive() : startLive();
+  $('#logBtn').onclick = () => s.logging ? stopLog() : startLog();
+  $('#peakReset').onclick = () => { s.peak = 0; schedule(); };
+  $('#readAll').onclick = () => { if (s.demo || confirm('Membaca map kemungkinan menghentikan live data ECU 5++ sampai kontak dimatikan-nyalakan. Lanjutkan?')) readMaps(MAPS, true); };
+  $('#writeTestBtn').onclick = startWriteTest;
+  $('#saveBackup').onclick = saveBackup;
+  $('#importBtn').onclick = () => $('#importFile').click();
+  $('#importFile').onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try { const b = JSON.parse(await file.text()); b.name = b.name || file.name.replace(/\.json$/, ''); viewBackup(b); }
+    catch (err) { s.error = 'File backup tidak bisa dibaca.'; switchTab('map'); }
+    e.target.value = '';
+  };
+  $('#gridBack').onclick = () => $('#gridView').classList.remove('open');
+  $('#gridCsv').onclick = () => { if (s.grid) download(`${s.grid.id}_core${s.maps[s.grid.id].core}.csv`, mapCsv(s.grid, s.maps[s.grid.id]), 'text/csv'); };
+  $('#grid').addEventListener('click', (e) => { const td = e.target.closest('td'); if (td) selectCell(+td.dataset.r, +td.dataset.c); });
+  $('#clearConsole').onclick = () => { s.console = []; renderConsole(); };
+  $('#segTraffic').onclick = () => { s.rawMode = false; $('#segTraffic').classList.add('on'); $('#segRaw').classList.remove('on'); $('#trafficView').classList.remove('hidden'); $('#rawView').classList.add('hidden'); $('#clearConsole').classList.remove('hidden'); $('#consoleSub').textContent = 'Komunikasi mentah dengan ECU. Hanya perintah baca 16xx yang bisa dikirim.'; renderConsole(); };
+  $('#segRaw').onclick = () => { s.rawMode = true; $('#segRaw').classList.add('on'); $('#segTraffic').classList.remove('on'); $('#rawView').classList.remove('hidden'); $('#trafficView').classList.add('hidden'); $('#clearConsole').classList.add('hidden'); $('#consoleSub').textContent = 'Isi asli setiap field live data. Bandingkan dengan aplikasi atau remote resmi BRT.'; renderRaw(); };
+  $('#cmdForm').onsubmit = (e) => {
+    e.preventDefault();
+    const cmd = $('#cmdInput').value.trim().toUpperCase();
+    $('#cmdInput').value = '';
+    if (!cmd) return;
+    const op = cmd.split(';')[0];
+    if (!((op.length === 4 && op.startsWith('16')) || op === ECHO)) { logConsole('info', 'Diblokir: konsol hanya mengizinkan perintah baca (16xx) dan sapaan 1B00.'); return; }
+    if (!canTalk()) { logConsole('info', 'ECU belum terhubung.'); return; }
+    send(cmd);
+  };
+  window.addEventListener('resize', () => { lastGauge = -1; renderLiveData(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastGauge = -1; renderLiveData(); });
+
+  $('#pageVer').textContent = 'Versi halaman ' + PAGE_VERSION;
+  logConsole('info', 'Juken Tuner versi halaman ' + PAGE_VERSION);
+  renderAll();
+  renderFiles();
+})();
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
