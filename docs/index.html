@@ -261,7 +261,6 @@ nav.tabs svg { width: 23px; height: 23px; }
   <div class="panel hidden" id="needConfig">
     <p style="margin:0 0 10px;font-weight:600">Pengaturan ECU belum terbaca.</p>
     <p class="muted" style="margin:0 0 12px">Slot memori tiap map ada di pengaturan ECU. Tanpa itu, map tidak bisa dibaca dari tempat yang benar.</p>
-    <p class="muted" style="margin:0 0 12px">Catatan: membaca pengaturan membuat live data ECU 5++ berhenti sampai kontak dimatikan-nyalakan. Cukup sekali, hasilnya disimpan.</p>
     <button class="btn primary" id="cfgFromMap">Baca pengaturan ECU</button>
   </div>
   <button class="btn primary" id="readAll" disabled>Baca semua map core ini dan simpan backup</button>
@@ -360,7 +359,7 @@ nav.tabs svg { width: 23px; height: 23px; }
     <div class="stats">
       <div><span>Data per detik</span><b id="s-rate">0.0</b></div>
       <div><span>Data terakhir</span><b id="s-age">-</b></div>
-      <div><span>Jumlah field</span><b id="s-count">0</b></div>
+      <div><span>Balasan 1B00</span><b id="s-echo">-</b></div>
     </div>
     <div class="list fields" id="fieldList"></div>
   </div>
@@ -386,7 +385,7 @@ nav.tabs svg { width: 23px; height: 23px; }
 
 <script>
 (() => {
-  const PAGE_VERSION = '0.11';
+  const PAGE_VERSION = '0.12';
   const SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
   const RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
   const TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
@@ -401,10 +400,9 @@ nav.tabs svg { width: 23px; height: 23px; }
   const CONFIG_PREFIX = '9606';
   const ACK = '1A00';
   const ECHO = '1B00';
-  const REMOTE_MODE = '1618';
   const ECHO_REPLY = '1B01';
-  const KICK_TRIES = 25;
-  const KICK_INTERVAL = 250;
+  const IDENT_ONLY = '1616';
+  const KEEPALIVE_MS = 1000;
   const LIVE_SYNC = 'A603';
   const MAX_RPM = 12000;
   const REDLINE = 9500;
@@ -433,7 +431,7 @@ nav.tabs svg { width: 23px; height: 23px; }
   const s = {
     device: null, rx: null, ctl: null, bridge: false, bridgeState: 'idle', ecu: false, userClosed: false,
     demo: false, demoTimer: null, demoMem: {},
-    live: false, frame: null, fields: [], frameTimes: [], lastFrameAt: 0, rate: 0, peak: 0, liveSince: 0, stallTries: 0, stalled: false, liveCore: 0, stopping: null, stopTimer: null, relinking: false, resumeLive: false, booting: false, stopRequestedAt: 0, kicking: false, kickTimer: null, echoWait: null,
+    live: false, frame: null, fields: [], frameTimes: [], lastFrameAt: 0, rate: 0, peak: 0, liveSince: 0, stallTries: 0, stalled: false, liveCore: 0, stopping: null, stopTimer: null, relinking: false, resumeLive: false, booting: false, stopRequestedAt: 0, kicking: false, kickTimer: null, echoWait: null, lastEchoAt: 0, liveToken: 0,
     identity: '', config: null, cfgTokens: null, cfgTimer: null,
     readCore: 0, maps: {}, reading: null, readSlot: '', queue: [], row: 0, rows: [], rawRows: [], retries: 0, token: 0, backupAfter: false,
     writeTest: null,
@@ -550,10 +548,12 @@ nav.tabs svg { width: 23px; height: 23px; }
       schedule();
       return;
     }
+    const upLine = line.toUpperCase();
+    if (upLine === ECHO_REPLY && !s.echoWait) { s.lastEchoAt = Date.now(); return; }
     logConsole('rx', line);
-    if (s.echoWait && line.toUpperCase().includes(ECHO_REPLY)) { const cb = s.echoWait.cb; clearTimeout(s.echoWait.timer); s.echoWait = null; cb(true); return; }
-    if (s.stopping && line.toUpperCase().includes(ACK)) { clearTimeout(s.stopTimer); s.stopping = null; s.stopRequestedAt = Date.now(); return; }
-    if (s.cfgTokens && !/^(9601|9602|9603|9605|9606|9616|1A00|A603)(;|$)/.test(line)) { addConfigTokens(line); return; }
+    if (s.echoWait && upLine.includes(ECHO_REPLY)) { const cb = s.echoWait.cb; clearTimeout(s.echoWait.timer); s.echoWait = null; cb(true); return; }
+    if (s.stopping && upLine.includes(ACK)) { endHalt(); return; }
+    if (s.cfgTokens && !/^(9601|9602|9603|9605|9606|9616|1A00|1B01|A603|A601)(;|$)/i.test(line)) { addConfigTokens(line); return; }
     if (s.cfgTokens) finishConfig();
     if (line === CONFIG_PREFIX || line.startsWith(CONFIG_PREFIX + ';')) { startConfig(line); return; }
     if (line.startsWith(IDENTITY_PREFIX)) {
@@ -723,21 +723,6 @@ nav.tabs svg { width: 23px; height: 23px; }
     go(0);
   }
 
-  function echoHandshake(cb) {
-    if (s.echoWait) { clearTimeout(s.echoWait.timer); s.echoWait = null; }
-    let tries = 0;
-    const finish = (ok) => { if (!ok) logConsole('info', 'ECU tidak membalas sapaan 1B00, lanjut tanpa balasan.'); cb(ok); };
-    s.echoWait = { cb: finish, timer: null };
-    const tick = () => {
-      if (!s.echoWait) return;
-      if (tries >= 5 || !canTalk()) { s.echoWait = null; finish(false); return; }
-      tries++;
-      send(ECHO, tries > 1);
-      s.echoWait.timer = setTimeout(tick, 200);
-    };
-    tick();
-  }
-
   function loadSavedConfig() {
     if (s.config || s.demo) return;
     try {
@@ -750,15 +735,13 @@ nav.tabs svg { width: 23px; height: 23px; }
     if (!canTalk()) return;
     s.booting = true;
     loadSavedConfig();
-    echoHandshake(() => {
-      if (!canTalk()) { s.booting = false; return; }
-      send(IDENTITY);
-      setTimeout(() => {
-        if (s.demo && !s.config) { requestConfig(() => { s.booting = false; startLive(); }); return; }
-        s.booting = false;
-        if (Date.now() - s.lastFrameAt > 1500 && canTalk() && !s.reading && !s.writeTest) startLive();
-        renderAll();
-      }, 1200);
+    logConsole('info', 'Menyiapkan ECU dengan urutan aplikasi resmi: 160B, 1606, 1616, 1617, 160A.');
+    haltStream(() => {
+      requestConfig(() => {
+        if (!canTalk()) { s.booting = false; return; }
+        send(IDENT_ONLY);
+        setTimeout(() => { s.booting = false; enterLive(); renderAll(); }, 500);
+      });
     });
   }
 
@@ -771,11 +754,9 @@ nav.tabs svg { width: 23px; height: 23px; }
         setTimeout(() => {
           if (!canTalk()) { s.relinking = false; return; }
           logConsole('info', 'Kabel BRT tersambung lagi. Meminta live data.');
-          echoHandshake(() => {
-            s.relinking = false;
-            s.liveSince = Date.now();
-            resumeStream();
-          });
+          s.relinking = false;
+          s.liveSince = Date.now();
+          enterLive(null, true);
         }, 1200);
       } else {
         setTimeout(bootEcu, 600);
@@ -789,92 +770,87 @@ nav.tabs svg { width: 23px; height: 23px; }
     renderAll();
   }
 
-  function kickLive(onFail) {
-    clearTimeout(s.kickTimer);
-    const startAt = Date.now();
-    let n = 0;
-    s.kicking = true;
+  function haltStream(cb) {
+    clearTimeout(s.stopTimer);
+    if (!canTalk()) { if (cb) cb(); return; }
+    s.stopping = { tries: 0, cb };
     const tick = () => {
-      if (!s.live || !canTalk()) { s.kicking = false; return; }
-      if (s.lastFrameAt > startAt) {
-        s.kicking = false;
-        if (n > 1) logConsole('info', `Live data masuk setelah ${n} kali 160A.`);
-        return;
-      }
-      if (n >= KICK_TRIES) {
-        s.kicking = false;
-        logConsole('info', `ECU tidak memulai live data setelah ${n} kali 160A.`);
-        s.liveSince = Date.now() - STALL_MS;
-        if (onFail) onFail();
-        return;
-      }
-      n++;
-      send(LIVE_START, n > 1);
-      s.kickTimer = setTimeout(tick, KICK_INTERVAL);
+      if (!s.stopping) return;
+      if (s.stopping.tries >= STOP_TRIES || !canTalk()) { endHalt(); return; }
+      s.stopping.tries++;
+      send(LIVE_STOP, s.stopping.tries > 1);
+      s.stopTimer = setTimeout(tick, 200);
     };
     tick();
   }
 
-  function resumeStream(onFail) {
+  function endHalt() {
+    clearTimeout(s.stopTimer);
+    const cb = s.stopping && s.stopping.cb;
+    s.stopping = null;
+    s.stopRequestedAt = Date.now();
+    if (cb) setTimeout(cb, 60);
+  }
+
+  function enterLive(onFail, fromStop) {
+    if (!canTalk()) return;
     clearTimeout(s.kickTimer);
-    const startAt = Date.now();
-    let n = 0;
     s.kicking = true;
     s.live = true;
-    const tick = () => {
+    s.stalled = false;
+    const token = ++s.liveToken;
+    const begin = () => {
+      if (token !== s.liveToken) return;
       if (!canTalk()) { s.kicking = false; return; }
-      if (s.lastFrameAt > startAt) {
-        s.kicking = false;
-        s.liveSince = Date.now();
-        logConsole('info', `Live data mengalir lagi setelah ${n} kali 1618.`);
-        renderLiveStatic();
-        return;
-      }
-      if (n >= 3) {
-        s.kicking = false;
-        logConsole('info', '1618 tidak menyalakan live data. Mencoba 160A.');
-        s.liveSince = Date.now();
-        kickLive(onFail);
-        return;
-      }
-      n++;
-      send(REMOTE_MODE, n > 1);
-      s.kickTimer = setTimeout(tick, 800);
+      const startAt = Date.now();
+      send(IDENTITY);
+      s.kickTimer = setTimeout(() => {
+        if (token !== s.liveToken) return;
+        if (!canTalk()) { s.kicking = false; return; }
+        send(LIVE_START);
+        s.kickTimer = setTimeout(() => {
+          if (token !== s.liveToken) return;
+          s.kicking = false;
+          s.liveSince = Date.now();
+          if (s.lastFrameAt > startAt) logConsole('info', 'Live data mengalir (1617 lalu 160A).');
+          else {
+            logConsole('info', 'ECU belum mengirim live data setelah 1617 dan 160A.');
+            s.liveSince = Date.now() - STALL_MS;
+            if (onFail) onFail();
+          }
+          renderLiveStatic();
+        }, 900);
+      }, 700);
     };
-    tick();
+    if (fromStop) haltStream(begin); else begin();
     renderLiveStatic();
   }
 
   function startLive() {
     if (!canTalk() || s.reading || s.writeTest) return;
-    s.live = true; s.liveSince = Date.now(); s.stallTries = 0; s.stalled = false;
-    resumeStream();
-    renderLiveStatic();
+    s.stallTries = 0;
+    s.liveSince = Date.now();
+    enterLive();
   }
+
   function stopLive() {
     s.live = false; s.stalled = false; s.stallTries = 0; s.frameTimes = []; s.rate = 0;
     s.relinking = false; s.resumeLive = false;
-    s.stopRequestedAt = Date.now();
-    clearTimeout(s.stopTimer);
     clearTimeout(s.kickTimer);
     s.kicking = false;
-    if (canTalk()) {
-      s.stopping = { tries: 0 };
-      const tick = () => {
-        if (!s.stopping) return;
-        if (s.stopping.tries >= STOP_TRIES || !canTalk()) { s.stopping = null; s.stopRequestedAt = Date.now(); return; }
-        s.stopping.tries++;
-        send(LIVE_STOP);
-        s.stopTimer = setTimeout(tick, 200);
-      };
-      tick();
-    }
+    haltStream(null);
+    s.stopRequestedAt = Date.now();
     renderLiveStatic();
     schedule();
   }
 
+  setInterval(() => {
+    if (!canTalk() || s.writeTest || s.stopping || s.cfgTokens || s.echoWait || s.booting) return;
+    send(ECHO, true);
+  }, KEEPALIVE_MS);
+
   function watchLive() {
-    if (!s.live || !canTalk() || s.reading || s.relinking || s.kicking || s.echoWait || s.booting) return;
+    if (!s.live || !canTalk() || s.reading || s.relinking || s.kicking || s.echoWait || s.booting || s.stopping || s.writeTest) return;
     const now = Date.now();
     const silent = now - Math.max(s.lastFrameAt, s.liveSince);
     if ((s.stallTries || s.stalled) && s.lastFrameAt > s.liveSince) {
@@ -897,8 +873,8 @@ nav.tabs svg { width: 23px; height: 23px; }
     s.liveSince = now;
     const step = s.stallTries;
     if (step === 1 || step === 2) {
-      logConsole('info', `Data live berhenti. Kembalikan ECU ke mode streaming (1618) (${step}/${MAX_STALL_TRIES}).`);
-      if (step === 2) echoHandshake(() => resumeStream()); else resumeStream();
+      logConsole('info', `Data live berhenti. Mulai ulang dengan 160B, 1617, 160A (${step}/${MAX_STALL_TRIES}).`);
+      enterLive(null, true);
     } else if (step === 3 && s.ctl && !s.demo) {
       logConsole('info', `Data live berhenti. Menyambung ulang kabel BRT (${step}/${MAX_STALL_TRIES}).`);
       s.relinking = true;
@@ -906,8 +882,8 @@ nav.tabs svg { width: 23px; height: 23px; }
       sendControl('R');
       setTimeout(() => { if (s.relinking && s.resumeLive) { s.relinking = false; s.resumeLive = false; } }, 20000);
     } else {
-      logConsole('info', `Data live berhenti ${(silent / 1000).toFixed(1)} detik. Minta live ulang ke ECU (${step}/${MAX_STALL_TRIES}).`);
-      kickLive();
+      logConsole('info', `Data live berhenti ${(silent / 1000).toFixed(1)} detik. Mulai ulang live (${step}/${MAX_STALL_TRIES}).`);
+      enterLive(null, true);
     }
     schedule();
   }
@@ -936,12 +912,14 @@ nav.tabs svg { width: 23px; height: 23px; }
     s.readCoreActive = core;
     s.queue = specs.slice();
     s.backupAfter = backup;
-    nextMap();
+    clearTimeout(s.kickTimer);
+    s.kicking = false;
+    haltStream(() => nextMap());
   }
   function nextMap() {
     if (!s.queue.length) {
       s.reading = null;
-      setTimeout(() => { if (canTalk() && !s.reading && !s.writeTest) startLive(); }, 500);
+      if (canTalk() && !s.writeTest) { s.stallTries = 0; enterLive(); }
       if (s.backupAfter) { s.backupAfter = false; saveBackup(); }
       renderMaps();
       return;
@@ -1129,27 +1107,29 @@ nav.tabs svg { width: 23px; height: 23px; }
     const up = cmd.toUpperCase();
     setTimeout(() => {
       if (up === ECHO) { onLine(ECHO_REPLY); return; }
-      if (up === IDENTITY) { onLine('9616;JUKEN 5+ RT DEMO;FW 1.0.18'); return; }
-      if (up === REMOTE_MODE) {
-        if (window.__demoNo1618) return;
-        clearInterval(s.demoTimer);
-        demoStream();
+      if (up === IDENT_ONLY) { onLine('9616;JUKEN 5+ RT DEMO;FW 1.0.18'); return; }
+      if (up === IDENTITY) {
+        onLine('9616;JUKEN 5+ RT DEMO;FW 1.0.18');
+        if (window.__demoDead) return;
+        if (!s.demoTimer) demoStream(200);
         return;
       }
       if (up === '1606') {
         clearInterval(s.demoTimer);
+        s.demoTimer = null;
         const t = ['9606', '1000', '0', '100', '257', '0', '1200', '1000', '60', '14', '16', '31', '0', '0', '80', '0', '9500', '10', '0', '85', '0', '0', '0', '0', '1', '1', '2', '3', '4', '5', '6', '7', '8', '0', '10', '0', '0', '0', '1000', '0'];
         onLine(t.slice(0, 20).join(';'));
         onLine(t.slice(20).join(';'));
         return;
       }
       if (up === LIVE_START) {
-        if (window.__demo160aDead) return;
+        onLine(ACK);
+        if (!s.demoTimer || window.__demoDead) return;
         clearInterval(s.demoTimer);
-        demoStream();
+        demoStream(50);
         return;
       }
-      function demoStream() {
+      function demoStream(every) {
         const t0 = Date.now();
         s.demoTimer = setInterval(() => {
           const t = (Date.now() - t0) / 1000;
@@ -1157,9 +1137,10 @@ nav.tabs svg { width: 23px; height: 23px; }
           const blip = Math.max(0, Math.sin(t * 2.3)) ** 6;
           const rpm = Math.round(1600 + wave * 6800 + blip * 1800 + Math.random() * 60);
           const tps = Math.min(100, Math.round(wave * 90 + blip * 10));
-          const fields = ['A603', tps, (13.6 + Math.random() * 0.2).toFixed(1), '2', rpm, Math.round(820 + t * 2) % 1150, Math.round(wave * 40), 0, (1 + wave * 0.6).toFixed(2), Math.round(240 + wave * 60), Math.round(100 + wave * 220), Math.round(200 + wave * 700), 0];
+          const fields = ['a603', tps, (13.6 + Math.random() * 0.2).toFixed(1), '2', rpm, Math.round(820 + t * 2) % 1150, Math.round(wave * 40), 0, (1 + wave * 0.6).toFixed(2), Math.round(240 + wave * 60), Math.round(100 + wave * 220), Math.round(200 + wave * 700), 0];
+          if (window.__demoFreezeAt && Date.now() > window.__demoFreezeAt) { clearInterval(s.demoTimer); s.demoTimer = null; window.__demoFreezeAt = 0; return; }
           onLine(fields.join(';'));
-        }, 50);
+        }, every);
         return;
       }
       if (up === LIVE_STOP) { clearInterval(s.demoTimer); s.demoTimer = null; onLine(ACK); return; }
@@ -1578,7 +1559,6 @@ nav.tabs svg { width: 23px; height: 23px; }
 
   function renderRaw() {
     $('#s-rate').textContent = s.rate.toFixed(1);
-    $('#s-count').textContent = s.fields.length;
     const list = $('#fieldList');
     if (!s.fields.length) { list.innerHTML = ''; list.append(el('div', 'item muted', 'Belum ada data. Tekan Mulai live di tab Live, lalu kembali ke sini.')); return; }
     if (list.children.length !== s.fields.length || !list.querySelector('.v')) {
@@ -1594,6 +1574,7 @@ nav.tabs svg { width: 23px; height: 23px; }
 
   setInterval(() => {
     if (s.tab !== 'console' || !s.rawMode) return;
+    $('#s-echo').textContent = s.lastEchoAt ? (Date.now() - s.lastEchoAt < 10000 ? (Date.now() - s.lastEchoAt) + ' ms' : '> 10 s') : '-';
     $('#s-age').textContent = s.lastFrameAt ? (Date.now() - s.lastFrameAt < 10000 ? (Date.now() - s.lastFrameAt) + ' ms' : '> 10 s') : '-';
   }, 250);
 
@@ -1615,12 +1596,12 @@ nav.tabs svg { width: 23px; height: 23px; }
   document.querySelectorAll('#coreSel button').forEach((b) => b.addEventListener('click', () => { s.readCore = parseInt(b.dataset.core, 10); s.error = ''; setWriteResult('', ''); renderMaps(); }));
   $('#connectBtn').onclick = () => (s.bridge || s.bridgeState === 'connecting') ? disconnectBridge() : connectBridge();
   $('#demoBtn').onclick = () => s.demo ? stopDemo() : startDemo();
-  $('#cfgBtn').onclick = () => { if (confirm('Membaca pengaturan akan menghentikan live data ECU sampai kontak dimatikan-nyalakan. Lanjutkan?')) requestConfig(); };
+  $('#cfgBtn').onclick = () => { if (!canTalk() || s.reading || s.writeTest) return; clearTimeout(s.kickTimer); s.kicking = false; haltStream(() => requestConfig(() => enterLive())); };
   $('#cfgFromMap').onclick = () => requestConfig();
   $('#liveBtn').onclick = () => s.live ? stopLive() : startLive();
   $('#logBtn').onclick = () => s.logging ? stopLog() : startLog();
   $('#peakReset').onclick = () => { s.peak = 0; schedule(); };
-  $('#readAll').onclick = () => { if (s.demo || confirm('Membaca map kemungkinan menghentikan live data ECU 5++ sampai kontak dimatikan-nyalakan. Lanjutkan?')) readMaps(MAPS, true); };
+  $('#readAll').onclick = () => readMaps(MAPS, true);
   $('#writeTestBtn').onclick = startWriteTest;
   $('#saveBackup').onclick = saveBackup;
   $('#importBtn').onclick = () => $('#importFile').click();
