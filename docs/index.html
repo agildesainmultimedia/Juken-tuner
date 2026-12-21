@@ -246,6 +246,11 @@ nav.tabs button { font-size: 9.5px; }
 .calib b { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .note { font-size: 12px; color: var(--dim); line-height: 1.5; margin: 8px 0 0; }
 .legacy { color: var(--dim); font-size: 11px; margin-left: 6px; }
+#autoRec.on { color: var(--neon); border-color: rgba(61, 255, 143, 0.45); box-shadow: var(--glow-neon); }
+#speedNow { font-size: 12px; }
+.gauge-wrap { pointer-events: none; }
+.peak { position: relative; z-index: 1; }
+.peak .muted { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -266,7 +271,15 @@ nav.tabs button { font-size: 9.5px; }
     </div>
   </div>
   <div class="peak">
-    <span class="muted">Puncak</span>
+    <span class="muted">Top speed</span>
+    <b id="topSpeed">0 km/h</b>
+    <span class="muted" id="speedNow"></span>
+    <span class="spacer"></span>
+    <button class="link" id="gpsBtn">Nyalakan GPS</button>
+    <button class="link hidden" id="topReset" disabled>Reset</button>
+  </div>
+  <div class="peak">
+    <span class="muted">Puncak rpm</span>
     <b id="peak">0 rpm</b>
     <span class="spacer"></span>
     <button class="link" id="peakReset" disabled>Reset</button>
@@ -282,6 +295,11 @@ nav.tabs button { font-size: 9.5px; }
       <button class="btn primary" id="liveBtn" disabled>Mulai live</button>
       <button class="btn" id="logBtn" disabled>Rekam</button>
     </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="autoRec">Rekam otomatis: OFF</button>
+    </div>
+    <button class="btn primary hidden" id="videoSave" style="margin-top:12px">Simpan video ke galeri</button>
+    <p class="note" id="recNote"></p>
     <p class="muted" id="liveHint">Hubungkan ECU di tab Koneksi untuk melihat data.</p>
   </div>
 </section>
@@ -358,6 +376,11 @@ nav.tabs button { font-size: 9.5px; }
     <h3>Backup</h3>
     <div class="list" id="backupList"></div>
     <p class="muted">Muat memasukkan isi backup ke editor Map atau Setelan. Tidak ada yang dikirim ke ECU sampai kamu menekan Kirim.</p>
+  </div>
+  <div>
+    <h3>Video rekaman</h3>
+    <div class="list" id="videoList"></div>
+    <p class="muted">Video hanya tersimpan sampai halaman ditutup. Ketuk Simpan lalu pilih Simpan Video atau Galeri.</p>
   </div>
   <div>
     <h3>Rekaman live data</h3>
@@ -473,7 +496,7 @@ nav.tabs button { font-size: 9.5px; }
 
 <script>
 (() => {
-  const PAGE_VERSION = '1.0';
+  const PAGE_VERSION = '1.1';
   const SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
   const RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
   const TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
@@ -564,7 +587,8 @@ nav.tabs button { font-size: 9.5px; }
     busy: null, waiters: [], blk: null,
     cal: null, calEdit: null, map: null, mapEdit: null, undo: { cal: [], map: [] }, redo: { cal: [], map: [] },
     calib: null,
-    logging: false, logRows: [], logStart: 0, logs: [],
+    logging: false, logRows: [], logStart: 0, logs: [], videos: [], rec: null, autoRec: false, autoStarted: false, quietSince: 0, wakeLock: null,
+    gps: null, gpsState: 'off', speed: null, topSpeed: 0, speedAt: 0, lastFix: null,
     console: [], rawMode: false, tab: 'live', grid: null, liveCell: null, mapError: '', setError: '', stepIdx: 0
   };
   let inbuf = '';
@@ -1253,9 +1277,15 @@ nav.tabs button { font-size: 9.5px; }
   }
 
   function csvRow(f) { return [((f.t - s.logStart) / 1000).toFixed(3), f.rpm, f.tps, f.battery, f.oil, f.afr, f.base, f.injTiming, f.ignition, f.fuel, f.mapPct, f.core, f.raw].join(','); }
-  function startLog() { s.logging = true; s.logRows = []; s.logStart = Date.now(); renderLiveStatic(); }
+  function startLog() {
+    s.logging = true; s.logRows = []; s.logStart = Date.now();
+    if (!s.rec) startVideo().then((ok) => { if (!ok) logConsole('info', 'Browser ini tidak bisa merekam video. Hanya data yang direkam.'); renderLiveStatic(); });
+    renderLiveStatic();
+  }
   function stopLog() {
     s.logging = false;
+    s.autoStarted = false;
+    stopVideo();
     const name = 'live_' + stamp(new Date()) + '.csv';
     s.logs.unshift({ name, text: 'time_s,rpm,tps,battery,eot,afr,base,inj_timing,ign_timing,fuel,map_pct,core,raw\n' + s.logRows.join('\n'), rows: s.logRows.length });
     s.logRows = [];
@@ -1393,6 +1423,9 @@ nav.tabs button { font-size: 9.5px; }
     const ctx = gauge.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, w);
+    drawGaugeOn(ctx, w, rpm);
+  }
+  function drawGaugeOn(ctx, w, rpm) {
     const c = w / 2, outer = w / 2 - 14, inner = outer - w * 0.085;
     const segs = 54, start = 135, sweep = 270, per = sweep / segs, gap = 1.6;
     const lit = rpm / MAX_RPM * segs;
@@ -1428,6 +1461,217 @@ nav.tabs button { font-size: 9.5px; }
     }
   }
 
+  function haversine(a, b) {
+    const R = 6371000, toR = (d) => d * Math.PI / 180;
+    const dLat = toR(b.lat - a.lat), dLon = toR(b.lon - a.lon);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(toR(a.lat)) * Math.cos(toR(b.lat)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function startGps() {
+    if (!navigator.geolocation || s.gps !== null) return;
+    s.gpsState = 'waiting';
+    s.gps = navigator.geolocation.watchPosition((pos) => {
+      const c = pos.coords;
+      const fix = { lat: c.latitude, lon: c.longitude, t: pos.timestamp || Date.now(), acc: c.accuracy };
+      let mps = (c.speed !== null && c.speed !== undefined && c.speed >= 0) ? c.speed : null;
+      if (mps === null && s.lastFix) {
+        const dt = (fix.t - s.lastFix.t) / 1000;
+        if (dt > 0.4 && dt < 5) mps = haversine(s.lastFix, fix) / dt;
+      }
+      s.lastFix = fix;
+      s.gpsState = c.accuracy <= 25 ? 'ok' : 'weak';
+      if (mps !== null) {
+        const kmh = mps * 3.6;
+        s.speed = kmh < 1 ? 0 : kmh;
+        s.speedAt = Date.now();
+        if (c.accuracy <= 25 && kmh < 300 && kmh > s.topSpeed) s.topSpeed = kmh;
+      }
+      try { localStorage.setItem('juken.gps', '1'); } catch (e) { s.gpsState = s.gpsState; }
+      schedule();
+    }, (err) => {
+      s.gpsState = err.code === 1 ? 'denied' : 'error';
+      if (err.code === 1 && s.gps !== null) { navigator.geolocation.clearWatch(s.gps); s.gps = null; }
+      schedule();
+    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+    schedule();
+  }
+  const speedNow = () => (s.speed !== null && Date.now() - s.speedAt < 4000) ? s.speed : null;
+
+  function pickMime() {
+    if (!window.MediaRecorder) return null;
+    const list = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    return list.find((m) => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || null;
+  }
+  const canRecordVideo = () => !!(pickMime() && HTMLCanvasElement.prototype.captureStream);
+
+  function drawFrame(ctx, W, H) {
+    const f = s.frame;
+    const rpm = f && s.live ? f.rpm : 0;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#030405';
+    ctx.fillRect(0, 0, W, H);
+    const g1 = ctx.createRadialGradient(W * 0.85, -H * 0.05, 0, W * 0.85, -H * 0.05, W);
+    g1.addColorStop(0, 'rgba(247,231,51,0.14)'); g1.addColorStop(1, 'rgba(247,231,51,0)');
+    ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+    const g2 = ctx.createRadialGradient(0, 0, 0, 0, 0, W * 0.9);
+    g2.addColorStop(0, 'rgba(61,255,143,0.12)'); g2.addColorStop(1, 'rgba(61,255,143,0)');
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+    const font = (wgt, px) => `${wgt} ${px}px Gotham, Montserrat, sans-serif`;
+    const grad = (x0, x1) => { const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, '#F7E733'); g.addColorStop(0.5, '#9BF55C'); g.addColorStop(1, '#3DFF8F'); return g; };
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#EEF5EF';
+    ctx.font = font(800, 40);
+    ctx.fillText('Juken Tuner', 48, 84);
+    ctx.fillStyle = '#7D8A83';
+    ctx.font = font(600, 22);
+    ctx.fillText((s.identity || 'ECU Juken').slice(0, 48), 48, 120);
+    if (s.rec) {
+      const el2 = Math.floor((Date.now() - s.rec.start) / 1000);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#FF4D5E';
+      ctx.beginPath(); ctx.arc(W - 150, 76, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.font = font(700, 26);
+      ctx.fillText(`${String(Math.floor(el2 / 60)).padStart(2, '0')}:${String(el2 % 60).padStart(2, '0')}`, W - 48, 86);
+      ctx.textAlign = 'left';
+    }
+    const gs = W - 160, gx = 80, gy = 140;
+    ctx.save();
+    ctx.translate(gx, gy);
+    drawGaugeOn(ctx, gs, rpm);
+    ctx.restore();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = font(800, 150);
+    ctx.fillStyle = rpm >= REDLINE ? '#FF4D5E' : grad(W / 2 - 200, W / 2 + 200);
+    ctx.shadowColor = rpm >= REDLINE ? 'rgba(255,77,94,0.6)' : 'rgba(155,245,92,0.45)';
+    ctx.shadowBlur = 24;
+    ctx.fillText(String(rpm), W / 2, gy + gs / 2 + 10);
+    ctx.shadowBlur = 0;
+    ctx.font = font(600, 24);
+    ctx.fillStyle = '#7D8A83';
+    ctx.fillText('rpm', W / 2, gy + gs / 2 + 92);
+    const sp = speedNow();
+    const y0 = gy + gs * 0.86;
+    ctx.font = font(800, 110);
+    ctx.fillStyle = '#EEF5EF';
+    ctx.fillText(sp === null ? '-' : String(Math.round(sp)), W / 2, y0 + 50);
+    ctx.font = font(600, 26);
+    ctx.fillStyle = '#7D8A83';
+    ctx.fillText('km/h', W / 2, y0 + 120);
+    const stats = [
+      ['Gas', f ? f.tps + '%' : '-'], ['Pengapian', f ? fmt(f.ignition, 1) + '°' : '-'], ['AFR', f && f.afr > 0 ? fmt(f.afr, 1) : '-'],
+      ['Suhu', f ? fmt(f.oil, 0) + '°C' : '-'], ['Aki', f ? fmt(f.battery, 1) + ' V' : '-'], ['Sel map', f ? `${TPS[tpsRow(f.tps)]}%/${RPM61[rpmCol(f.rpm, 61)]}` : '-']
+    ];
+    const by = y0 + 165, bw = (W - 96) / 3, bh = 112;
+    stats.forEach(([k, v], i) => {
+      const x = 48 + (i % 3) * bw, y = by + Math.floor(i / 3) * (bh + 16);
+      ctx.fillStyle = '#0B0F0D';
+      ctx.strokeStyle = 'rgba(120,255,170,0.14)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x + 6, y, bw - 12, bh, 18); else ctx.rect(x + 6, y, bw - 12, bh);
+      ctx.fill(); ctx.stroke();
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#7D8A83';
+      ctx.font = font(600, 22);
+      ctx.fillText(k, x + 26, y + 36);
+      ctx.fillStyle = '#EEF5EF';
+      ctx.font = font(800, v.length > 8 ? 30 : 40);
+      ctx.fillText(v, x + 26, y + 80);
+    });
+    const py = by + 2 * (bh + 16) + 44;
+    ctx.textAlign = 'left';
+    ctx.font = font(600, 24);
+    ctx.fillStyle = '#7D8A83';
+    ctx.fillText('Top speed', 48, py);
+    ctx.fillText('Puncak rpm', W / 2 + 10, py);
+    ctx.font = font(800, 48);
+    ctx.fillStyle = '#F7E733';
+    ctx.fillText(`${Math.round(s.topSpeed)} km/h`, 48, py + 56);
+    ctx.fillStyle = s.peak >= REDLINE ? '#FF4D5E' : '#F7E733';
+    ctx.fillText(`${s.peak} rpm`, W / 2 + 10, py + 56);
+    ctx.font = font(600, 20);
+    ctx.fillStyle = '#56635C';
+    ctx.textAlign = 'center';
+    ctx.fillText(new Date().toLocaleString('id-ID'), W / 2, H - 24);
+  }
+
+  async function startVideo() {
+    const mime = pickMime();
+    if (!mime || !HTMLCanvasElement.prototype.captureStream) return false;
+    const cv = document.createElement('canvas');
+    cv.width = 720;
+    cv.height = 1280;
+    const ctx = cv.getContext('2d');
+    drawFrame(ctx, cv.width, cv.height);
+    const stream = cv.captureStream(30);
+    let rec;
+    try { rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 5000000 }); }
+    catch (e) { logConsole('info', 'Perekam video tidak bisa dibuat: ' + e.message); return false; }
+    const r = { rec, cv, ctx, mime, chunks: [], start: Date.now(), timer: null };
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) r.chunks.push(e.data); };
+    rec.onstop = () => {
+      const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+      const blob = new Blob(r.chunks, { type: mime.split(';')[0] });
+      const name = `juken_${stamp(new Date(r.start))}.${ext}`;
+      s.videos.unshift({ name, blob, secs: Math.round((Date.now() - r.start) / 1000), saved: false });
+      logConsole('info', `Video selesai: ${name} (${(blob.size / 1048576).toFixed(1)} MB).`);
+      renderLiveStatic();
+      renderFiles();
+    };
+    r.timer = setInterval(() => drawFrame(ctx, cv.width, cv.height), 33);
+    rec.start(1000);
+    s.rec = r;
+    try { if (navigator.wakeLock) s.wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { s.wakeLock = null; }
+    return true;
+  }
+  function stopVideo() {
+    const r = s.rec;
+    if (!r) return;
+    s.rec = null;
+    clearInterval(r.timer);
+    drawFrame(r.ctx, r.cv.width, r.cv.height);
+    try { r.rec.stop(); } catch (e) { logConsole('info', 'Gagal menghentikan video: ' + e.message); }
+    if (s.wakeLock) { s.wakeLock.release().catch(() => {}); s.wakeLock = null; }
+  }
+  async function saveVideo(v) {
+    const file = new File([v.blob], v.name, { type: v.blob.type });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: v.name });
+        v.saved = true;
+      } else {
+        const url = URL.createObjectURL(v.blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = v.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 8000);
+        v.saved = true;
+      }
+    } catch (e) { if (e && e.name !== 'AbortError') logConsole('info', 'Gagal menyimpan video: ' + e.message); }
+    renderLiveStatic();
+    renderFiles();
+  }
+
+  function autoRecTick() {
+    if (!s.autoRec) return;
+    const sp = speedNow();
+    const f = s.live && s.frame && Date.now() - s.lastFrameAt < 2000 ? s.frame : null;
+    const moving = sp !== null ? sp >= 10 : !!(f && f.rpm >= 3000 && f.tps >= 10);
+    const stopped = sp !== null ? sp < 3 : !f || (f.rpm < 2200 && f.tps < 3);
+    if (!s.logging && moving && canTalk()) { s.autoStarted = true; s.quietSince = 0; startLog(); logConsole('info', 'Rekam otomatis mulai.'); return; }
+    if (s.logging && s.autoStarted) {
+      if (!stopped) { s.quietSince = 0; return; }
+      if (!s.quietSince) s.quietSince = Date.now();
+      if (Date.now() - s.quietSince > 15000) { s.autoStarted = false; stopLog(); logConsole('info', 'Rekam otomatis berhenti (motor diam 15 detik).'); }
+    }
+  }
+  setInterval(autoRecTick, 500);
+
   function schedule() {
     if (dirty) return;
     dirty = true;
@@ -1455,6 +1699,13 @@ nav.tabs button { font-size: 9.5px; }
     pk.textContent = s.peak + ' rpm';
     pk.classList.toggle('red', s.peak >= REDLINE);
     $('#peakReset').disabled = s.peak === 0;
+    $('#topSpeed').textContent = Math.round(s.topSpeed) + ' km/h';
+    const sp = speedNow();
+    const gpsTxt = { off: 'GPS mati', waiting: 'Mencari GPS', weak: 'GPS lemah', denied: 'Izin lokasi ditolak', error: 'GPS bermasalah', ok: '' }[s.gpsState];
+    $('#speedNow').textContent = sp !== null ? `sekarang ${Math.round(sp)} km/h` : gpsTxt || 'menunggu GPS';
+    $('#gpsBtn').classList.toggle('hidden', s.gps !== null);
+    $('#topReset').classList.toggle('hidden', s.gps === null);
+    $('#topReset').disabled = s.topSpeed === 0;
     $('#r-tps').textContent = f ? f.tps : 0;
     $('#b-tps').style.width = (f ? f.tps : 0) + '%';
     const hasAfr = f && f.afr > 0;
@@ -1490,6 +1741,14 @@ nav.tabs button { font-size: 9.5px; }
     gb.textContent = s.logging ? 'Stop rekam' : 'Rekam';
     gb.className = 'btn' + (s.logging ? ' danger' : '');
     gb.disabled = !canTalk() && !s.logging;
+    if (s.logging && s.rec) gb.textContent = 'Stop rekam';
+    $('#autoRec').classList.toggle('on', s.autoRec);
+    $('#autoRec').textContent = s.autoRec ? 'Rekam otomatis: ON' : 'Rekam otomatis: OFF';
+    const vb = $('#videoSave');
+    const v = s.videos[0];
+    vb.classList.toggle('hidden', !v || v.saved);
+    if (v) vb.textContent = `Simpan video ke galeri (${v.secs} detik)`;
+    $('#recNote').textContent = canRecordVideo() ? 'Rekam menyimpan data dan video layar dashboard. Rekam otomatis mulai saat motor jalan dan berhenti 15 detik setelah motor diam.' : 'Browser ini tidak bisa merekam video. Rekam hanya menyimpan data CSV.';
     $('#liveHint').classList.toggle('hidden', canTalk());
     renderLiveData();
   }
@@ -1853,6 +2112,16 @@ nav.tabs button { font-size: 9.5px; }
       it.append(d, x);
       bl.append(it);
     });
+    const vl = $('#videoList');
+    vl.innerHTML = '';
+    if (!s.videos.length) vl.append(el('div', 'item muted', 'Belum ada video. Tekan Rekam di tab Live.'));
+    s.videos.forEach((v) => {
+      const it = el('div', 'item');
+      it.append(el('div', 'name', `${v.name} (${v.secs} detik)${v.saved ? ' ✓' : ''}`));
+      const sv = el('button', '', 'Simpan'); sv.onclick = () => saveVideo(v);
+      it.append(sv);
+      vl.append(it);
+    });
     const ll = $('#logList');
     ll.innerHTML = '';
     if (!s.logs.length) ll.append(el('div', 'item muted', 'Belum ada rekaman. Tekan Rekam di tab Live.'));
@@ -1937,6 +2206,14 @@ nav.tabs button { font-size: 9.5px; }
   $('#liveBtn').onclick = () => s.live ? stopLive() : startLive();
   $('#logBtn').onclick = () => s.logging ? stopLog() : startLog();
   $('#peakReset').onclick = () => { s.peak = 0; schedule(); };
+  $('#topReset').onclick = () => { s.topSpeed = 0; schedule(); };
+  $('#gpsBtn').onclick = startGps;
+  $('#autoRec').onclick = () => { s.autoRec = !s.autoRec; if (s.autoRec && s.gps === null && navigator.geolocation) startGps(); try { localStorage.setItem('juken.autorec', s.autoRec ? '1' : '0'); } catch (e) { s.autoRec = s.autoRec; } renderLiveStatic(); };
+  $('#videoSave').onclick = () => { if (s.videos[0]) saveVideo(s.videos[0]); };
+  try { s.autoRec = localStorage.getItem('juken.autorec') === '1'; } catch (e) { s.autoRec = false; }
+  try {
+    if (localStorage.getItem('juken.gps') === '1' && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then((p) => { if (p.state === 'granted') startGps(); }).catch(() => {});
+  } catch (e) { s.gpsState = 'off'; }
   $('#mapSend').onclick = () => sendBuffer('map');
   $('#setSend').onclick = () => sendBuffer('cal');
   $('#mapRead').onclick = async () => {
