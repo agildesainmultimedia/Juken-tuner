@@ -207,296 +207,310 @@ nav.tabs svg { width: 23px; height: 23px; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
-nav.tabs button { font-size: 9.5px; }
-.grid td.chg { box-shadow: inset 0 0 0 2px var(--volt); }
-.grid td.insel { outline: 2px solid #fff; outline-offset: -2px; opacity: 1; position: relative; z-index: 1; }
-.grid td.anchor { outline: 3px solid #fff; outline-offset: -3px; }
-.grid.has-sel td { opacity: .55; }
-.grid.has-sel td.insel { opacity: 1; }
-.grid th { cursor: pointer; }
-.tools { background: rgba(10, 13, 12, 0.97); border-top: 1px solid var(--line); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
-.tools .info { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; font-size: 12px; color: var(--dim); font-weight: 600; min-height: 20px; }
-.tools .info b { color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; }
-.tools .row2 { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-.tbtn { min-width: 44px; height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer; }
-.tbtn.big { font-size: 20px; min-width: 52px; }
-.tbtn.on { background: var(--grad); color: #05110A; border-color: transparent; }
-.tbtn:disabled { opacity: .3; }
-.tools input, .setting input { height: 40px; width: 84px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--text); padding: 0 10px; font: 700 15px var(--font); font-variant-numeric: tabular-nums; }
-.setting { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
-.setting:last-child { border-bottom: 0; }
-.setting .lab { flex: 1; min-width: 0; }
-.setting .lab strong { display: block; font-size: 14px; font-weight: 700; }
-.setting .lab small { display: block; color: var(--dim); font-size: 12px; font-weight: 500; margin-top: 2px; }
-.setting .lab small.chg { color: var(--volt); }
-.setting .unit { color: var(--dim); font-size: 12px; font-weight: 600; width: 34px; }
-.setting input.chg { border-color: var(--volt); box-shadow: var(--glow-volt); }
-.setting .tbtn { min-width: 38px; padding: 0; }
-.tablelink { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px; border-bottom: 1px solid var(--line); cursor: pointer; background: none; border-left: 0; border-right: 0; border-top: 0; width: 100%; color: inherit; text-align: left; }
-.tablelink:last-child { border-bottom: 0; }
-.tablelink strong { font-size: 14px; font-weight: 700; }
-.tablelink small { color: var(--dim); font-size: 12px; display: block; margin-top: 2px; }
-.tablelink .cnt { color: var(--volt); font-size: 12px; font-weight: 700; white-space: nowrap; }
-.sticky-act { position: sticky; bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 8px); z-index: 5; }
-.busy { border: 1px solid rgba(247, 231, 51, 0.4); background: rgba(247, 231, 51, 0.06); border-radius: var(--r-md); padding: 12px 14px; font-size: 13px; font-weight: 600; color: var(--volt); display: none; }
-.busy.show { display: block; }
-.calib { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-.calib div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
-.calib span { display: block; color: var(--dim); font-size: 11px; font-weight: 600; }
-.calib b { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.note { font-size: 12px; color: var(--dim); line-height: 1.5; margin: 8px 0 0; }
-.legacy { color: var(--dim); font-size: 11px; margin-left: 6px; }
+nav.tabs button { font-size: 11px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+.topbar h1 { font-weight: 800; font-size: 30px; margin: 0; letter-spacing: -0.6px; }
+.connbtn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: rgba(15, 20, 18, 0.85); font-weight: 700; font-size: 14px; cursor: pointer; }
+.connbtn.on { color: var(--neon); border-color: rgba(61, 255, 143, 0.45); box-shadow: var(--glow-neon); }
+.connbtn.on .dot { background: var(--neon); box-shadow: 0 0 8px var(--neon); }
+.connbtn.busy .dot { background: var(--volt); }
+#tab-live > * + * { margin-top: 16px; }
+.gauge-wrap { pointer-events: none; margin-top: 4px !important; }
+.peaks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; position: relative; z-index: 1; }
+.peaks > div { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 6px; align-items: baseline; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: linear-gradient(180deg, var(--panel-2), var(--panel)); }
+.peaks span { grid-column: 1 / 3; color: var(--dim); font-size: 12px; font-weight: 600; }
+.peaks .link { grid-column: 3; grid-row: 1; padding: 0; font-size: 12px; }
+.peaks b { grid-column: 1; font-size: 26px; font-weight: 800; color: var(--volt); text-shadow: var(--glow-volt); font-variant-numeric: tabular-nums; }
+.peaks b.red { color: var(--danger); text-shadow: 0 0 12px rgba(255, 77, 94, 0.45); }
+.peaks small { grid-column: 2 / 4; color: var(--dim); font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.note { font-size: 12px; color: var(--dim); line-height: 1.5; margin: 0; }
 #autoRec.on { color: var(--neon); border-color: rgba(61, 255, 143, 0.45); box-shadow: var(--glow-neon); }
-#speedNow { font-size: 12px; }
-.gauge-wrap { pointer-events: none; }
-.peak { position: relative; z-index: 1; }
-.peak .muted { white-space: nowrap; }
+
+.killbtn { position: relative; overflow: hidden; width: 100%; min-height: 56px; border-radius: var(--r-md); border: 1px solid rgba(255, 77, 94, 0.6); background: rgba(255, 77, 94, 0.12); color: var(--danger); font-weight: 800; font-size: 16px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+.killbtn i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(255, 77, 94, 0.45); }
+.killbtn span { position: relative; }
+.killbtn small { display: block; position: relative; font-size: 11px; font-weight: 600; color: #FF9AA4; }
+.killwrap.small .killbtn { min-height: 40px; width: auto; padding: 0 14px; font-size: 13px; }
+.killwrap.small .killbtn small { display: none; }
+
+#tab-map { padding: 0; max-width: none; }
+.mapwrap { position: fixed; left: 0; right: 0; top: 0; bottom: calc(var(--tabbar) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); }
+.maphead { display: flex; align-items: center; gap: 10px; padding: 10px 12px 8px; }
+.iconbtn { width: 42px; height: 42px; flex: none; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.mhtitle { flex: 1; min-width: 0; }
+.mhtitle b { display: block; font-size: 18px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mhtitle small { display: block; color: var(--dim); font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.livebar { display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 12px 10px; }
+.livebar div { text-align: center; }
+.livebar span { display: block; color: var(--dim); font-size: 12px; font-weight: 600; font-style: italic; }
+.livebar b { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+.mstatus { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 12px 8px; font-size: 12px; font-weight: 600; color: var(--dim); }
+.mstatus .pill { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-strong); white-space: nowrap; }
+.mstatus .pill.on { color: var(--neon); border-color: rgba(61, 255, 143, 0.45); }
+.mstatus .pill.warn { color: var(--volt); border-color: rgba(247, 231, 51, 0.45); }
+.mstatus .pill.bad { color: var(--danger); border-color: rgba(255, 77, 94, 0.5); }
+.mstatus .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mstatus .link { padding: 0; font-size: 13px; white-space: nowrap; }
+.editor { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.gridscroll { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; border-top: 1px solid var(--line); }
+table.grid { border-spacing: 1px; font-size: 13px; }
+.grid th { min-width: 48px; height: 36px; font-size: 12px; }
+.grid thead th:first-child { font-size: 10px; min-width: 46px; }
+.grid td { min-width: 54px; height: 36px; font-size: 13px; font-weight: 700; }
+.grid th.act { background: var(--neon); color: #05110A; box-shadow: 0 0 10px var(--neon); }
+.grid td.chg { box-shadow: inset 0 0 0 2px var(--volt); }
+.grid td.insel { outline: 2px solid #fff; outline-offset: -2px; position: relative; z-index: 1; }
+.grid td.anchor { outline: 3px solid #fff; outline-offset: -3px; }
+.grid.has-sel td { opacity: .5; }
+.grid.has-sel td.insel, .grid td.live { opacity: 1; }
+.grid td.live { box-shadow: inset 0 0 0 3px #000, inset 0 0 0 5px #fff, 0 0 18px #fff; position: relative; z-index: 2; }
+.grid td.live::after { content: ''; position: absolute; right: -6px; top: 50%; margin-top: -6px; border: 6px solid transparent; border-left-color: #fff; }
+.grid th { cursor: pointer; }
+.tools { background: rgba(10, 13, 12, 0.97); border-top: 1px solid var(--line); padding: 8px 10px 10px; }
+.tools .info { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; font-size: 12px; color: var(--dim); font-weight: 600; min-height: 18px; padding: 0 2px; }
+.tools .info b { color: var(--text); font-size: 14px; font-variant-numeric: tabular-nums; }
+.tools .r { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+.tbtn { height: 44px; border-radius: 10px; border: 0; background: #7AD7FF; color: #04121A; font-weight: 800; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+.tbtn.alt { background: var(--panel-2); color: var(--text); border: 1px solid var(--line-strong); }
+.tbtn.big { font-size: 24px; }
+.tbtn:disabled { opacity: .3; }
+.tools input { height: 44px; width: 100%; min-width: 0; border-radius: 10px; border: 0; background: #0A84FF; color: #fff; text-align: center; font: 800 18px var(--font); font-variant-numeric: tabular-nums; }
+.tools input::placeholder { color: rgba(255, 255, 255, 0.6); font-size: 13px; }
+
+.drawer { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+.drawer::before { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); opacity: 0; transition: opacity .2s; }
+.drawer.open { pointer-events: auto; }
+.drawer.open::before { opacity: 1; }
+.drawer-panel { position: absolute; left: 0; top: 0; bottom: 0; width: min(82vw, 320px); background: #070A09; border-right: 1px solid var(--line-strong); transform: translateX(-100%); transition: transform .22s ease; padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; overflow: auto; }
+.drawer.open .drawer-panel { transform: none; }
+.drawer-head { display: flex; justify-content: space-between; align-items: center; font-size: 16px; }
+.dlink { width: 100%; text-align: left; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-weight: 700; font-size: 15px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.dlink.on { border-color: rgba(61, 255, 143, 0.55); box-shadow: var(--glow-neon); }
+.dlink small { color: var(--volt); font-size: 12px; }
+.drawer-act { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.drawer-act .btn { min-height: 46px; font-size: 14px; }
+
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.tile { aspect-ratio: 1 / 0.92; border-radius: 18px; border: 1px solid var(--line-strong); background: radial-gradient(120% 90% at 0% 0%, rgba(61, 255, 143, 0.10), transparent 60%), linear-gradient(160deg, #101815, #070A09); color: var(--text); padding: 14px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; cursor: pointer; position: relative; }
+.tile svg { width: 34px; height: 34px; color: var(--neon); filter: drop-shadow(0 0 8px rgba(61, 255, 143, 0.45)); }
+.tile b { font-size: 15px; font-weight: 800; line-height: 1.2; }
+.tile small { display: block; color: var(--dim); font-size: 13px; font-weight: 600; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.tile.chg { border-color: rgba(247, 231, 51, 0.6); }
+.tile.chg small { color: var(--volt); }
+.tile:disabled { opacity: .35; }
+.savebar { position: sticky; bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 10px); display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin-top: 16px; z-index: 5; }
+.busy { border: 1px solid rgba(247, 231, 51, 0.4); background: rgba(247, 231, 51, 0.06); border-radius: var(--r-md); padding: 12px 14px; font-size: 13px; font-weight: 700; color: var(--volt); display: none; margin-top: 12px; }
+.busy.show { display: block; }
+.error { margin-top: 12px; }
+#tab-engine { padding-bottom: 20px; }
+#engDetail.full { position: fixed; inset: 0; bottom: calc(var(--tabbar) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); background: var(--void); z-index: 15; }
+#engDetail.full #engBody { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.detailhead { display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; gap: 10px; padding: 10px 0; }
+#engDetail.full .detailhead { padding: 10px 12px; }
+.detailhead b { text-align: center; font-size: 18px; font-weight: 800; }
+.bigval { display: grid; grid-template-columns: 56px 1fr 56px; align-items: stretch; gap: 10px; margin-top: 24px; }
+.bigval button { border-radius: 14px; border: 1px solid var(--line-strong); background: linear-gradient(90deg, rgba(61, 255, 143, 0.28), rgba(0, 0, 0, 0)); color: var(--text); font-size: 34px; min-height: 150px; cursor: pointer; }
+.bigval button:last-child { background: linear-gradient(270deg, rgba(61, 255, 143, 0.28), rgba(0, 0, 0, 0)); }
+.bigval .v { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.bigval .v input { width: 100%; background: none; border: 0; color: var(--text); text-align: center; font: 800 clamp(34px, 11vw, 52px) var(--font); font-variant-numeric: tabular-nums; letter-spacing: -1px; min-width: 0; }
+.bigval .v input.chg { color: var(--volt); text-shadow: var(--glow-volt); }
+.bigval .v small { color: var(--dim); font-size: 14px; font-weight: 600; }
+.slider { width: 100%; margin-top: 28px; accent-color: var(--neon); height: 32px; }
+.dmeta { display: flex; justify-content: space-between; color: var(--dim); font-size: 13px; font-weight: 600; margin-top: 8px; }
+.dmeta b { color: var(--text); }
+.toggle { margin-top: 30px; width: 100%; min-height: 120px; border-radius: 18px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--dim); font: 800 40px var(--font); cursor: pointer; }
+.toggle.on { color: #05110A; background: var(--grad); border-color: transparent; box-shadow: 0 6px 30px rgba(155, 245, 92, 0.3); }
+.calib { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0; }
+.calib div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; }
+.calib span { display: block; color: var(--dim); font-size: 12px; font-weight: 600; }
+.calib b { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.calib b.ok { color: var(--neon); }
+.steps { display: flex; flex-direction: column; gap: 10px; }
+
+#tab-file > * + * { margin-top: 16px; }
+.segpane > * + * { margin-top: 14px; }
+.seg.small button { padding: 7px; font-size: 12px; }
+.console { height: 48vh; }
+.cmd { margin-top: 10px; }
+.legacy { color: var(--dim); font-size: 11px; margin-left: 6px; }
+
+.sheet-back { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 49; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.sheet-back.open { opacity: 1; pointer-events: auto; }
+.sheet { position: fixed; left: 0; right: 0; top: 0; z-index: 50; background: #070A09; border-bottom: 1px solid var(--line-strong); border-radius: 0 0 22px 22px; padding: calc(16px + env(safe-area-inset-top)) 18px 8px; transform: translateY(-105%); transition: transform .25s ease; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); max-width: 560px; margin: 0 auto; }
+.sheet.open { transform: none; }
+.sheet .node .ring { width: 52px; height: 52px; }
+.sheet .wire { height: 52px; }
+.sheetinfo { text-align: center; font-size: 13px; font-weight: 700; margin: 10px 0 0; min-height: 18px; }
+.sheetbtns { display: grid; gap: 10px; margin-top: 12px; }
+.sheetbtns .btn { min-height: 48px; }
+.sheetnote { color: var(--dim); font-size: 12px; line-height: 1.5; margin: 10px 0 0; text-align: center; }
+.grab { display: block; width: 64px; height: 18px; margin: 6px auto 0; border: 0; background: none; cursor: pointer; position: relative; }
+.grab::after { content: ''; position: absolute; left: 12px; right: 12px; top: 7px; height: 4px; border-radius: 2px; background: #2A3530; }
+.toast { position: fixed; left: 50%; bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 14px); transform: translateX(-50%) translateY(20px); background: #101613; border: 1px solid var(--line-strong); color: var(--text); padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 60; max-width: 90vw; text-align: center; }
+.toast.show { opacity: 1; transform: translateX(-50%); }
+.toast.bad { color: var(--danger); border-color: rgba(255, 77, 94, 0.5); }
 </style>
 </head>
 <body>
 
-<section class="screen active stack" id="tab-live">
-  <div class="head">
-    <div>
-      <h1>Live<span class="demo-flag">Demo</span></h1>
-      <p id="liveSub">ECU belum terhubung</p>
-    </div>
-    <span class="chip" id="liveChip"><span class="dot"></span><span>Diam</span></span>
+<section class="screen active" id="tab-live">
+  <div class="topbar">
+    <h1>Live<span class="demo-flag">Demo</span></h1>
+    <button class="connbtn" id="connBtn"><span class="dot"></span><span id="connLabel">Connect</span></button>
   </div>
   <div class="gauge-wrap">
     <canvas id="gauge" aria-hidden="true"></canvas>
     <div class="gauge-center" role="img" id="gaugeLabel">
       <span id="rpm">0</span>
-      <span class="muted">rpm, skala ×1000</span>
+      <span class="muted">rpm x1000</span>
     </div>
   </div>
-  <div class="peak">
-    <span class="muted">Top speed</span>
-    <b id="topSpeed">0 km/h</b>
-    <span class="muted" id="speedNow"></span>
-    <span class="spacer"></span>
-    <button class="link" id="gpsBtn">Nyalakan GPS</button>
-    <button class="link hidden" id="topReset" disabled>Reset</button>
-  </div>
-  <div class="peak">
-    <span class="muted">Puncak rpm</span>
-    <b id="peak">0 rpm</b>
-    <span class="spacer"></span>
-    <button class="link" id="peakReset" disabled>Reset</button>
+  <div class="peaks">
+    <div><span>Top speed</span><b id="topSpeed">0</b><small id="speedNow">km/h</small><button class="link" id="gpsBtn">GPS</button><button class="link hidden" id="topReset">Reset</button></div>
+    <div><span>Max rpm</span><b id="peak">0</b><small>rpm</small><button class="link" id="peakReset">Reset</button></div>
   </div>
   <div class="readouts">
-    <div class="readout"><div class="label">Bukaan gas</div><div><span class="val" id="r-tps">0</span><span class="unit">%</span></div><div class="bar"><i id="b-tps"></i></div></div>
+    <div class="readout"><div class="label">TPS</div><div><span class="val" id="r-tps">0</span><span class="unit">%</span></div><div class="bar"><i id="b-tps"></i></div></div>
     <div class="readout"><div class="label">AFR</div><div><span class="val" id="r-afr">-</span></div><div class="bar"><i id="b-afr"></i></div></div>
-    <div class="readout"><div class="label">Pengapian</div><div><span class="val" id="r-ign">-</span><span class="unit">°</span></div><div class="bar"><i id="b-ign"></i></div></div>
+    <div class="readout"><div class="label">Ignition</div><div><span class="val" id="r-ign">-</span><span class="unit">°</span></div><div class="bar"><i id="b-ign"></i></div></div>
   </div>
   <div class="strips" id="strips"></div>
-  <div>
-    <div class="row">
-      <button class="btn primary" id="liveBtn" disabled>Mulai live</button>
-      <button class="btn" id="logBtn" disabled>Rekam</button>
-    </div>
-    <div class="row" style="margin-top:12px">
-      <button class="btn" id="autoRec">Rekam otomatis: OFF</button>
-    </div>
-    <button class="btn primary hidden" id="videoSave" style="margin-top:12px">Simpan video ke galeri</button>
-    <p class="note" id="recNote"></p>
-    <p class="muted" id="liveHint">Hubungkan ECU di tab Koneksi untuk melihat data.</p>
-  </div>
-</section>
-
-<section class="screen stack" id="tab-map">
-  <div class="head">
-    <div>
-      <h1>Map<span class="demo-flag">Demo</span></h1>
-      <p id="mapSub">Map core aktif dibaca otomatis saat ECU terhubung.</p>
-    </div>
-  </div>
-  <div class="busy" id="mapBusy"></div>
-  <div class="error" id="mapError"></div>
-  <div id="mapCards"></div>
-  <div class="sticky-act stack">
-    <button class="btn primary" id="mapSend" disabled>Kirim map ke ECU</button>
-  </div>
+  <div class="killwrap hidden" id="killLive"></div>
   <div class="row">
-    <button class="btn" id="mapRead" disabled>Baca ulang dari ECU</button>
-    <button class="btn" id="mapUndoAll" disabled>Batalkan semua</button>
+    <button class="btn" id="logBtn" disabled>Rekam</button>
+    <button class="btn" id="autoRec">Auto rekam</button>
   </div>
-  <p class="note">Perubahan disimpan di halaman ini dulu. Ketuk Kirim map ke ECU untuk menulisnya. Sebelum menulis, isi ECU yang lama otomatis dibackup ke tab File. Kirim hanya saat mesin mati dan kontak ON.</p>
+  <button class="btn primary hidden" id="videoSave">Simpan video</button>
+  <p class="note" id="recNote"></p>
 </section>
 
-<section class="screen stack" id="tab-set">
-  <div class="head">
-    <div>
-      <h1>Setelan<span class="demo-flag">Demo</span></h1>
-      <p id="setSub">Limiter, dwell, warm up, quickshifter, idle, kipas, kalibrasi TPS.</p>
+<section class="screen" id="tab-map">
+  <div class="mapwrap">
+    <div class="maphead">
+      <button class="iconbtn" id="drawerBtn" aria-label="Pilih tabel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="mhtitle"><b id="mapTitle">Base Map</b><small id="mapSub">-</small></div>
+      <div class="killwrap small hidden" id="killMap"></div>
     </div>
-  </div>
-  <div class="busy" id="setBusy"></div>
-  <div class="error" id="setError"></div>
-  <div id="setBody"></div>
-  <div class="panel" id="calibPanel">
-    <h3>Kalibrasi TPS</h3>
-    <p class="muted" style="margin:0">Kontak ON, mesin mati. Ketuk Mulai, lepas gas lalu ketuk Set tertutup. Buka gas penuh, tahan, lalu ketuk Set terbuka. Terakhir ketuk Simpan kalibrasi.</p>
-    <div class="calib">
-      <div><span>Sensor sekarang</span><b id="cal-now">-</b></div>
-      <div><span>Tertutup</span><b id="cal-low">-</b></div>
-      <div><span>Terbuka</span><b id="cal-high">-</b></div>
+    <div class="livebar">
+      <div><span>RPM</span><b id="m-rpm">0</b></div>
+      <div><span>TPS%</span><b id="m-tps">0</b></div>
+      <div><span>AFR</span><b id="m-afr">-</b></div>
     </div>
-    <div class="row">
-      <button class="btn" id="calStart" disabled>Mulai</button>
-      <button class="btn" id="calLow" disabled>Set tertutup</button>
-      <button class="btn" id="calHigh" disabled>Set terbuka</button>
+    <div class="mstatus" id="mapStatus"></div>
+    <div class="editor" id="mapEditor"></div>
+  </div>
+  <div class="drawer" id="drawer">
+    <div class="drawer-panel">
+      <div class="drawer-head"><b>Tabel map</b><button class="link" id="drawerClose">Tutup</button></div>
+      <div id="drawerList"></div>
+      <div class="drawer-act">
+        <button class="btn primary" id="mapSend" disabled>Simpan ke ECU</button>
+        <button class="btn" id="mapRead" disabled>Baca ulang</button>
+        <button class="btn" id="mapUndoAll" disabled>Batalkan perubahan</button>
+        <button class="btn" id="gridCsv">Ekspor CSV</button>
+      </div>
     </div>
-    <div style="margin-top:12px"><button class="btn primary" id="calSave" disabled>Simpan kalibrasi</button></div>
-  </div>
-  <div class="sticky-act">
-    <button class="btn primary" id="setSend" disabled>Kirim setelan ke ECU</button>
-  </div>
-  <div class="row">
-    <button class="btn" id="setRead" disabled>Baca ulang</button>
-    <button class="btn" id="setUndoAll" disabled>Batalkan semua</button>
-  </div>
-  <button class="btn" id="setFactory" disabled>Muat setelan pabrik ke editor</button>
-  <p class="note">Setelan pabrik dibaca dari ECU dan dimuat ke editor tanpa kalibrasi TPS. Periksa dulu, lalu kirim. Nilai bertanda (nilai ECU) ditampilkan apa adanya karena satuannya belum dipastikan.</p>
-</section>
-
-<section class="screen stack" id="tab-file">
-  <div class="head">
-    <div>
-      <h1>File</h1>
-      <p>Backup disimpan di browser HP ini. Unduh salinannya supaya aman.</p>
-    </div>
-  </div>
-  <div class="row">
-    <button class="btn" id="saveCopy" disabled>Simpan salinan sekarang</button>
-    <button class="btn" id="importBtn">Buka file</button>
-  </div>
-  <input type="file" id="importFile" accept=".json,application/json" class="hidden">
-  <div>
-    <h3>Backup</h3>
-    <div class="list" id="backupList"></div>
-    <p class="muted">Muat memasukkan isi backup ke editor Map atau Setelan. Tidak ada yang dikirim ke ECU sampai kamu menekan Kirim.</p>
-  </div>
-  <div>
-    <h3>Video rekaman</h3>
-    <div class="list" id="videoList"></div>
-    <p class="muted">Video hanya tersimpan sampai halaman ditutup. Ketuk Simpan lalu pilih Simpan Video atau Galeri.</p>
-  </div>
-  <div>
-    <h3>Rekaman live data</h3>
-    <div class="list" id="logList"></div>
-    <p class="muted">Rekaman hanya tersimpan sampai halaman ditutup. Unduh atau salin setelah selesai merekam.</p>
   </div>
 </section>
 
-<section class="screen stack" id="tab-conn">
-  <div class="head">
-    <div>
-      <h1>Koneksi</h1>
-      <p id="connSub">Pilih cara menyambung ke ECU.</p>
+<section class="screen" id="tab-engine">
+  <div id="engHome">
+    <div class="topbar"><h1>Engine<span class="demo-flag">Demo</span></h1></div>
+    <div class="busy" id="setBusy"></div>
+    <div class="error" id="setError"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="savebar hidden" id="setSaveBar">
+      <button class="btn primary" id="setSend">Simpan ke ECU</button>
+      <button class="btn" id="setUndoAll">Batal</button>
     </div>
   </div>
-  <div class="chain">
-    <div class="node" id="n-phone"><div class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div><strong>HP</strong><small>Siap</small></div>
-    <div class="wire" id="w-1"><i></i></div>
-    <div class="node" id="n-bridge"><div class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2.5v3.5M15 2.5v3.5M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></svg></div><strong>Jalur</strong><small>Terputus</small></div>
-    <div class="wire" id="w-2"><i></i></div>
-    <div class="node" id="n-ecu"><div class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h3l2-3h5l1 2h3v3h2v4h-2v3h-5l-2 2H7v-5H4z"/></svg></div><strong>ECU Juken</strong><small>Menunggu</small></div>
+  <div id="engDetail" class="hidden">
+    <div class="detailhead">
+      <button class="iconbtn" id="engBack" aria-label="Kembali"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <b id="engTitle"></b>
+      <span></span>
+    </div>
+    <div id="engBody"></div>
   </div>
-  <div class="stack">
-    <button class="btn primary hidden" id="serialBtn">Sambung langsung ke kabel BRT</button>
-    <button class="btn hidden" id="connectBtn">Sambung lewat bridge ESP32</button>
-    <button class="btn danger hidden" id="disconnectBtn">Putuskan</button>
-    <button class="btn" id="demoBtn">Coba mode demo</button>
-  </div>
-  <div class="panel hidden" id="serialHelp">
-    <p style="margin:0 0 6px;font-weight:600">Sambung langsung (Android atau PC, Chrome)</p>
-    <p class="muted" style="margin:0">Pairing dulu kabel ABENKZ JUKEN di pengaturan Bluetooth HP dengan PIN 1234. Setelah itu ketuk Sambung langsung dan pilih ABENKZ JUKEN. Tidak perlu ESP32. Butuh Chrome versi 137 atau lebih baru.</p>
-  </div>
-  <div class="panel hidden" id="identityPanel">
-    <div class="muted">Identitas ECU</div>
-    <div class="num" style="font-size:18px;font-weight:600" id="identity"></div>
-    <div class="kv" id="cfgKv"></div>
-    <details class="raw hidden" id="cfgRawWrap"><summary>Data mentah 1606</summary><pre id="cfgRaw"></pre></details>
-  </div>
-  <div class="panel hidden" id="noLink">
-    <p style="margin:0 0 6px;font-weight:600">Browser ini belum bisa menyambung ke ECU.</p>
-    <p class="muted" style="margin:0">iPhone: buka halaman ini di app Bluefy dan pakai bridge ESP32. Android: buka di Chrome terbaru. Mode demo tetap bisa dicoba di sini.</p>
-  </div>
-  <p class="muted"><strong id="pageVer" style="color:var(--volt)"></strong></p>
-  <p class="muted" id="bleHelp">Bridge ESP32: pertama kali terhubung, HP meminta kode pairing. Masukkan angka BRIDGE_PASSKEY dari program ESP32. Koneksi yang putus disambung ulang otomatis selama halaman terbuka.</p>
 </section>
 
-<section class="screen stack" id="tab-console">
-  <div class="head">
-    <div>
-      <h1>Konsol</h1>
-      <p id="consoleSub">Komunikasi mentah dengan ECU.</p>
-    </div>
-    <button class="link" id="clearConsole">Bersihkan</button>
-  </div>
+<section class="screen" id="tab-file">
+  <div class="topbar"><h1>File</h1></div>
   <div class="seg" role="tablist">
-    <button class="on" id="segTraffic">Komunikasi</button>
-    <button id="segRaw">Live mentah</button>
+    <button class="on" data-seg="backup">Backup</button>
+    <button data-seg="rec">Rekaman</button>
+    <button data-seg="console">Konsol</button>
   </div>
-  <div id="trafficView" class="stack">
-    <div class="console" id="console"></div>
-    <form class="cmd" id="cmdForm">
-      <input id="cmdInput" placeholder="Perintah, mis. 1617" autocomplete="off" autocapitalize="characters" spellcheck="false">
-      <button class="btn primary" type="submit" id="cmdSend" disabled>Kirim</button>
-    </form>
-  </div>
-  <div id="rawView" class="stack hidden">
-    <div class="stats">
-      <div><span>Data per detik</span><b id="s-rate">0.0</b></div>
-      <div><span>Data terakhir</span><b id="s-age">-</b></div>
-      <div><span>Balasan 1B00</span><b id="s-echo">-</b></div>
+  <div class="segpane" id="pane-backup">
+    <div class="row">
+      <button class="btn" id="saveCopy" disabled>Simpan salinan</button>
+      <button class="btn" id="importBtn">Buka file</button>
     </div>
-    <div class="list fields" id="fieldList"></div>
+    <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+    <div class="list" id="backupList"></div>
+  </div>
+  <div class="segpane hidden" id="pane-rec">
+    <h3>Video</h3>
+    <div class="list" id="videoList"></div>
+    <h3>Data CSV</h3>
+    <div class="list" id="logList"></div>
+  </div>
+  <div class="segpane hidden" id="pane-console">
+    <div class="seg small">
+      <button class="on" id="segTraffic">Komunikasi</button>
+      <button id="segRaw">Live mentah</button>
+    </div>
+    <div id="trafficView">
+      <div class="console" id="console"></div>
+      <form class="cmd" id="cmdForm">
+        <input id="cmdInput" placeholder="mis. 1617" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button class="btn primary" type="submit" id="cmdSend" disabled>Kirim</button>
+      </form>
+      <button class="link" id="clearConsole">Bersihkan</button>
+    </div>
+    <div id="rawView" class="hidden">
+      <div class="stats">
+        <div><span>Data/detik</span><b id="s-rate">0.0</b></div>
+        <div><span>Data terakhir</span><b id="s-age">-</b></div>
+        <div><span>Balasan 1B00</span><b id="s-echo">-</b></div>
+      </div>
+      <div class="list fields" id="fieldList"></div>
+    </div>
   </div>
 </section>
 
-<div id="gridView" role="dialog" aria-modal="true">
-  <div class="gridbar">
-    <button class="link" id="gridBack">Selesai</button>
-    <h2 id="gridTitle"></h2>
-    <button class="link" id="gridCsv">CSV</button>
+<div class="sheet-back" id="sheetBack"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Koneksi">
+  <div class="chain">
+    <div class="node" id="n-phone"><div class="ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div><strong>HP</strong><small>Siap</small></div>
+    <div class="wire" id="w-1"><i></i></div>
+    <div class="node" id="n-bridge"><div class="ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2.5v3.5M15 2.5v3.5M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></svg></div><strong>Jalur</strong><small>Terputus</small></div>
+    <div class="wire" id="w-2"><i></i></div>
+    <div class="node" id="n-ecu"><div class="ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h3l2-3h5l1 2h3v3h2v4h-2v3h-5l-2 2H7v-5H4z"/></svg></div><strong>ECU</strong><small>Menunggu</small></div>
   </div>
-  <div class="gridscroll"><table class="grid" id="grid"></table></div>
-  <div class="tools">
-    <div class="info" id="selInfo"></div>
-    <div class="row2">
-      <button class="tbtn big" id="tMinus" aria-label="Kurangi">−</button>
-      <button class="tbtn big" id="tPlus" aria-label="Tambah">+</button>
-      <button class="tbtn" id="tStep"></button>
-      <input id="tVal" inputmode="decimal" placeholder="nilai" aria-label="Nilai">
-      <button class="tbtn" id="tSet">Set</button>
-      <button class="tbtn" id="tPct">%</button>
-    </div>
-    <div class="row2">
-      <button class="tbtn" id="tIH" title="Interpolasi kiri ke kanan">Interp ↔</button>
-      <button class="tbtn" id="tIV" title="Interpolasi atas ke bawah">Interp ↕</button>
-      <button class="tbtn" id="tI2">Interp 2D</button>
-      <button class="tbtn" id="tSmooth">Halus</button>
-      <button class="tbtn" id="tRevert">Asli</button>
-      <button class="tbtn" id="tUndo">Undo</button>
-      <button class="tbtn" id="tRedo">Redo</button>
-    </div>
+  <p class="sheetinfo" id="identity"></p>
+  <div class="sheetbtns">
+    <button class="btn primary hidden" id="serialBtn">Kabel BRT langsung</button>
+    <button class="btn hidden" id="connectBtn">Bridge ESP32</button>
+    <button class="btn danger hidden" id="disconnectBtn">Putuskan</button>
+    <button class="btn" id="demoBtn">Mode demo</button>
   </div>
+  <p class="sheetnote" id="sheetNote"></p>
+  <button class="grab" id="sheetClose" aria-label="Tutup"></button>
 </div>
+
+<div class="toast" id="toast"></div>
 
 <nav class="tabs" aria-label="Menu">
   <button class="on" data-tab="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13.5l4-4"/><circle cx="12" cy="13.5" r="1.3" fill="currentColor"/></svg>Live</button>
   <button data-tab="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg>Map</button>
-  <button data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Setelan</button>
+  <button data-tab="engine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h3l2-3h5l1 2h3v3h2v4h-2v3h-5l-2 2H7v-5H4z"/></svg>Engine</button>
   <button data-tab="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>File</button>
-  <button data-tab="conn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Koneksi</button>
-  <button data-tab="console"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7 10l3 2.5L7 15M12.5 15H17"/></svg>Konsol</button>
 </nav>
 
 <script>
 (() => {
-  const PAGE_VERSION = '1.1';
+  const PAGE_VERSION = '1.2';
   const SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
   const RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
   const TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
@@ -520,7 +534,7 @@ nav.tabs button { font-size: 9.5px; }
   const WRITE_PIECE = 500;
   const WRITE_GAP = 510;
   const COMMIT_WAIT = 1500;
-  const MAX_RPM = 12000;
+  const MAX_RPM = 16000;
   const REDLINE = 9500;
   const STALL_MS = 1500;
   const MAX_STALL_TRIES = 4;
@@ -529,45 +543,53 @@ nav.tabs button { font-size: 9.5px; }
   const TPS = [0, 2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 100];
   const TEMPS = Array.from({ length: 16 }, (_, i) => i * 10);
   const RPM61 = Array.from({ length: 61 }, (_, i) => 1000 + i * 250);
-  const FIELD_NAMES = ['Sinkron', 'TPS (%)', 'Aki', 'Core aktif', 'RPM', 'Suhu mesin EOT ×10', 'Koreksi fuel', 'AFR', 'Base map', 'Injector timing', 'Pengapian ×10', 'MAP (ADC)', 'Tanda', 'Cadangan'];
+  const FIELD_NAMES = ['Sinkron', 'TPS (%)', 'Aki', 'Core', 'RPM', 'EOT ×10', 'AFR', 'MAP ×10', 'IAT ×10', 'Arus pompa (mA)', 'Arus injektor (mA)', 'Belum diketahui', 'Tanda', 'Cadangan'];
 
   const TABLES = [
-    { id: 'base', buf: 'map', label: 'Base Map', sub: 'Waktu injeksi dasar (ms)', off: 0, type: 'i16', rows: 21, cols: 61, scale: 1000, dec: 2, min: 0, max: 30, steps: [0.01, 0.05, 0.1], axis: 'map' },
-    { id: 'fuel', buf: 'map', label: 'Fuel Correction', sub: 'Koreksi bensin (%)', off: 7686, type: 'i8', rows: 21, cols: 61, scale: 1, dec: 0, min: -100, max: 100, steps: [1, 2, 5], axis: 'map' },
-    { id: 'ign', buf: 'map', label: 'Ignition Map', sub: 'Waktu pengapian (derajat)', off: 5124, type: 'u16', rows: 21, cols: 61, scale: 10, dec: 1, min: 0, max: 60, steps: [0.5, 1, 2], axis: 'map' },
-    { id: 'inj', buf: 'map', label: 'Injector Timing', sub: 'Sudut mulai injeksi (derajat)', off: 2562, type: 'u16', rows: 21, cols: 61, scale: 1, dec: 0, min: 0, max: 720, steps: [1, 5, 10], axis: 'map' },
-    { id: 'fuel2', buf: 'map', label: 'Fuel Correction 2', sub: 'Koreksi bensin tabel kedua (%)', off: 8967, type: 'i8', rows: 21, cols: 61, scale: 1, dec: 0, min: -100, max: 100, steps: [1, 2, 5], axis: 'map' },
-    { id: 'wuFuel', buf: 'cal', label: 'Warm up bensin', sub: 'Tambahan bensin saat mesin dingin, per suhu (nilai ECU)', off: 36, type: 'i16', rows: 1, cols: 16, scale: 1, dec: 0, min: -5000, max: 10000, steps: [10, 50, 100], axis: 'temp' },
-    { id: 'wuSpark', buf: 'cal', label: 'Warm up pengapian', sub: 'Koreksi pengapian saat dingin, per suhu (nilai ECU)', off: 68, type: 'i16', rows: 1, cols: 16, scale: 1, dec: 0, min: -5000, max: 10000, steps: [10, 50, 100], axis: 'temp' },
-    { id: 'startFuel', buf: 'cal', label: 'Bensin saat starter', sub: 'Tambahan bensin waktu menyalakan, per suhu (nilai ECU)', off: 4, type: 'u16', rows: 1, cols: 16, scale: 1, dec: 0, min: 0, max: 10000, steps: [10, 50, 100], axis: 'temp' },
-    { id: 'dwellTab', buf: 'cal', label: 'Dwell per RPM', sub: 'Lama pengisian koil per rpm (nilai ECU)', off: 212, type: 'u16', rows: 1, cols: 61, scale: 1, dec: 0, min: 500, max: 15000, steps: [10, 50, 100], axis: 'rpm' }
+    { id: 'base', buf: 'map', label: 'Base Map', off: 0, type: 'i16', rows: 21, cols: 61, fullCols: 61, stride: 1, scale: 1000, quant: 10, dec: 2, min: 0, max: 30, steps: [0.01, 0.05, 0.1], axis: 'map', ascii: '2601', slot: 'base' },
+    { id: 'fuel', buf: 'map', label: 'Fuel Correction', off: 7686, type: 'i8', rows: 21, cols: 61, fullCols: 61, stride: 1, scale: 1, dec: 0, min: -100, max: 100, steps: [1, 2, 5], axis: 'map', ascii: '2602', slot: 'fuel' },
+    { id: 'ign', buf: 'map', label: 'Ignition', off: 5124, type: 'u16', rows: 21, cols: 31, fullCols: 61, stride: 2, scale: 10, dec: 1, min: 0, max: 60, steps: [0.5, 1, 2], axis: 'map500', ascii: '2605', slot: 'ign' },
+    { id: 'inj', buf: 'map', label: 'Injector Timing', off: 2562, type: 'u16', rows: 21, cols: 61, fullCols: 61, stride: 1, scale: 1, dec: 0, min: 0, max: 720, steps: [1, 5, 10], axis: 'map', ascii: '2603', slot: 'inj' },
+    { id: 'fuel2', buf: 'map', label: 'Fuel Correction 2', off: 8967, type: 'i8', rows: 21, cols: 61, fullCols: 61, stride: 1, scale: 1, dec: 0, min: -100, max: 100, steps: [1, 2, 5], axis: 'map' },
+    { id: 'wuFuel', buf: 'cal', label: 'Warm Up Fuel', off: 36, type: 'i16', rows: 1, cols: 16, fullCols: 16, stride: 1, scale: 1, dec: 0, min: -5000, max: 10000, steps: [10, 50, 100], axis: 'temp' },
+    { id: 'wuSpark', buf: 'cal', label: 'Warm Up Ignition', off: 68, type: 'i16', rows: 1, cols: 16, fullCols: 16, stride: 1, scale: 1, dec: 0, min: -5000, max: 10000, steps: [10, 50, 100], axis: 'temp' },
+    { id: 'startFuel', buf: 'cal', label: 'Start Fuel', off: 4, type: 'u16', rows: 1, cols: 16, fullCols: 16, stride: 1, scale: 1, dec: 0, min: 0, max: 10000, steps: [10, 50, 100], axis: 'temp' },
+    { id: 'dwellTab', buf: 'cal', label: 'Dwell per RPM', off: 212, type: 'u16', rows: 1, cols: 61, fullCols: 61, stride: 1, scale: 1, dec: 0, min: 500, max: 15000, steps: [10, 50, 100], axis: 'rpm' }
   ];
   const SETTINGS = [
-    { group: 'Limiter dan lampu shift', items: [
-      { id: 'RpmLimit', label: 'Rev limiter', off: 582, type: 'u16', scale: 1, dec: 0, unit: 'rpm', min: 4000, max: 16000, step: 100 },
-      { id: 'Rpm_ShiftLight', label: 'Lampu shift', off: 606, type: 'u16', scale: 1, dec: 0, unit: 'rpm', min: 2000, max: 16000, step: 100 }
-    ] },
-    { group: 'Quickshifter dan deselerasi', items: [
-      { id: 'ShiftDelay', label: 'Waktu potong quickshifter', off: 612, type: 'u16', scale: 1, dec: 0, unit: 'ms', min: 10, max: 300, step: 5 },
-      { id: 'DecTime', label: 'Jeda decel', off: 602, type: 'u16', scale: 1, dec: 0, unit: '', min: 0, max: 5000, step: 5, note: 'nilai ECU' }
-    ] },
-    { group: 'Idle dan kipas', items: [
-      { id: 'RpmIdle_Set', label: 'RPM idle', off: 600, type: 'u16', scale: 1, dec: 0, unit: 'rpm', min: 1000, max: 2500, step: 50 },
-      { id: 'FanTemp_Set', label: 'Kipas menyala', off: 598, type: 'u16', scale: 10, dec: 1, unit: '°C', min: 60, max: 130, step: 1 }
-    ] },
-    { group: 'Pengapian', items: [
-      { id: 'Dwell', label: 'Dwell koil', off: 680, type: 'u16', scale: 1, dec: 0, unit: '', min: 5, max: 100, step: 1, note: 'nilai ECU' },
-      { id: 'StartSA', label: 'Pengapian saat starter', off: 674, type: 'u16', scale: 1, dec: 0, unit: '', min: 0, max: 3000, step: 50, note: 'nilai ECU' }
-    ] },
-    { group: 'Proteksi mesin panas', items: [
-      { id: 'AP_Enable', label: 'Auto protect', off: 642, type: 'u16', bool: true },
-      { id: 'AP_Temp', label: 'Suhu auto protect', off: 644, type: 'u16', scale: 10, dec: 1, unit: '°C', min: 80, max: 150, step: 1 },
-      { id: 'AP_Limit', label: 'Limiter saat panas', off: 646, type: 'u16', scale: 1, dec: 0, unit: 'rpm', min: 3000, max: 16000, step: 100 },
-      { id: 'Retard_Temp', label: 'Suhu mulai mundur pengapian', off: 638, type: 'u16', scale: 10, dec: 1, unit: '°C', min: 80, max: 150, step: 1 },
-      { id: 'Retard_Angle', label: 'Besar mundur pengapian', off: 640, type: 'i16', scale: 1, dec: 0, unit: '', min: 0, max: 2000, step: 10, note: 'nilai ECU' }
-    ] }
+    { id: 'RpmLimit', label: 'Rev Limiter', off: 582, type: 'u16', scale: 1, dec: 0, unit: 'rpm', min: 4000, max: 16000, step: 100 },
+    { id: 'Rpm_ShiftLight', label: 'Shift Light', off: 606, type: 'u16', scale: 1, dec: 0, unit: 'rpm', min: 2000, max: 16000, step: 100 },
+    { id: 'ShiftDelay', label: 'Quickshifter', off: 612, type: 'u16', scale: 1, dec: 0, unit: 'ms', min: 10, max: 300, step: 5 },
+    { id: 'DecTime', label: 'Decel', off: 602, type: 'u16', scale: 1, dec: 0, unit: '', min: 0, max: 5000, step: 5 },
+    { id: 'RpmIdle_Set', label: 'Idle RPM', off: 600, type: 'u16', scale: 1, dec: 0, unit: 'rpm', min: 1000, max: 2500, step: 50 },
+    { id: 'FanTemp_Set', label: 'Kipas', off: 598, type: 'u16', scale: 10, dec: 1, unit: '°C', min: 60, max: 130, step: 1 },
+    { id: 'Dwell', label: 'Dwell', off: 680, type: 'u16', scale: 1, dec: 0, unit: '', min: 5, max: 100, step: 1 },
+    { id: 'StartSA', label: 'Start Ignition', off: 674, type: 'u16', scale: 1, dec: 0, unit: '', min: 0, max: 3000, step: 50 },
+    { id: 'AP_Enable', label: 'Auto Protect', off: 642, type: 'u16', bool: true },
+    { id: 'AP_Temp', label: 'Suhu protect', off: 644, type: 'u16', scale: 10, dec: 1, unit: '°C', min: 80, max: 150, step: 1 },
+    { id: 'AP_Limit', label: 'Limiter protect', off: 646, type: 'u16', scale: 1, dec: 0, unit: 'rpm', min: 3000, max: 16000, step: 100 },
+    { id: 'Retard_Temp', label: 'Suhu retard', off: 638, type: 'u16', scale: 10, dec: 1, unit: '°C', min: 80, max: 150, step: 1 },
+    { id: 'Retard_Angle', label: 'Besar retard', off: 640, type: 'i16', scale: 1, dec: 0, unit: '', min: 0, max: 2000, step: 10 }
   ];
-  const SETTING_TABLES = [['Warm up', ['wuFuel', 'wuSpark', 'startFuel']], ['Dwell', ['dwellTab']]];
+  const SET = Object.fromEntries(SETTINGS.map((x) => [x.id, x]));
+  const TILES = [
+    { kind: 'set', id: 'RpmLimit', icon: 'limit' },
+    { kind: 'set', id: 'Rpm_ShiftLight', icon: 'light' },
+    { kind: 'set', id: 'ShiftDelay', icon: 'shift' },
+    { kind: 'set', id: 'DecTime', icon: 'decel' },
+    { kind: 'set', id: 'RpmIdle_Set', icon: 'idle' },
+    { kind: 'set', id: 'FanTemp_Set', icon: 'fan' },
+    { kind: 'set', id: 'Dwell', icon: 'coil' },
+    { kind: 'table', id: 'dwellTab', icon: 'coilmap' },
+    { kind: 'table', id: 'wuFuel', icon: 'warm' },
+    { kind: 'table', id: 'wuSpark', icon: 'warmspark' },
+    { kind: 'table', id: 'startFuel', icon: 'start' },
+    { kind: 'set', id: 'StartSA', icon: 'spark' },
+    { kind: 'group', id: 'ap', label: 'Auto Protect', items: ['AP_Enable', 'AP_Temp', 'AP_Limit'], icon: 'shield' },
+    { kind: 'group', id: 'retard', label: 'Retard Panas', items: ['Retard_Temp', 'Retard_Angle'], icon: 'temp' },
+    { kind: 'calib', id: 'calib', label: 'Kalibrasi TPS', icon: 'tps' },
+    { kind: 'factory', id: 'factory', label: 'Setelan Pabrik', icon: 'reset' }
+  ];
   const TPS_LOW = 578, TPS_HIGH = 580;
 
   const $ = (q) => document.querySelector(q);
@@ -588,6 +610,7 @@ nav.tabs button { font-size: 9.5px; }
     cal: null, calEdit: null, map: null, mapEdit: null, undo: { cal: [], map: [] }, redo: { cal: [], map: [] },
     calib: null,
     logging: false, logRows: [], logStart: 0, logs: [], videos: [], rec: null, autoRec: false, autoStarted: false, quietSince: 0, wakeLock: null,
+    lt: { ok: null, why: '', dirty: new Set(), timer: null, flushing: false, flashDirty: false, error: '' }, mapTable: 'base', mapGrid: null, engGrid: null, engOpen: null, killing: false,
     gps: null, gpsState: 'off', speed: null, topSpeed: 0, speedAt: 0, lastFix: null,
     console: [], rawMode: false, tab: 'live', grid: null, liveCell: null, mapError: '', setError: '', stepIdx: 0
   };
@@ -610,14 +633,37 @@ nav.tabs button { font-size: 9.5px; }
     else if (type === 'i16') dv.setInt16(off, v, true);
     else dv.setUint16(off, v, true);
   };
-  const cellOff = (t, r, c) => t.off + (r * t.cols + c) * SIZE[t.type];
+  const cellOff = (t, r, c) => t.off + (r * t.fullCols + c * t.stride) * SIZE[t.type];
   const bufOf = (kind, edit) => kind === 'map' ? (edit ? s.mapEdit : (s.map && s.map.bytes)) : (edit ? s.calEdit : (s.cal && s.cal.bytes));
   const getVal = (t, r, c, edit = true) => { const b = bufOf(t.buf, edit); return b ? rawOf(b, t.type, cellOff(t, r, c)) / t.scale : 0; };
   const setVal = (t, r, c, v) => {
     const b = bufOf(t.buf, true);
     const clamped = Math.min(t.max, Math.max(t.min, v));
-    putRaw(b, t.type, cellOff(t, r, c), Math.round(clamped * t.scale));
+    let raw = Math.round(clamped * t.scale);
+    if (t.quant) raw = Math.round(raw / t.quant) * t.quant;
+    putRaw(b, t.type, cellOff(t, r, c), raw);
+    if (t.stride === 2) {
+      const base = t.off + r * t.fullCols * SIZE[t.type];
+      [c * 2 - 1, c * 2 + 1].forEach((k) => {
+        if (k < 1 || k > t.fullCols - 2) return;
+        const a = rawOf(b, t.type, base + (k - 1) * SIZE[t.type]), z = rawOf(b, t.type, base + (k + 1) * SIZE[t.type]);
+        putRaw(b, t.type, base + k * SIZE[t.type], Math.round((a + z) / 2));
+      });
+    }
   };
+  function mapAt(t, tps, rpm) {
+    const b = s.map && s.map.bytes;
+    if (!b) return null;
+    const tp = Math.min(100, Math.max(0, tps));
+    let r0 = 0;
+    while (r0 < TPS.length - 2 && TPS[r0 + 1] <= tp) r0++;
+    const fy = Math.min(1, Math.max(0, (tp - TPS[r0]) / (TPS[r0 + 1] - TPS[r0])));
+    const cp = Math.min(60, Math.max(0, (rpm - 1000) / 250));
+    const c0 = Math.min(59, Math.floor(cp)), fx = cp - c0;
+    const q = (r, c) => rawOf(b, t.type, t.off + (r * t.fullCols + c) * SIZE[t.type]) / t.scale;
+    return q(r0, c0) * (1 - fx) * (1 - fy) + q(r0, c0 + 1) * fx * (1 - fy) + q(r0 + 1, c0) * (1 - fx) * fy + q(r0 + 1, c0 + 1) * fx * fy;
+  }
+
   const tableChanged = (t) => {
     const a = bufOf(t.buf, false), b = bufOf(t.buf, true);
     if (!a || !b) return 0;
@@ -652,19 +698,6 @@ nav.tabs button { font-size: 9.5px; }
     if (at < 0) return null;
     return up.slice(at).split(';').map((x) => x.trim());
   }
-  function mapVoltToPercent(v) {
-    if (v < 0.3) return 100 * v / 3;
-    if (v < 0.6) return 100 * (v - 0.3) / 3 + 10;
-    if (v < 1.1) return 100 * (v - 0.6) / 5 + 20;
-    if (v < 1.7) return 100 * (v - 1.1) / 6 + 30;
-    if (v < 2.2) return 100 * (v - 1.7) / 5 + 40;
-    if (v < 2.7) return 100 * (v - 2.2) / 5 + 50;
-    if (v < 3.3) return 100 * (v - 2.7) / 6 + 60;
-    if (v < 3.8) return 100 * (v - 3.3) / 5 + 70;
-    if (v < 4.4) return 100 * (v - 3.8) / 6 + 80;
-    if (v < 4.9) return 100 * (v - 4.4) / 5 + 90;
-    return 100;
-  }
   function tpsRow(tps) {
     if (tps < 1) return 0;
     if (tps <= 2) return 1;
@@ -677,14 +710,20 @@ nav.tabs button { font-size: 9.5px; }
     return Math.min(cols - 1, Math.max(0, Math.floor((rounded - 1000) / 250)));
   }
   function parseLive(p) {
-    if (p.length < 11) return null;
+    if (p.length < 6) return null;
     const n = (i) => { const x = parseFloat(p[i]); return Number.isFinite(x) ? x : 0; };
     return {
-      rpm: Math.round(n(4)), tps: Math.min(100, Math.max(0, Math.round(n(1)))), battery: n(2), oil: n(5) / 10, afr: n(7),
-      base: n(8), injTiming: n(9), ignition: n(10) / 10, fuel: n(6),
-      mapPct: p.length > 11 ? Math.min(100, Math.max(0, Math.round(mapVoltToPercent(n(11) * 5 / 1023)))) : 0,
-      core: p[3], raw: p.join(';'), t: Date.now()
+      rpm: Math.round(n(4)), tps: Math.min(100, Math.max(0, Math.round(n(1)))), battery: n(2), oil: n(5) / 10, afr: n(6),
+      mapKpa: n(7) / 10, iat: n(8) / 10, ipump: n(9), iinj: n(10), core: p[3], raw: p.join(';'), t: Date.now()
     };
+  }
+  function enrich(f) {
+    const tb = (id) => mapAt(specOf(id), f.tps, f.rpm);
+    f.ignition = tb('ign');
+    f.base = tb('base');
+    f.fuel = tb('fuel');
+    f.injTiming = tb('inj');
+    return f;
   }
   const engineRunning = () => s.frame && Date.now() - s.lastFrameAt < 3000 && s.frame.rpm > 50;
 
@@ -743,6 +782,7 @@ nav.tabs button { font-size: 9.5px; }
       if (!s.live && !s.busy && now - s.stopRequestedAt > 1500) { s.live = true; s.liveSince = now; s.stallTries = 0; s.stalled = false; renderLiveStatic(); }
       const f = parseLive(fields);
       if (f) {
+        enrich(f);
         s.frame = f;
         const core = parseInt(f.core, 10);
         if ((core === 1 || core === 2) && core !== s.liveCore) { s.liveCore = core; renderMaps(); }
@@ -788,7 +828,7 @@ nav.tabs button { font-size: 9.5px; }
     s.cfgTokens = null;
     if (!t) return;
     const tss = /^\d+$/.test(t[24] || '') ? t[24] : null;
-    s.config = { raw: t.filter((x) => x !== '').join(';'), at: Date.now(), tss, activeCore: tss === null ? 0 : (tss === '0' ? 1 : 2), limiter: t[16], count: t.length };
+    s.config = { raw: t.filter((x) => x !== '').join(';'), tokens: t, at: Date.now(), tss, activeCore: tss === null ? 0 : (tss === '0' ? 1 : 2), limiter: t[16], count: t.length };
     logConsole('info', tss === null ? `Pengaturan 1606 terbaca (${t.length} field), core aktif tidak terbaca.` : `Pengaturan 1606 terbaca. Core aktif: core ${s.config.activeCore}.`);
     renderConn();
   }
@@ -1050,6 +1090,7 @@ nav.tabs button { font-size: 9.5px; }
         await sleep(300);
         try { await loadCal(); } catch (e) { s.setError = e.message; }
         try { await loadMap(); } catch (e) { s.mapError = e.message; }
+        if (s.map) await checkLiveTune();
       });
     } catch (e) { s.mapError = s.mapError || e.message; }
     await enterLive();
@@ -1094,10 +1135,10 @@ nav.tabs button { font-size: 9.5px; }
     const errKey = isMap ? 'mapError' : 'setError';
     if (!pristine || !edit) return;
     const n = bytesDiff(pristine.bytes, edit);
-    if (!n) return;
-    if (engineRunning()) { s[errKey] = 'Mesin masih hidup. Matikan mesin, biarkan kontak ON, lalu kirim lagi.'; renderAll(); return; }
+    if (!n && !(isMap && s.lt.flashDirty)) return;
+    if (engineRunning()) { toast('Matikan mesin dulu, kontak tetap ON', true); return; }
     const summary = isMap ? TABLES.filter((t) => t.buf === 'map').map((t) => [t.label, tableChanged(t)]).filter((x) => x[1]).map((x) => `${x[0]}: ${x[1]} sel`).join('\n') : settingsSummary();
-    if (!confirm(`Kirim ${isMap ? 'map core ' + s.map.core : 'setelan'} ke ECU?\n\n${summary}\n\nIsi ECU sekarang dibackup dulu ke tab File. Mesin harus mati, kontak ON. Jangan matikan kontak sampai selesai.`)) return;
+    if (!confirm(`Simpan ${isMap ? 'map core ' + s.map.core : 'setelan'} ke ECU?\n\n${summary || 'Simpan permanen hasil live tuning'}\n\nBackup otomatis. Jangan matikan kontak sampai selesai.`)) return;
     s[errKey] = '';
     const data = edit.slice();
     try {
@@ -1117,9 +1158,11 @@ nav.tabs button { font-size: 9.5px; }
         const diff = bytesDiff(back, data);
         if (isMap) s.map = { ...s.map, bytes: back, readAt: new Date().toISOString() }; else s.cal = { bytes: back, readAt: new Date().toISOString() };
         if (diff) {
-          throw new Error(`${diff} byte tidak sama setelah ditulis. Editor tetap menyimpan perubahanmu. Coba kirim lagi atau muat backup sebelum_kirim di tab File.`);
+          throw new Error(`Cek ulang gagal (${diff} byte beda). Coba simpan lagi.`);
         }
-        logConsole('info', `${isMap ? 'Map' : 'Setelan'} berhasil ditulis dan dicek ulang (${n} byte berubah).`);
+        if (isMap) s.lt.flashDirty = false;
+        logConsole('info', `${isMap ? 'Map' : 'Setelan'} tersimpan dan dicek ulang.`);
+        toast(`${isMap ? 'Map' : 'Setelan'} tersimpan`);
       });
     } catch (e) { s[errKey] = e.message; }
     await enterLive();
@@ -1128,20 +1171,19 @@ nav.tabs button { font-size: 9.5px; }
 
   function settingsSummary() {
     const lines = [];
-    SETTINGS.forEach((g) => g.items.forEach((it) => {
+    SETTINGS.forEach((it) => {
       const a = rawOf(s.cal.bytes, it.type, it.off), b = rawOf(s.calEdit, it.type, it.off);
-      if (a !== b) lines.push(`${it.label}: ${showSetting(it, a)} ke ${showSetting(it, b)}`);
-    }));
+      if (a !== b) lines.push(`${it.label}: ${showSetting(it, a)} → ${showSetting(it, b)}`);
+    });
     TABLES.filter((t) => t.buf === 'cal').forEach((t) => { const c = tableChanged(t); if (c) lines.push(`${t.label}: ${c} titik`); });
-    const tl = rawOf(s.cal.bytes, 'u16', TPS_LOW) !== rawOf(s.calEdit, 'u16', TPS_LOW) || rawOf(s.cal.bytes, 'u16', TPS_HIGH) !== rawOf(s.calEdit, 'u16', TPS_HIGH);
-    if (tl) lines.push('Kalibrasi TPS');
+    if (rawOf(s.cal.bytes, 'u16', TPS_LOW) !== rawOf(s.calEdit, 'u16', TPS_LOW) || rawOf(s.cal.bytes, 'u16', TPS_HIGH) !== rawOf(s.calEdit, 'u16', TPS_HIGH)) lines.push('Kalibrasi TPS');
     const known = new Set();
-    SETTINGS.forEach((g) => g.items.forEach((it) => { for (let k = 0; k < 2; k++) known.add(it.off + k); }));
-    TABLES.filter((t) => t.buf === 'cal').forEach((t) => { for (let k = t.off; k < t.off + t.rows * t.cols * SIZE[t.type]; k++) known.add(k); });
-    for (let k = 0; k < 4; k++) { known.add(TPS_LOW + k); }
+    SETTINGS.forEach((it) => { known.add(it.off); known.add(it.off + 1); });
+    TABLES.filter((t) => t.buf === 'cal').forEach((t) => { for (let k = t.off; k < t.off + t.rows * t.fullCols * SIZE[t.type]; k++) known.add(k); });
+    for (let k = 0; k < 4; k++) known.add(TPS_LOW + k);
     let other = 0;
     for (let i = 0; i < CAL_SIZE; i++) if (s.cal.bytes[i] !== s.calEdit[i] && !known.has(i)) other++;
-    if (other) lines.push(`Bagian lain: ${other} byte (dari file atau setelan pabrik)`);
+    if (other) lines.push(`Lainnya: ${other} byte`);
     return lines.join('\n');
   }
   const showSetting = (it, raw) => it.bool ? (raw ? 'ON' : 'OFF') : `${fmt(raw / it.scale, it.dec)}${it.unit ? ' ' + it.unit : ''}`;
@@ -1206,7 +1248,7 @@ nav.tabs button { font-size: 9.5px; }
         s.cal = { bytes: back, readAt: new Date().toISOString() };
         if (hadEdits) { putRaw(s.calEdit, 'u16', TPS_LOW, rawOf(back, 'u16', TPS_LOW)); putRaw(s.calEdit, 'u16', TPS_HIGH, rawOf(back, 'u16', TPS_HIGH)); }
         else s.calEdit = back.slice();
-        logConsole('info', `Kalibrasi TPS tersimpan: tertutup ${rawOf(back, 'u16', TPS_LOW) >> 2}, terbuka ${rawOf(back, 'u16', TPS_HIGH) >> 2}.`);
+        toast('Kalibrasi TPS tersimpan');
       });
     } catch (e) { s.setError = e.message; }
     await enterLive();
@@ -1387,11 +1429,30 @@ nav.tabs button { font-size: 9.5px; }
       const rpm = running ? Math.round(1600 + wave * 6800 + blip * 1800 + Math.random() * 60) : 0;
       const tps = running ? Math.min(100, Math.round(wave * 90 + blip * 10)) : 0;
       if (window.__demoFreezeAt && Date.now() > window.__demoFreezeAt) { clearInterval(s.demoTimer); s.demoTimer = null; window.__demoFreezeAt = 0; return; }
-      demoReply(['a603', tps, (13.6 + Math.random() * 0.2).toFixed(2), '2', rpm, 820, '20.00', 0, 0, 0, Math.round(100 + wave * 220), 610, 1, 0].join(';') + '\r\n');
+      demoReply(['a603', tps, (13.6 + Math.random() * 0.2).toFixed(2), '2', rpm, 820, running ? (12.5 + wave * 2).toFixed(2) : '20.00', running ? Math.round(300 + wave * 600) : 1000, 310, running ? 900 : 0, running ? Math.round(60 + wave * 2500) : 0, 610, 1, 0].join(';') + '\r\n');
     }, every);
   }
   function demoCommand(up) {
     if (up === ECHO) return demoReply('1b01\r\n');
+    if (up === '5009') { window.__demoEngineOff = true; return demoReply('1A00\r\n'); }
+    const rd = up.match(/^160([1235]);(\d+);(\d+)$/);
+    if (rd) {
+      const t = TABLES.find((x) => x.ascii === '260' + rd[1]);
+      const r = +rd[3];
+      const vals = [];
+      for (let c = 0; c < t.cols; c++) vals.push((rawOf(s.demoMap, t.type, t.off + (r * t.fullCols + c * t.stride) * SIZE[t.type]) / t.scale).toFixed(t.dec));
+      return demoReply(`960${rd[1]};${vals.join(';')};\r\n`);
+    }
+    const wr = up.match(/^260([1235]);(\d+);(\d+);(.*)$/);
+    if (wr) {
+      const t = TABLES.find((x) => x.ascii === '260' + wr[1]);
+      const r = +wr[3];
+      const o = t.off + r * t.fullCols * SIZE[t.type];
+      wr[4].split(';').filter((x) => x !== '').map(Number).forEach((v, c) => putRaw(s.demoMap, t.type, o + c * t.stride * SIZE[t.type], Math.round(v * t.scale)));
+      if (t.stride === 2) for (let k = 1; k < t.fullCols - 1; k += 2) putRaw(s.demoMap, t.type, o + k * SIZE[t.type], Math.round((rawOf(s.demoMap, t.type, o + (k - 1) * SIZE[t.type]) + rawOf(s.demoMap, t.type, o + (k + 1) * SIZE[t.type])) / 2));
+      return demoReply('1A00\r\n');
+    }
+
     if (up === IDENT) return demoReply('9616;   VARIO-125  LED   ;JUKEN5++ DEMO;VER DEMO\r\n');
     if (up === RESUME) { demoReply('9616;   VARIO-125  LED   ;JUKEN5++ DEMO;VER DEMO\r\n'); if (!s.demoTimer) demoStream(400); return; }
     if (up === LIVE_START) { demoReply('1A00\r\n'); if (s.demoTimer) demoStream(50); return; }
@@ -1560,8 +1621,8 @@ nav.tabs button { font-size: 9.5px; }
     ctx.fillStyle = '#7D8A83';
     ctx.fillText('km/h', W / 2, y0 + 120);
     const stats = [
-      ['Gas', f ? f.tps + '%' : '-'], ['Pengapian', f ? fmt(f.ignition, 1) + '°' : '-'], ['AFR', f && f.afr > 0 ? fmt(f.afr, 1) : '-'],
-      ['Suhu', f ? fmt(f.oil, 0) + '°C' : '-'], ['Aki', f ? fmt(f.battery, 1) + ' V' : '-'], ['Sel map', f ? `${TPS[tpsRow(f.tps)]}%/${RPM61[rpmCol(f.rpm, 61)]}` : '-']
+      ['TPS', f ? f.tps + '%' : '-'], ['Ignition', f && f.ignition !== null ? fmt(f.ignition, 1) + '°' : '-'], ['AFR', f && f.afr > 0 ? fmt(f.afr, 2) : '-'],
+      ['EOT', f ? fmt(f.oil, 0) + '°C' : '-'], ['Aki', f ? fmt(f.battery, 1) + ' V' : '-'], ['Sel map', f ? `${TPS[tpsRow(f.tps)]}%/${RPM61[rpmCol(f.rpm, 61)]}` : '-']
     ];
     const by = y0 + 165, bw = (W - 96) / 3, bh = 112;
     stats.forEach(([k, v], i) => {
@@ -1585,7 +1646,7 @@ nav.tabs button { font-size: 9.5px; }
     ctx.font = font(600, 24);
     ctx.fillStyle = '#7D8A83';
     ctx.fillText('Top speed', 48, py);
-    ctx.fillText('Puncak rpm', W / 2 + 10, py);
+    ctx.fillText('Max rpm', W / 2 + 10, py);
     ctx.font = font(800, 48);
     ctx.fillStyle = '#F7E733';
     ctx.fillText(`${Math.round(s.topSpeed)} km/h`, 48, py + 56);
@@ -1607,7 +1668,7 @@ nav.tabs button { font-size: 9.5px; }
     drawFrame(ctx, cv.width, cv.height);
     const stream = cv.captureStream(30);
     let rec;
-    try { rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 5000000 }); }
+    try { rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000 }); }
     catch (e) { logConsole('info', 'Perekam video tidak bisa dibuat: ' + e.message); return false; }
     const r = { rec, cv, ctx, mime, chunks: [], start: Date.now(), timer: null };
     rec.ondataavailable = (e) => { if (e.data && e.data.size) r.chunks.push(e.data); };
@@ -1635,26 +1696,119 @@ nav.tabs button { font-size: 9.5px; }
     try { r.rec.stop(); } catch (e) { logConsole('info', 'Gagal menghentikan video: ' + e.message); }
     if (s.wakeLock) { s.wakeLock.release().catch(() => {}); s.wakeLock = null; }
   }
+  function downloadBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
   async function saveVideo(v) {
+    const mb = v.blob.size / 1048576;
     const file = new File([v.blob], v.name, { type: v.blob.type });
-    try {
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: v.name });
-        v.saved = true;
-      } else {
-        const url = URL.createObjectURL(v.blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = v.name;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 8000);
-        v.saved = true;
-      }
-    } catch (e) { if (e && e.name !== 'AbortError') logConsole('info', 'Gagal menyimpan video: ' + e.message); }
+    let shared = false;
+    if (mb <= 45 && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: v.name }); shared = true; }
+      catch (e) { if (e && e.name === 'AbortError') return; logConsole('info', 'Share gagal (' + e.message + '), video diunduh.'); }
+    }
+    if (!shared) { downloadBlob(v.blob, v.name); toast(`Video diunduh (${mb.toFixed(0)} MB)`); }
+    v.saved = true;
     renderLiveStatic();
     renderFiles();
+  }
+
+  async function killEngine() {
+    if (!canTalk() || s.killing) return;
+    s.killing = true;
+    let ok = false;
+    for (let i = 0; i < 4 && canTalk() && !ok; i++) {
+      send('5009');
+      try { await waitLine((l, up) => up === ACK, 700); ok = true; } catch (e) { ok = false; }
+    }
+    s.killing = false;
+    if (ok) { s.lt.flashDirty = false; toast('Kill engine terkirim'); } else toast('ECU tidak membalas 5009', true);
+    schedule();
+    renderMaps();
+  }
+
+  function liveSlots() {
+    const t = s.config && s.config.tokens;
+    if (!t || !s.map) return null;
+    const b = s.map.core === 1 ? 25 : 29;
+    const v = [t[b], t[b + 1], t[b + 2], t[b + 3]];
+    if (!v.every((x) => /^\d+$/.test(x || ''))) return null;
+    return { base: v[0], fuel: v[1], inj: v[2], ign: v[3] };
+  }
+  async function readAsciiRow(code, slot, row) {
+    send(`${code};${slot};${row}`, true);
+    const reply = '9' + code.slice(1) + ';';
+    const line = await waitLine((l, up) => up.startsWith(reply), 1500);
+    return line.slice(5).split(';').filter((x) => x.trim() !== '').map(Number);
+  }
+  async function checkLiveTune() {
+    const slots = liveSlots();
+    s.lt.ok = false;
+    if (!slots) { s.lt.why = 'slot map tidak terbaca'; return; }
+    try {
+      for (const t of TABLES.filter((x) => x.ascii)) {
+        for (const row of [3, 12]) {
+          const vals = await readAsciiRow('16' + t.ascii.slice(2), slots[t.slot], row);
+          if (vals.length < t.cols) throw new Error(`${t.label} baris ${row} tidak lengkap`);
+          const tol = t.id === 'base' ? 0.006 : t.id === 'ign' ? 0.06 : 0.5;
+          for (let c = 0; c < t.cols; c++) if (Math.abs(vals[c] - getVal(t, row, c, false)) > tol) throw new Error(`${t.label} beda dengan map aktif`);
+        }
+      }
+      s.lt.ok = true;
+      s.lt.why = '';
+      logConsole('info', 'Live tuning aktif (slot ' + Object.values(slots).join('/') + ').');
+    } catch (e) {
+      s.lt.why = e.message;
+      logConsole('info', 'Live tuning nonaktif: ' + e.message);
+    }
+  }
+  function queueLive(t, rows) {
+    if (!t.ascii || !s.lt.ok) return;
+    rows.forEach((r) => s.lt.dirty.add(t.id + ':' + r));
+    clearTimeout(s.lt.timer);
+    s.lt.timer = setTimeout(flushLive, 250);
+  }
+  async function flushLive() {
+    if (s.lt.flushing || !s.lt.dirty.size) return;
+    if (!s.lt.ok || !canTalk() || s.busy) { if (s.lt.ok && s.lt.dirty.size) s.lt.timer = setTimeout(flushLive, 700); renderMaps(); return; }
+    s.lt.flushing = true;
+    renderMaps();
+    const slots = liveSlots();
+    try {
+      while (s.lt.dirty.size && canTalk()) {
+        const key = s.lt.dirty.values().next().value;
+        s.lt.dirty.delete(key);
+        const [id, rs] = key.split(':');
+        const t = specOf(id), r = +rs;
+        for (let c = 0; c < t.cols; c++) setVal(t, r, c, getVal(t, r, c));
+        const vals = [];
+        for (let c = 0; c < t.cols; c++) vals.push(getVal(t, r, c).toFixed(t.dec));
+        const line = `${t.ascii};${slots[t.slot]};${r};${vals.join(';')}`;
+        let ok = false;
+        for (let i = 0; i < 3 && !ok; i++) {
+          send(line, true);
+          if (i === 0) logConsole('tx', `${t.ascii};${slots[t.slot]};${r};…`);
+          try { await waitLine((l, up) => up === ACK, 900); ok = true; } catch (e) { ok = false; }
+        }
+        if (!ok) { s.lt.dirty.add(key); s.lt.error = 'ECU tidak membalas live tuning'; break; }
+        const start = t.off + r * t.fullCols * SIZE[t.type], len = t.fullCols * SIZE[t.type];
+        s.map.bytes.set(s.mapEdit.subarray(start, start + len), start);
+        s.lt.flashDirty = true;
+        s.lt.error = '';
+      }
+    } finally {
+      s.lt.flushing = false;
+      if (s.lt.dirty.size && s.lt.error) setTimeout(flushLive, 1500);
+      renderMaps();
+      if (s.grid && s.grid.t.buf === 'map') renderGrid();
+    }
   }
 
   function autoRecTick() {
@@ -1678,17 +1832,43 @@ nav.tabs button { font-size: 9.5px; }
     requestAnimationFrame(() => {
       dirty = false;
       renderLiveData();
-      if (s.tab === 'console' && s.rawMode) renderRaw();
-      if ($('#gridView').classList.contains('open')) markLiveCell();
+      if (s.tab === 'file' && s.rawMode) renderRaw();
+      if (s.grid && s.grid.root.offsetParent !== null) markLiveCell();
     });
   }
 
-  const STRIPS = [['oil', 'Suhu mesin'], ['cell', 'Sel map'], ['battery', 'Aki'], ['mapPct', 'MAP'], ['injTiming', 'Injector timing'], ['base', 'Base map'], ['fuel', 'Koreksi fuel'], ['core', 'Core aktif']];
+  let toastTimer = null;
+  function toast(text, bad) {
+    const t = $('#toast');
+    t.textContent = text;
+    t.classList.toggle('bad', !!bad);
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function makeKill(container) {
+    container.innerHTML = '';
+    const b = el('button', 'killbtn');
+    const fill = el('i');
+    b.append(fill, el('span', '', 'Kill Engine'), el('small', '', 'tahan 1 detik'));
+    let timer = null, start = 0, raf = 0;
+    const reset = () => { clearTimeout(timer); cancelAnimationFrame(raf); fill.style.width = '0'; };
+    const tick = () => { fill.style.width = Math.min(100, (Date.now() - start) / 9) + '%'; raf = requestAnimationFrame(tick); };
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); start = Date.now(); tick(); timer = setTimeout(() => { reset(); killEngine(); }, 900); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, reset));
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+    container.append(b);
+  }
+  makeKill($('#killLive'));
+  makeKill($('#killMap'));
+
+  const STRIPS = [['oil', 'EOT'], ['cell', 'Sel map'], ['battery', 'Aki'], ['mapKpa', 'MAP'], ['iat', 'IAT'], ['base', 'Base map'], ['fuel', 'Fuel correction'], ['core', 'Core']];
   const stripEls = {};
   STRIPS.forEach(([key, label]) => { const d = el('div', 'strip'); d.append(el('span', '', label)); const b = el('b', '', '-'); d.append(b); stripEls[key] = b; $('#strips').append(d); });
 
   function renderLiveData() {
-    const f = s.frame;
+    const f = s.frame && Date.now() - s.lastFrameAt < 5000 ? s.frame : null;
     const rpm = f ? f.rpm : 0;
     drawGauge(rpm);
     const rpmEl = $('#rpm');
@@ -1696,349 +1876,289 @@ nav.tabs button { font-size: 9.5px; }
     rpmEl.classList.toggle('red', rpm >= REDLINE);
     $('#gaugeLabel').setAttribute('aria-label', `Putaran mesin ${rpm} rpm`);
     const pk = $('#peak');
-    pk.textContent = s.peak + ' rpm';
+    pk.textContent = s.peak;
     pk.classList.toggle('red', s.peak >= REDLINE);
-    $('#peakReset').disabled = s.peak === 0;
-    $('#topSpeed').textContent = Math.round(s.topSpeed) + ' km/h';
+    $('#topSpeed').textContent = Math.round(s.topSpeed);
     const sp = speedNow();
-    const gpsTxt = { off: 'GPS mati', waiting: 'Mencari GPS', weak: 'GPS lemah', denied: 'Izin lokasi ditolak', error: 'GPS bermasalah', ok: '' }[s.gpsState];
-    $('#speedNow').textContent = sp !== null ? `sekarang ${Math.round(sp)} km/h` : gpsTxt || 'menunggu GPS';
+    const gpsTxt = { off: 'km/h', waiting: 'cari GPS', weak: 'GPS lemah', denied: 'izin ditolak', error: 'GPS error', ok: 'km/h' }[s.gpsState];
+    $('#speedNow').textContent = sp !== null ? `km/h · ${Math.round(sp)} now` : gpsTxt;
     $('#gpsBtn').classList.toggle('hidden', s.gps !== null);
     $('#topReset').classList.toggle('hidden', s.gps === null);
-    $('#topReset').disabled = s.topSpeed === 0;
     $('#r-tps').textContent = f ? f.tps : 0;
     $('#b-tps').style.width = (f ? f.tps : 0) + '%';
     const hasAfr = f && f.afr > 0;
-    $('#r-afr').textContent = hasAfr ? fmt(f.afr, 1) : '-';
+    $('#r-afr').textContent = hasAfr ? fmt(f.afr, 2) : '-';
     $('#b-afr').style.width = hasAfr ? Math.min(100, Math.max(0, (f.afr - 10) * 10)) + '%' : '0';
-    $('#r-ign').textContent = f ? fmt(f.ignition, 1) : '-';
-    $('#b-ign').style.width = f ? Math.min(100, Math.max(0, (f.ignition + 10) / 60 * 100)) + '%' : '0';
+    const ign = f ? f.ignition : null;
+    $('#r-ign').textContent = ign !== null && ign !== undefined ? fmt(ign, 1) : '-';
+    $('#b-ign').style.width = ign ? Math.min(100, Math.max(0, ign / 50 * 100)) + '%' : '0';
     if (f) {
       stripEls.oil.textContent = fmt(f.oil, 0) + '°C';
       stripEls.oil.className = f.oil >= 110 ? 'red' : '';
       stripEls.cell.textContent = `${TPS[tpsRow(f.tps)]}% / ${RPM61[rpmCol(f.rpm, 61)]}`;
       stripEls.battery.textContent = fmt(f.battery, 1) + ' V';
       stripEls.battery.className = f.battery > 0 && f.battery < 12 ? 'warn' : '';
-      stripEls.mapPct.textContent = f.mapPct + '%';
-      stripEls.injTiming.textContent = fmt(f.injTiming, 0);
-      stripEls.base.textContent = fmt(f.base, 2);
-      stripEls.fuel.textContent = fmt(f.fuel, 0);
+      stripEls.mapKpa.textContent = f.mapKpa > 0 ? fmt(f.mapKpa, 1) + ' kPa' : '-';
+      stripEls.iat.textContent = f.iat > 0 ? fmt(f.iat, 0) + '°C' : '-';
+      stripEls.base.textContent = f.base !== null ? fmt(f.base, 2) : '-';
+      stripEls.fuel.textContent = f.fuel !== null ? fmt(f.fuel, 0) + '%' : '-';
       stripEls.core.textContent = f.core || '-';
     }
-    const chip = $('#liveChip');
-    chip.classList.toggle('on', s.live && !s.busy);
-    chip.querySelector('.dot').classList.toggle('on', s.live && !s.busy);
-    chip.lastChild.textContent = s.busy ? s.busy : !s.live ? 'Diam' : s.stalled ? 'Data berhenti' : s.kicking && Date.now() - s.lastFrameAt > 600 ? 'Meminta data' : `${s.rate.toFixed(0)} data/detik`;
-    chip.classList.toggle('bad', s.live && !s.busy && (s.stalled || s.stallTries > 0));
+    const run = canTalk() && engineRunning();
+    $('#killLive').classList.toggle('hidden', !run);
+    $('#killMap').classList.toggle('hidden', !run);
+    $('#m-rpm').textContent = rpm;
+    $('#m-tps').textContent = f ? f.tps : 0;
+    $('#m-afr').textContent = hasAfr ? fmt(f.afr, 2) : '-';
   }
+
   function renderLiveStatic() {
-    $('#liveSub').textContent = s.identity || (canTalk() ? 'ECU terhubung' : 'ECU belum terhubung');
-    const lb = $('#liveBtn');
-    lb.textContent = s.live ? 'Stop live' : 'Mulai live';
-    lb.className = 'btn' + (s.live ? '' : ' primary');
-    lb.disabled = !canTalk() || !!s.busy;
+    const cb = $('#connBtn');
+    const connected = canTalk();
+    cb.classList.toggle('on', connected && !s.busy);
+    cb.classList.toggle('busy', !!s.busy || s.linkState === 'connecting');
+    $('#connLabel').textContent = s.demo ? 'Demo' : connected ? 'Connected' : s.linkState === 'connecting' ? 'Connecting' : 'Connect';
     const gb = $('#logBtn');
     gb.textContent = s.logging ? 'Stop rekam' : 'Rekam';
     gb.className = 'btn' + (s.logging ? ' danger' : '');
-    gb.disabled = !canTalk() && !s.logging;
-    if (s.logging && s.rec) gb.textContent = 'Stop rekam';
+    gb.disabled = !connected && !s.logging;
     $('#autoRec').classList.toggle('on', s.autoRec);
-    $('#autoRec').textContent = s.autoRec ? 'Rekam otomatis: ON' : 'Rekam otomatis: OFF';
+    $('#autoRec').textContent = s.autoRec ? 'Auto rekam ON' : 'Auto rekam';
     const vb = $('#videoSave');
     const v = s.videos[0];
     vb.classList.toggle('hidden', !v || v.saved);
-    if (v) vb.textContent = `Simpan video ke galeri (${v.secs} detik)`;
-    $('#recNote').textContent = canRecordVideo() ? 'Rekam menyimpan data dan video layar dashboard. Rekam otomatis mulai saat motor jalan dan berhenti 15 detik setelah motor diam.' : 'Browser ini tidak bisa merekam video. Rekam hanya menyimpan data CSV.';
-    $('#liveHint').classList.toggle('hidden', canTalk());
+    if (v) vb.textContent = `Simpan video (${v.secs} dtk, ${(v.blob.size / 1048576).toFixed(0)} MB)`;
+    $('#recNote').textContent = canRecordVideo() ? 'Rekam: video dashboard + data. Auto rekam: mulai saat jalan, stop 15 dtk setelah diam.' : 'Browser ini hanya bisa rekam data CSV.';
     renderLiveData();
   }
 
+  function openSheet() { $('#sheet').classList.add('open'); $('#sheetBack').classList.add('open'); renderConn(); }
+  function closeSheet() { $('#sheet').classList.remove('open'); $('#sheetBack').classList.remove('open'); }
   function renderConn() {
     const hasBle = !!navigator.bluetooth, hasSerial = !!navigator.serial;
     const set = (id, on, text) => { const n = $(id); n.classList.toggle('on', on); n.querySelector('small').textContent = text; };
     const linked = s.link === 'ble' ? s.bridge : s.link === 'serial' ? !!s.port : false;
-    set('#n-phone', hasBle || hasSerial || s.demo, s.demo ? 'Demo' : (hasBle || hasSerial) ? 'Siap' : 'Tanpa Bluetooth');
-    set('#n-bridge', linked || s.demo, s.demo ? 'Simulasi' : s.link === 'serial' && linked ? 'Langsung' : s.link === 'ble' && linked ? (s.device && s.device.name) || 'JukenBridge' : s.linkState === 'connecting' ? 'Menyambung' : 'Terputus');
-    set('#n-ecu', s.ecu, s.ecu ? 'Terhubung' : 'Menunggu');
+    set('#n-phone', hasBle || hasSerial || s.demo, s.demo ? 'Demo' : (hasBle || hasSerial) ? 'Siap' : 'Tidak didukung');
+    set('#n-bridge', linked || s.demo, s.demo ? 'Simulasi' : s.link === 'serial' && linked ? 'Langsung' : s.link === 'ble' && linked ? 'ESP32' : s.linkState === 'connecting' ? 'Menyambung' : 'Terputus');
+    set('#n-ecu', s.ecu, s.ecu ? (s.busy ? 'Membaca' : 'Terhubung') : 'Menunggu');
     $('#w-1').classList.toggle('on', linked || s.demo);
     $('#w-2').classList.toggle('on', (linked || s.demo) && s.ecu);
-    $('#connSub').textContent = s.demo ? 'Mode demo. Data simulasi.' : s.ecu ? (s.busy ? s.busy + '…' : 'Semua terhubung.') : linked ? 'Bridge tersambung. Nyalakan kontak motor.' : 'Pilih cara menyambung ke ECU.';
     const active = !!s.link || s.linkState === 'connecting';
     $('#serialBtn').classList.toggle('hidden', !hasSerial || active || s.demo);
     $('#connectBtn').classList.toggle('hidden', !hasBle || active || s.demo);
-    $('#connectBtn').className = 'btn' + (hasSerial ? '' : ' primary') + ((!hasBle || active || s.demo) ? ' hidden' : '');
+    $('#connectBtn').classList.toggle('primary', !hasSerial);
     $('#disconnectBtn').classList.toggle('hidden', !active);
-    $('#serialHelp').classList.toggle('hidden', !hasSerial || active);
-    $('#bleHelp').classList.toggle('hidden', !hasBle);
-    $('#noLink').classList.toggle('hidden', hasBle || hasSerial);
-    $('#demoBtn').textContent = s.demo ? 'Matikan mode demo' : 'Coba mode demo';
+    $('#demoBtn').textContent = s.demo ? 'Matikan demo' : 'Mode demo';
     $('#demoBtn').classList.toggle('hidden', active && !s.demo);
-    $('#identityPanel').classList.toggle('hidden', !s.identity && !s.config);
-    $('#identity').textContent = s.identity || '-';
-    const kv = $('#cfgKv');
-    kv.innerHTML = '';
-    if (s.config) {
-      const add = (k, v) => { kv.append(el('span', '', k)); kv.append(el('b', '', v)); };
-      add('Core aktif', s.config.activeCore ? `Core ${s.config.activeCore}` : '-');
-      if (s.cal) add('Setelan dibaca', clock(new Date(s.cal.readAt)));
-      if (s.map) add('Map dibaca', `Core ${s.map.core}, ${clock(new Date(s.map.readAt))}`);
-    }
-    $('#cfgRawWrap').classList.toggle('hidden', !s.config);
-    $('#cfgRaw').textContent = s.config ? s.config.raw : '';
+    $('#identity').textContent = s.identity ? s.identity + (s.config && s.config.activeCore ? ` · Core ${s.config.activeCore}` : '') : '';
+    const notes = [];
+    if (!hasBle && !hasSerial) notes.push('Buka di Chrome (Android) atau Bluefy (iPhone).');
+    else if (hasSerial && !active) notes.push('Kabel BRT: pairing ABENKZ JUKEN (PIN 1234) dulu di Bluetooth HP.');
+    else if (hasBle && !active) notes.push('Bridge ESP32: masukkan BRIDGE_PASSKEY saat diminta.');
+    notes.push('v' + PAGE_VERSION);
+    $('#sheetNote').textContent = notes.join(' ');
     $('#cmdSend').disabled = !canTalk();
-  }
-
-  function drawThumb(canvas, t) {
-    const dpr = window.devicePixelRatio || 1;
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h) return;
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const vals = [];
-    for (let r = 0; r < t.rows; r++) for (let c = 0; c < t.cols; c++) vals.push(getVal(t, r, c));
-    const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo;
-    const cw = w / t.cols, ch = h / t.rows;
-    vals.forEach((v, i) => { ctx.fillStyle = heat(span > 0 ? (v - lo) / span : 0); ctx.fillRect((i % t.cols) * cw, Math.floor(i / t.cols) * ch, cw + 0.5, ch + 0.5); });
+    renderLiveStatic();
   }
 
   function setBusyText(text) { s.busyText = text; renderBusy(); }
   function renderBusy() {
     if (!s.busy) s.busyText = '';
     const text = s.busy ? (s.busyText || s.busy + '…') : '';
-    ['#mapBusy', '#setBusy'].forEach((q) => { const b = $(q); b.textContent = text; b.classList.toggle('show', !!s.busy); });
+    const b = $('#setBusy');
+    b.textContent = text;
+    b.classList.toggle('show', !!s.busy);
+    if (s.tab === 'map') renderMapStatus();
+  }
+
+  function mapPending() {
+    if (!s.map || !s.mapEdit) return 0;
+    let n = 0;
+    TABLES.filter((t) => t.buf === 'map').forEach((t) => { n += tableChanged(t); });
+    return n;
+  }
+  function renderMapStatus() {
+    const st = $('#mapStatus');
+    st.innerHTML = '';
+    if (!s.mapEdit) { st.append(el('span', 'grow', s.mapError || (canTalk() ? 'Membaca map…' : 'Connect dulu di tab Live.'))); return; }
+    const pend = mapPending();
+    let pill;
+    if (s.busy) pill = el('span', 'pill warn', s.busyText || s.busy);
+    else if (s.lt.flushing || s.lt.dirty.size) pill = el('span', 'pill warn', 'Mengirim…');
+    else if (s.lt.error) pill = el('span', 'pill bad', s.lt.error);
+    else if (s.lt.ok) pill = el('span', 'pill on', 'Live tuning');
+    else pill = el('span', 'pill', s.lt.ok === false ? 'Live tuning off' : 'Offline');
+    st.append(pill);
+    const msg = pend ? `${pend} sel belum di ECU` : s.lt.flashDirty ? 'Belum permanen' : 'Sama dengan ECU';
+    st.append(el('span', 'grow', msg));
+    if ((pend || s.lt.flashDirty) && canTalk() && !s.busy) {
+      if (engineRunning()) { if (!pend) st.append(el('span', 'grow', '')); }
+      else { const b = el('button', 'link', 'Simpan'); b.onclick = () => sendBuffer('map'); st.append(b); }
+    }
   }
 
   function renderMaps() {
-    renderBusy();
-    const err = $('#mapError');
-    err.textContent = s.mapError;
-    err.classList.toggle('show', !!s.mapError);
-    $('#mapSub').textContent = s.map ? `Core ${s.map.core}${s.liveCore && s.liveCore !== s.map.core ? ` (saklar sekarang core ${s.liveCore}, baca ulang)` : ' aktif'}, dibaca ${clock(new Date(s.map.readAt))}.` : 'Map core aktif dibaca otomatis saat ECU terhubung.';
-    const wrap = $('#mapCards');
-    wrap.innerHTML = '';
-    TABLES.filter((t) => t.buf === 'map').forEach((t) => {
-      const card = el('div', 'mapcard');
-      const top = el('div', 'top');
-      const titles = el('div');
-      titles.append(el('h2', '', t.label), el('div', 'muted', `${t.sub}. ${t.rows} baris gas, ${t.cols} kolom rpm.`));
-      top.append(titles);
-      const n = s.mapEdit ? tableChanged(t) : 0;
-      if (n) top.append(el('span', 'time', `${n} diubah`));
-      card.append(top);
-      if (s.mapEdit) {
-        const btn = el('button', 'thumb');
-        btn.setAttribute('aria-label', 'Edit ' + t.label);
-        const cv = el('canvas');
-        btn.append(cv);
-        btn.onclick = () => openGrid(t.id);
-        card.append(btn);
-        requestAnimationFrame(() => drawThumb(cv, t));
-      } else card.append(el('div', 'thumb empty', 'Belum dibaca'));
-      wrap.append(card);
+    const t = specOf(s.mapTable);
+    $('#mapTitle').textContent = t.label;
+    $('#mapSub').textContent = s.map ? `Core ${s.map.core}${s.liveCore && s.liveCore !== s.map.core ? ` · saklar di core ${s.liveCore}, baca ulang` : ''}${t.ascii ? '' : ' · simpan saat mesin mati'}` : 'Map belum terbaca';
+    renderMapStatus();
+    const list = $('#drawerList');
+    list.innerHTML = '';
+    TABLES.filter((x) => x.buf === 'map').forEach((x) => {
+      const b = el('button', 'dlink' + (x.id === s.mapTable ? ' on' : ''));
+      b.append(el('span', '', x.label));
+      const n = s.mapEdit ? tableChanged(x) : 0;
+      if (n) b.append(el('small', '', `${n}`));
+      b.onclick = () => { s.mapTable = x.id; closeDrawer(); mountMapEditor(true); renderMaps(); };
+      list.append(b);
     });
-    const changed = s.map && s.mapEdit ? bytesDiff(s.map.bytes, s.mapEdit) : 0;
-    const sb = $('#mapSend');
-    sb.disabled = !canTalk() || !!s.busy || !changed;
-    sb.textContent = changed ? `Kirim map ke ECU (${TABLES.filter((t) => t.buf === 'map').reduce((a, t) => a + tableChanged(t), 0)} sel)` : 'Kirim map ke ECU';
-    sb.parentElement.classList.toggle('sticky-act', !sb.disabled);
+    const pend = mapPending();
+    $('#mapSend').disabled = !canTalk() || !!s.busy || (!pend && !s.lt.flashDirty);
     $('#mapRead').disabled = !canTalk() || !!s.busy;
-    $('#mapUndoAll').disabled = !changed;
+    $('#mapUndoAll').disabled = !pend;
     $('#saveCopy').disabled = !s.map && !s.cal;
-    renderLiveStatic();
+    if (s.tab === 'map') mountMapEditor(false);
     renderConn();
   }
-
-  function renderSettings() {
-    renderBusy();
-    const err = $('#setError');
-    err.textContent = s.setError;
-    err.classList.toggle('show', !!s.setError);
-    const body = $('#setBody');
-    body.innerHTML = '';
-    if (!s.calEdit) { body.append(el('div', 'panel muted', canTalk() ? 'Setelan belum terbaca. Ketuk Baca ulang.' : 'Sambungkan ECU untuk membaca setelan.')); }
-    else {
-      SETTINGS.forEach((g) => {
-        body.append(el('h3', '', g.group));
-        const list = el('div', 'list');
-        g.items.forEach((it) => list.append(settingRow(it)));
-        body.append(list);
-      });
-      SETTING_TABLES.forEach(([title, ids]) => {
-        body.append(el('h3', '', title));
-        const list = el('div', 'list');
-        ids.forEach((id) => {
-          const t = specOf(id);
-          const b = el('button', 'tablelink');
-          const l = el('div');
-          l.append(el('strong', '', t.label), el('small', '', t.sub));
-          b.append(l);
-          const n = tableChanged(t);
-          b.append(el('span', 'cnt', n ? `${n} diubah` : 'Edit'));
-          b.onclick = () => openGrid(id);
-          list.append(b);
-        });
-        body.append(list);
-      });
-      Array.from(body.children).forEach((c) => { if (c.tagName === 'H3') c.style.marginTop = '22px'; });
-    }
-    const changed = s.cal && s.calEdit ? bytesDiff(s.cal.bytes, s.calEdit) : 0;
-    $('#setSend').disabled = !canTalk() || !!s.busy || !changed;
-    $('#setSend').textContent = changed ? 'Kirim setelan ke ECU (ada perubahan)' : 'Kirim setelan ke ECU';
-    $('#setSend').parentElement.classList.toggle('sticky-act', !$('#setSend').disabled);
-    $('#setRead').disabled = !canTalk() || !!s.busy;
-    $('#setUndoAll').disabled = !changed;
-    $('#setFactory').disabled = !canTalk() || !!s.busy || !s.calEdit;
-    renderCalib();
+  function mountMapEditor(force) {
+    const root = $('#mapEditor');
+    if (!s.mapEdit) { root.innerHTML = ''; s.mapGrid = null; if (s.tab === 'map') s.grid = null; return; }
+    if (force || !s.mapGrid || s.mapGrid.t.id !== s.mapTable || !root.firstChild) s.mapGrid = mountEditor(root, specOf(s.mapTable));
+    if (s.tab === 'map') { s.grid = s.mapGrid; renderGrid(); }
   }
+  function openDrawer() { $('#drawer').classList.add('open'); }
+  function closeDrawer() { $('#drawer').classList.remove('open'); }
 
-  function settingRow(it) {
-    const row = el('div', 'setting');
-    const lab = el('div', 'lab');
-    const orig = rawOf(s.cal.bytes, it.type, it.off);
-    const cur = rawOf(s.calEdit, it.type, it.off);
-    lab.append(el('strong', '', it.label));
-    const changed = orig !== cur;
-    lab.append(el('small', changed ? 'chg' : '', changed ? `Di ECU: ${showSetting(it, orig)}` : (it.note || '\u00a0')));
-    row.append(lab);
-    if (it.bool) {
-      const b = el('button', 'tbtn' + (cur ? ' on' : ''), cur ? 'ON' : 'OFF');
-      b.onclick = () => { snapshot('cal'); putRaw(s.calEdit, it.type, it.off, cur ? 0 : 1); renderSettings(); };
-      row.append(b);
-      return row;
-    }
-    const minus = el('button', 'tbtn', '−');
-    const plus = el('button', 'tbtn', '+');
-    const inp = el('input');
-    inp.inputMode = 'decimal';
-    inp.value = fmt(cur / it.scale, it.dec);
-    if (changed) inp.classList.add('chg');
-    const apply = (v) => {
-      if (!Number.isFinite(v)) { renderSettings(); return; }
-      const clamped = Math.min(it.max, Math.max(it.min, v));
-      if (clamped !== v) s.setError = `${it.label} dibatasi ${it.min} sampai ${it.max}${it.unit ? ' ' + it.unit : ''}.`; else s.setError = '';
-      const raw = Math.round(clamped * it.scale);
-      if (raw === cur) { renderSettings(); return; }
-      snapshot('cal');
-      putRaw(s.calEdit, it.type, it.off, raw);
-      renderSettings();
+  function mountEditor(root, t) {
+    root.innerHTML = `<div class="gridscroll"><table class="grid"></table></div>
+      <div class="tools">
+        <div class="info"></div>
+        <div class="r"><button class="tbtn big" data-a="minus" aria-label="Kurangi">−</button><button class="tbtn big" data-a="plus" aria-label="Tambah">+</button><input data-a="val" inputmode="decimal" placeholder="nilai"><button class="tbtn alt" data-a="step"></button></div>
+        <div class="r"><button class="tbtn" data-a="set">Set</button><button class="tbtn" data-a="pct">+/- %</button><button class="tbtn" data-a="ih">Interp ↔</button><button class="tbtn" data-a="iv">Interp ↕</button></div>
+        <div class="r" style="grid-template-columns:repeat(5,1fr)"><button class="tbtn alt" data-a="i2">2D</button><button class="tbtn alt" data-a="smooth">Halus</button><button class="tbtn alt" data-a="revert">Asli</button><button class="tbtn alt" data-a="undo">Undo</button><button class="tbtn alt" data-a="redo">Redo</button></div>
+      </div>`;
+    const g = { t, root, sel: null, anchor: null, stepIdx: 0, liveKey: null };
+    const table = root.querySelector('table');
+    table.addEventListener('click', (e) => {
+      const td = e.target.closest('td');
+      if (td) { tapCell(g, +td.dataset.r, +td.dataset.c); return; }
+      const th = e.target.closest('th');
+      if (!th) return;
+      if (th.dataset.all) g.sel = { r0: 0, r1: t.rows - 1, c0: 0, c1: t.cols - 1 };
+      else if (th.dataset.r !== undefined) g.sel = { r0: +th.dataset.r, r1: +th.dataset.r, c0: 0, c1: t.cols - 1 };
+      else if (th.dataset.c !== undefined) g.sel = { r0: 0, r1: t.rows - 1, c0: +th.dataset.c, c1: +th.dataset.c };
+      g.anchor = null;
+      s.grid = g;
+      renderGrid();
+    });
+    const val = () => parseFloat(root.querySelector('[data-a=val]').value.replace(',', '.'));
+    const act = {
+      minus: () => { const st = t.steps[g.stepIdx]; forSel(g, (r, c, v) => v - st); },
+      plus: () => { const st = t.steps[g.stepIdx]; forSel(g, (r, c, v) => v + st); },
+      step: () => { g.stepIdx = (g.stepIdx + 1) % t.steps.length; renderTools(g); },
+      set: () => { const v = val(); if (Number.isFinite(v)) forSel(g, () => v); },
+      pct: () => { const p = val(); if (Number.isFinite(p)) forSel(g, (r, c, v) => v * (1 + p / 100)); },
+      ih: () => interp(g, 'h'), iv: () => interp(g, 'v'), i2: () => interp(g, '2d'),
+      smooth: () => smooth(g),
+      revert: () => forSel(g, (r, c) => getVal(t, r, c, false)),
+      undo: () => { undo(t.buf); afterEdit(g, null); },
+      redo: () => { redo(t.buf); afterEdit(g, null); }
     };
-    minus.onclick = () => apply(cur / it.scale - it.step);
-    plus.onclick = () => apply(cur / it.scale + it.step);
-    inp.onchange = () => apply(parseFloat(inp.value.replace(',', '.')));
-    row.append(minus, inp, plus, el('span', 'unit', it.unit || ''));
-    return row;
+    root.querySelectorAll('.tools [data-a]').forEach((b) => { if (b.tagName === 'BUTTON') b.onclick = () => { s.grid = g; act[b.dataset.a](); }; });
+    return g;
   }
-
-  function renderCalib() {
-    const c = s.calib;
-    $('#cal-now').textContent = c && c.now !== null ? c.now : '-';
-    $('#cal-low').textContent = c && c.low !== null ? c.low + (c.setLow ? ' ✓' : '') : (s.cal ? String(rawOf(s.cal.bytes, 'u16', TPS_LOW) >> 2) : '-');
-    $('#cal-high').textContent = c && c.high !== null ? c.high + (c.setHigh ? ' ✓' : '') : (s.cal ? String(rawOf(s.cal.bytes, 'u16', TPS_HIGH) >> 2) : '-');
-    $('#calStart').disabled = !canTalk() || !!s.busy;
-    $('#calStart').textContent = c ? 'Berhenti' : 'Mulai';
-    $('#calLow').disabled = !c || !!s.busy;
-    $('#calHigh').disabled = !c || !!s.busy;
-    $('#calSave').disabled = !c || !(c.setLow || c.setHigh) || !!s.busy;
-  }
-
-  function openGrid(id) {
-    const t = specOf(id);
-    if (!bufOf(t.buf, true)) return;
-    s.grid = { t, anchor: null, sel: null };
-    s.stepIdx = 0;
-    $('#gridTitle').textContent = t.label + (t.buf === 'map' && s.map ? ` core ${s.map.core}` : '');
-    $('#tVal').value = '';
-    renderGrid();
-    $('#gridView').classList.add('open');
-  }
-  function colLabel(t, c) { return t.axis === 'temp' ? TEMPS[c] + '°' : RPM61[c]; }
-  function rowLabel(t, r) { return t.axis === 'map' ? TPS[r] + '%' : 'Nilai'; }
-  function inSel(r, c) { const g = s.grid.sel; return g && r >= g.r0 && r <= g.r1 && c >= g.c0 && c <= g.c1; }
-  function renderGrid() {
-    const g = s.grid;
+  function colLabel(t, c) { return t.axis === 'temp' ? TEMPS[c] + '°' : t.axis === 'map500' ? 1000 + c * 500 : RPM61[c]; }
+  function rowLabel(t, r) { return t.rows > 1 ? TPS[r] : 'Nilai'; }
+  function inSel(g, r, c) { const x = g.sel; return x && r >= x.r0 && r <= x.r1 && c >= x.c0 && c <= x.c1; }
+  function renderGrid(g) {
+    g = g || s.grid;
     if (!g) return;
     const t = g.t;
     const vals = [];
     for (let r = 0; r < t.rows; r++) for (let c = 0; c < t.cols; c++) vals.push(getVal(t, r, c));
     const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo;
-    const orig = bufOf(t.buf, false);
-    let html = `<thead><tr><th data-all="1">${t.axis === 'map' ? 'Gas \\ rpm' : t.axis === 'temp' ? 'Suhu' : 'rpm'}</th>`;
+    const orig = bufOf(t.buf, false), edit = bufOf(t.buf, true);
+    let html = `<thead><tr><th data-all="1">${t.rows > 1 ? 'TPS\\RPM' : t.axis === 'temp' ? '°C' : 'RPM'}</th>`;
     for (let c = 0; c < t.cols; c++) html += `<th data-c="${c}">${colLabel(t, c)}</th>`;
     html += '</tr></thead><tbody>';
     for (let r = 0; r < t.rows; r++) {
       html += `<tr><th data-r="${r}">${rowLabel(t, r)}</th>`;
       for (let c = 0; c < t.cols; c++) {
         const v = vals[r * t.cols + c];
-        const chg = orig && rawOf(orig, t.type, cellOff(t, r, c)) !== rawOf(bufOf(t.buf, true), t.type, cellOff(t, r, c));
-        const cls = [chg ? 'chg' : '', inSel(r, c) ? 'insel' : '', g.anchor && g.anchor.r === r && g.anchor.c === c ? 'anchor' : ''].filter(Boolean).join(' ');
+        const off = cellOff(t, r, c);
+        const chg = orig && rawOf(orig, t.type, off) !== rawOf(edit, t.type, off);
+        const cls = [chg ? 'chg' : '', inSel(g, r, c) ? 'insel' : '', g.anchor && g.anchor.r === r && g.anchor.c === c ? 'anchor' : ''].filter(Boolean).join(' ');
         html += `<td data-r="${r}" data-c="${c}"${cls ? ` class="${cls}"` : ''} style="background:${heat(span > 0 ? (v - lo) / span : 0)}">${fmt(v, t.dec)}</td>`;
       }
       html += '</tr>';
     }
     html += '</tbody>';
-    const grid = $('#grid');
+    const grid = g.root.querySelector('table');
     grid.innerHTML = html;
     grid.classList.toggle('has-sel', !!g.sel);
-    s.liveCell = null;
-    markLiveCell();
-    renderTools();
+    g.liveKey = null;
+    markLiveCell(g);
+    renderTools(g);
   }
-  function renderTools() {
-    const g = s.grid;
+  function renderTools(g) {
     const t = g.t;
-    const info = $('#selInfo');
+    const info = g.root.querySelector('.info');
     info.innerHTML = '';
-    const kind = t.buf;
-    const changed = tableChanged(t);
-    if (!g.sel) info.append(el('span', '', `Ketuk sel awal, lalu sel akhir untuk memilih area. Ketuk judul baris atau kolom untuk memilih satu baris atau kolom.${changed ? ` ${changed} sel diubah.` : ''}`));
+    if (!g.sel) info.append(el('span', '', 'Ketuk sel awal lalu sel akhir untuk pilih area.'));
     else {
       const cells = [];
       for (let r = g.sel.r0; r <= g.sel.r1; r++) for (let c = g.sel.c0; c <= g.sel.c1; c++) cells.push(getVal(t, r, c));
-      const avg = cells.reduce((a, b) => a + b, 0) / cells.length;
       const add = (k, v) => { const sp = el('span', '', k + ' '); sp.append(el('b', '', v)); info.append(sp); };
       if (cells.length === 1) {
-        add(t.axis === 'map' ? `${TPS[g.sel.r0]}% / ${RPM61[g.sel.c0]}` : String(colLabel(t, g.sel.c0)), fmt(cells[0], t.dec));
+        add(t.rows > 1 ? `${TPS[g.sel.r0]}% · ${colLabel(t, g.sel.c0)}` : String(colLabel(t, g.sel.c0)), fmt(cells[0], t.dec));
         const o = getVal(t, g.sel.r0, g.sel.c0, false);
-        if (o !== cells[0]) add('di ECU', fmt(o, t.dec));
+        if (o !== cells[0]) add('ECU', fmt(o, t.dec));
       } else {
         add('Sel', String(cells.length));
         add('Min', fmt(Math.min(...cells), t.dec));
-        add('Maks', fmt(Math.max(...cells), t.dec));
-        add('Rata', fmt(avg, t.dec + 1));
+        add('Max', fmt(Math.max(...cells), t.dec));
+        add('Rata', fmt(cells.reduce((a, b) => a + b, 0) / cells.length, t.dec + 1));
       }
     }
+    const q = (a) => g.root.querySelector(`[data-a=${a}]`);
     const has = !!g.sel;
-    const rect = has && (g.sel.r1 > g.sel.r0 || g.sel.c1 > g.sel.c0);
-    ['#tMinus', '#tPlus', '#tSet', '#tPct', '#tRevert'].forEach((q) => { $(q).disabled = !has; });
-    $('#tIH').disabled = !(has && g.sel.c1 - g.sel.c0 >= 2);
-    $('#tIV').disabled = !(has && g.sel.r1 - g.sel.r0 >= 2);
-    $('#tI2').disabled = !(has && g.sel.c1 - g.sel.c0 >= 1 && g.sel.r1 - g.sel.r0 >= 1);
-    $('#tSmooth').disabled = !rect;
-    $('#tUndo').disabled = !s.undo[kind].length;
-    $('#tRedo').disabled = !s.redo[kind].length;
-    $('#tStep').textContent = '± ' + t.steps[s.stepIdx];
+    ['minus', 'plus', 'set', 'pct', 'revert'].forEach((a) => { q(a).disabled = !has; });
+    q('ih').disabled = !(has && g.sel.c1 - g.sel.c0 >= 2);
+    q('iv').disabled = !(has && g.sel.r1 - g.sel.r0 >= 2);
+    q('i2').disabled = !(has && g.sel.c1 > g.sel.c0 && g.sel.r1 > g.sel.r0);
+    q('smooth').disabled = !(has && (g.sel.r1 > g.sel.r0 || g.sel.c1 > g.sel.c0));
+    q('undo').disabled = !s.undo[t.buf].length;
+    q('redo').disabled = !s.redo[t.buf].length;
+    q('step').textContent = '± ' + t.steps[g.stepIdx];
   }
-  function tapCell(r, c) {
-    const g = s.grid;
+  function tapCell(g, r, c) {
+    s.grid = g;
     if (!g.anchor || (g.sel && (g.sel.r1 > g.sel.r0 || g.sel.c1 > g.sel.c0))) { g.anchor = { r, c }; g.sel = { r0: r, r1: r, c0: c, c1: c }; }
     else if (g.anchor.r === r && g.anchor.c === c) { g.anchor = null; g.sel = null; }
     else { g.sel = { r0: Math.min(g.anchor.r, r), r1: Math.max(g.anchor.r, r), c0: Math.min(g.anchor.c, c), c1: Math.max(g.anchor.c, c) }; g.anchor = null; }
-    renderGrid();
+    renderGrid(g);
   }
-  function forSel(fn) {
-    const g = s.grid;
+  function forSel(g, fn) {
     if (!g.sel) return;
     snapshot(g.t.buf);
     const out = [];
     for (let r = g.sel.r0; r <= g.sel.r1; r++) for (let c = g.sel.c0; c <= g.sel.c1; c++) out.push([r, c, fn(r, c, getVal(g.t, r, c))]);
     out.forEach(([r, c, v]) => { if (Number.isFinite(v)) setVal(g.t, r, c, v); });
-    afterEdit();
+    const rows = [];
+    for (let r = g.sel.r0; r <= g.sel.r1; r++) rows.push(r);
+    afterEdit(g, rows);
   }
-  function afterEdit() { renderGrid(); if (s.grid.t.buf === 'map') renderMaps(); else renderSettings(); }
-  function interp(mode) {
-    const g = s.grid;
+  function afterEdit(g, rows) {
+    const t = g.t;
+    if (t.buf === 'map') {
+      if (rows) queueLive(t, rows);
+      else if (s.lt.ok) TABLES.filter((x) => x.ascii).forEach((x) => { for (let r = 0; r < x.rows; r++) { let d = false; for (let c = 0; c < x.cols; c++) if (rawOf(s.map.bytes, x.type, cellOff(x, r, c)) !== rawOf(s.mapEdit, x.type, cellOff(x, r, c))) d = true; if (d) queueLive(x, [r]); } });
+      renderGrid(g);
+      renderMaps();
+    } else { renderGrid(g); renderSettings(); }
+  }
+  function interp(g, mode) {
+    if (!g.sel) return;
     const { r0, r1, c0, c1 } = g.sel;
     const t = g.t;
     const q = (r, c) => getVal(t, r, c);
@@ -2046,16 +2166,16 @@ nav.tabs button { font-size: 9.5px; }
     const ends = {};
     for (let r = r0; r <= r1; r++) ends['r' + r] = [q(r, c0), q(r, c1)];
     for (let c = c0; c <= c1; c++) ends['c' + c] = [q(r0, c), q(r1, c)];
-    forSel((r, c, v) => {
+    forSel(g, (r, c) => {
       const x = c1 > c0 ? (c - c0) / (c1 - c0) : 0, y = r1 > r0 ? (r - r0) / (r1 - r0) : 0;
       if (mode === 'h') { const [p, z] = ends['r' + r]; return p + (z - p) * x; }
       if (mode === 'v') { const [p, z] = ends['c' + c]; return p + (z - p) * y; }
       return a * (1 - x) * (1 - y) + b * x * (1 - y) + cc * (1 - x) * y + d * x * y;
     });
   }
-  function smooth() {
-    const g = s.grid, t = g.t;
-    forSel((r, c) => {
+  function smooth(g) {
+    const t = g.t;
+    forSel(g, (r, c) => {
       let sum = 0, n = 0;
       for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
         const rr = r + dr, cc = c + dc;
@@ -2065,35 +2185,218 @@ nav.tabs button { font-size: 9.5px; }
       return sum / n;
     });
   }
-  function markLiveCell() {
-    const grid = $('#grid');
-    const prev = grid.querySelector('td.live');
-    if (!s.grid || !s.live || !s.frame) { if (prev) prev.classList.remove('live'); return; }
-    const t = s.grid.t;
-    let r = 0, c = 0;
-    if (t.axis === 'map') { r = tpsRow(s.frame.tps); c = rpmCol(s.frame.rpm, 61); }
-    else if (t.axis === 'temp') c = Math.min(15, Math.max(0, Math.round(s.frame.oil / 10)));
-    else c = rpmCol(s.frame.rpm, 61);
-    const key = r + ':' + c;
-    if (s.liveCell === key && prev) return;
-    s.liveCell = key;
-    if (prev) prev.classList.remove('live');
-    const td = grid.querySelector(`td[data-r="${r}"][data-c="${c}"]`);
+  function markLiveCell(g) {
+    g = g || s.grid;
+    if (!g) return;
+    const table = g.root.querySelector('table');
+    const f = s.frame && Date.now() - s.lastFrameAt < 3000 ? s.frame : null;
+    const t = g.t;
+    let key = null, r = 0, c = 0;
+    if (f) {
+      if (t.rows > 1) { r = tpsRow(f.tps); c = t.axis === 'map500' ? Math.min(30, Math.max(0, Math.round((Math.min(16000, Math.max(1000, f.rpm)) - 1000) / 500))) : rpmCol(f.rpm, 61); }
+      else if (t.axis === 'temp') c = Math.min(15, Math.max(0, Math.round(f.oil / 10)));
+      else c = rpmCol(f.rpm, 61);
+      key = r + ':' + c;
+    }
+    if (g.liveKey === key) return;
+    g.liveKey = key;
+    table.querySelectorAll('td.live, th.act').forEach((n) => n.classList.remove('live', 'act'));
+    if (!key) return;
+    const td = table.querySelector(`td[data-r="${r}"][data-c="${c}"]`);
     if (td) td.classList.add('live');
+    const th1 = table.querySelector(`thead th[data-c="${c}"]`);
+    const th2 = table.querySelector(`tbody th[data-r="${r}"]`);
+    if (th1) th1.classList.add('act');
+    if (th2) th2.classList.add('act');
+    if (td && g.follow !== false && !g.sel) {
+      const sc = g.root.querySelector('.gridscroll');
+      const tr = td.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+      if (tr.left < sr.left + 50 || tr.right > sr.right || tr.top < sr.top + 36 || tr.bottom > sr.bottom) {
+        sc.scrollLeft += tr.left - sr.left - sr.width / 2 + tr.width / 2;
+        sc.scrollTop += tr.top - sr.top - sr.height / 2 + tr.height / 2;
+      }
+    }
   }
   function gridCsv() {
-    const t = s.grid.t;
-    const head = [t.axis === 'map' ? 'TPS%' : ''].concat(Array.from({ length: t.cols }, (_, c) => colLabel(t, c))).join(',');
+    const g = s.mapGrid;
+    if (!g) return;
+    const t = g.t;
+    const head = [t.rows > 1 ? 'TPS%' : ''].concat(Array.from({ length: t.cols }, (_, c) => colLabel(t, c))).join(',');
     const rows = [];
     for (let r = 0; r < t.rows; r++) rows.push([rowLabel(t, r)].concat(Array.from({ length: t.cols }, (_, c) => fmt(getVal(t, r, c), t.dec))).join(','));
     download(`${t.id}_${stamp(new Date())}.csv`, [head].concat(rows).join('\n'), 'text/csv');
+  }
+
+  const ICONS = {
+    limit: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 14l5-5"/><path d="M17 5l3 3"/>',
+    light: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',
+    shift: '<path d="M7 4v16M17 4v6"/><path d="M7 12h10v8"/><circle cx="7" cy="4" r="1.5"/><circle cx="17" cy="4" r="1.5"/>',
+    decel: '<path d="M3 6c5 0 6 12 18 12"/><path d="M17 14l4 4-4 4"/>',
+    idle: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+    fan: '<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7s3 4-2 7M14 12c4 0 7 1 7 4s-4 3-7-2M12 14c0 4-1 7-4 7s-3-4 2-7M10 12c-4 0-7-1-7-4s4-3 7 2"/>',
+    coil: '<rect x="8" y="3" width="8" height="14" rx="2"/><path d="M8 7h8M8 11h8M12 17v4"/>',
+    coilmap: '<path d="M3 20V10M8 20V6M13 20v-8M18 20V4"/><path d="M2 20h20"/>',
+    warm: '<path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v6"/>',
+    warmspark: '<path d="M8 14V6a2 2 0 1 1 4 0v8a4 4 0 1 1-4 0z"/><path d="M18 3l-3 6h4l-3 6"/>',
+    start: '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>',
+    spark: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    temp: '<path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M18 8h3M18 12h3"/>',
+    tps: '<path d="M4 12h16"/><circle cx="12" cy="12" r="8"/><path d="M12 12l5-5"/>',
+    reset: '<path d="M4 4v6h6"/><path d="M5 15a8 8 0 1 0 2-9L4 10"/>'
+  };
+  const svgIcon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k] || ''}</svg>`;
+  const showSet = (it, raw) => it.bool ? (raw ? 'ON' : 'OFF') : `${fmt(raw / it.scale, it.dec)}${it.unit ? ' ' + it.unit : ''}`;
+
+  function tileInfo(tile) {
+    if (!s.calEdit) return { label: tile.label || (SET[tile.id] || specOf(tile.id) || {}).label, value: '-', chg: false };
+    if (tile.kind === 'set') { const it = SET[tile.id]; const a = rawOf(s.cal.bytes, it.type, it.off), b = rawOf(s.calEdit, it.type, it.off); return { label: it.label, value: showSet(it, b), chg: a !== b }; }
+    if (tile.kind === 'group') { const ch = tile.items.some((id) => { const it = SET[id]; return rawOf(s.cal.bytes, it.type, it.off) !== rawOf(s.calEdit, it.type, it.off); }); const it0 = SET[tile.items[0]]; return { label: tile.label, value: it0.bool ? showSet(it0, rawOf(s.calEdit, it0.type, it0.off)) : `${tile.items.length} setelan`, chg: ch }; }
+    if (tile.kind === 'table') { const t = specOf(tile.id); const n = tableChanged(t); return { label: t.label, value: n ? `${n} diubah` : `${t.cols} titik`, chg: !!n }; }
+    if (tile.kind === 'calib') return { label: tile.label, value: `${rawOf(s.calEdit, 'u16', TPS_LOW) >> 2} – ${rawOf(s.calEdit, 'u16', TPS_HIGH) >> 2}`, chg: false };
+    return { label: tile.label, value: 'Muat ke editor', chg: false };
+  }
+
+  function renderSettings() {
+    renderBusy();
+    const err = $('#setError');
+    err.textContent = s.setError;
+    err.classList.toggle('show', !!s.setError);
+    const box = $('#tiles');
+    box.innerHTML = '';
+    TILES.forEach((tile) => {
+      const info = tileInfo(tile);
+      const b = el('button', 'tile' + (info.chg ? ' chg' : ''));
+      b.innerHTML = svgIcon(tile.icon);
+      const d = el('div');
+      d.append(el('b', '', info.label), el('small', '', info.value));
+      b.append(d);
+      b.disabled = !s.calEdit;
+      b.onclick = () => openEngine(tile);
+      box.append(b);
+    });
+    const changed = s.cal && s.calEdit ? bytesDiff(s.cal.bytes, s.calEdit) : 0;
+    $('#setSaveBar').classList.toggle('hidden', !changed);
+    $('#setSend').disabled = !canTalk() || !!s.busy;
+    if (s.engOpen && !$('#engDetail').classList.contains('hidden')) renderEngineDetail(false);
+    renderCalib();
+  }
+
+  function openEngine(tile) {
+    s.engOpen = tile;
+    $('#engHome').classList.add('hidden');
+    $('#engDetail').classList.remove('hidden');
+    $('#engTitle').textContent = tileInfo(tile).label;
+    renderEngineDetail(true);
+  }
+  function closeEngine() {
+    if (s.engOpen && s.engOpen.kind === 'calib') stopCalib();
+    s.engOpen = null;
+    s.engGrid = null;
+    if (s.grid && s.grid.t.buf === 'cal') s.grid = null;
+    $('#engDetail').classList.add('hidden');
+    $('#engDetail').classList.remove('full');
+    $('#engHome').classList.remove('hidden');
+    renderSettings();
+    window.scrollTo(0, 0);
+  }
+  function bigVal(it) {
+    const wrap = el('div');
+    const orig = rawOf(s.cal.bytes, it.type, it.off), cur = rawOf(s.calEdit, it.type, it.off);
+    if (it.bool) {
+      const t = el('button', 'toggle' + (cur ? ' on' : ''), cur ? 'ON' : 'OFF');
+      t.onclick = () => { snapshot('cal'); putRaw(s.calEdit, it.type, it.off, cur ? 0 : 1); renderSettings(); };
+      wrap.append(t);
+      return wrap;
+    }
+    const apply = (v) => {
+      if (!Number.isFinite(v)) { renderEngineDetail(false); return; }
+      const raw = Math.round(Math.min(it.max, Math.max(it.min, v)) * it.scale);
+      if (raw !== rawOf(s.calEdit, it.type, it.off)) { snapshot('cal'); putRaw(s.calEdit, it.type, it.off, raw); }
+      renderSettings();
+    };
+    const row = el('div', 'bigval');
+    const minus = el('button', '', '‹');
+    const plus = el('button', '', '›');
+    const v = el('div', 'v');
+    const inp = el('input');
+    inp.inputMode = 'decimal';
+    inp.value = fmt(cur / it.scale, it.dec);
+    if (orig !== cur) inp.classList.add('chg');
+    inp.onchange = () => apply(parseFloat(inp.value.replace(',', '.')));
+    v.append(inp, el('small', '', it.unit || 'nilai ECU'));
+    minus.onclick = () => apply(rawOf(s.calEdit, it.type, it.off) / it.scale - it.step);
+    plus.onclick = () => apply(rawOf(s.calEdit, it.type, it.off) / it.scale + it.step);
+    row.append(minus, v, plus);
+    const sl = el('input', 'slider');
+    sl.type = 'range';
+    sl.min = it.min; sl.max = it.max; sl.step = it.step;
+    sl.value = cur / it.scale;
+    sl.oninput = () => { inp.value = fmt(+sl.value, it.dec); };
+    sl.onchange = () => apply(+sl.value);
+    const meta = el('div', 'dmeta');
+    const m1 = el('span', '', 'ECU '); m1.append(el('b', '', showSet(it, orig)));
+    meta.append(m1, el('span', '', `${it.min} – ${it.max}`));
+    wrap.append(row, sl, meta);
+    return wrap;
+  }
+  function renderEngineDetail(first) {
+    const tile = s.engOpen;
+    if (!tile || !s.calEdit) return;
+    const body = $('#engBody');
+    const det = $('#engDetail');
+    if (tile.kind === 'table') {
+      det.classList.add('full');
+      if (first || !s.engGrid) { s.engGrid = mountEditor(body, specOf(tile.id)); }
+      s.grid = s.engGrid;
+      renderGrid(s.engGrid);
+      return;
+    }
+    det.classList.remove('full');
+    if (tile.kind === 'set') { body.innerHTML = ''; body.append(bigVal(SET[tile.id])); }
+    else if (tile.kind === 'group') {
+      body.innerHTML = '';
+      tile.items.forEach((id, i) => { const h = el('h3', '', SET[id].label); h.style.marginTop = i ? '34px' : '18px'; body.append(h, bigVal(SET[id])); });
+    } else if (tile.kind === 'calib') {
+      if (first) {
+        body.innerHTML = `<div class="calib"><div><span>Sensor</span><b id="cal-now">-</b></div><div><span>Tutup</span><b id="cal-low">-</b></div><div><span>Buka</span><b id="cal-high">-</b></div></div>
+          <div class="steps"><button class="btn" id="calStart">Mulai</button><button class="btn" id="calLow">1. Gas tutup → Set</button><button class="btn" id="calHigh">2. Gas buka penuh → Set</button><button class="btn primary" id="calSave">3. Simpan</button></div>
+          <p class="note" style="margin-top:12px">Mesin mati, kontak ON.</p>`;
+        $('#calStart').onclick = () => s.calib ? stopCalib() : startCalib();
+        $('#calLow').onclick = () => calibCmd('3612', 'setLow');
+        $('#calHigh').onclick = () => calibCmd('3613', 'setHigh');
+        $('#calSave').onclick = saveCalib;
+      }
+      renderCalib();
+    } else if (tile.kind === 'factory') {
+      if (first) {
+        body.innerHTML = '<p class="note" style="margin:18px 0">Muat setelan pabrik dari ECU ke editor. Kalibrasi TPS tidak ikut diganti. Tekan Simpan ke ECU setelahnya.</p><button class="btn primary" id="facBtn">Muat setelan pabrik</button>';
+        $('#facBtn').onclick = async () => { await loadFactory(); closeEngine(); };
+      }
+      $('#facBtn').disabled = !canTalk() || !!s.busy;
+    }
+  }
+  function renderCalib() {
+    if (!$('#cal-now')) return;
+    const c = s.calib;
+    $('#cal-now').textContent = c && c.now !== null ? c.now : '-';
+    const lo = $('#cal-low'), hi = $('#cal-high');
+    lo.textContent = c && c.low !== null ? c.low : (s.calEdit ? String(rawOf(s.calEdit, 'u16', TPS_LOW) >> 2) : '-');
+    hi.textContent = c && c.high !== null ? c.high : (s.calEdit ? String(rawOf(s.calEdit, 'u16', TPS_HIGH) >> 2) : '-');
+    lo.classList.toggle('ok', !!(c && c.setLow));
+    hi.classList.toggle('ok', !!(c && c.setHigh));
+    $('#calStart').disabled = !canTalk() || !!s.busy;
+    $('#calStart').textContent = c ? 'Berhenti' : 'Mulai';
+    $('#calLow').disabled = !c || !!s.busy;
+    $('#calHigh').disabled = !c || !!s.busy;
+    $('#calSave').disabled = !c || !(c.setLow || c.setHigh) || !!s.busy;
   }
 
   function renderFiles() {
     const bl = $('#backupList');
     bl.innerHTML = '';
     const backups = loadBackups();
-    if (!backups.length) bl.append(el('div', 'item muted', 'Belum ada backup. Backup dibuat otomatis setiap sebelum mengirim ke ECU.'));
+    if (!backups.length) bl.append(el('div', 'item muted', 'Belum ada backup.'));
     backups.forEach((b, i) => {
       const it = el('div', 'item');
       const nm = el('div', 'name', b.name);
@@ -2103,10 +2406,10 @@ nav.tabs button { font-size: 9.5px; }
       const d = el('button', '', 'Unduh'); d.onclick = () => download(b.name + '.json', JSON.stringify(b), 'application/json');
       const x = el('button', 'del', 'Hapus');
       x.onclick = () => {
-        if (!confirm(`Hapus ${b.name}? Backup yang dihapus tidak bisa dikembalikan.`)) return;
+        if (!confirm(`Hapus ${b.name}?`)) return;
         const list = loadBackups();
         list.splice(i, 1);
-        try { localStorage.setItem(BACKUP_KEY, JSON.stringify(list)); } catch (e) { s.setError = e.message; }
+        try { localStorage.setItem(BACKUP_KEY, JSON.stringify(list)); } catch (e) { toast(e.message, true); }
         renderFiles();
       };
       it.append(d, x);
@@ -2114,22 +2417,22 @@ nav.tabs button { font-size: 9.5px; }
     });
     const vl = $('#videoList');
     vl.innerHTML = '';
-    if (!s.videos.length) vl.append(el('div', 'item muted', 'Belum ada video. Tekan Rekam di tab Live.'));
+    if (!s.videos.length) vl.append(el('div', 'item muted', 'Belum ada video.'));
     s.videos.forEach((v) => {
       const it = el('div', 'item');
-      it.append(el('div', 'name', `${v.name} (${v.secs} detik)${v.saved ? ' ✓' : ''}`));
+      it.append(el('div', 'name', `${v.name} · ${v.secs} dtk · ${(v.blob.size / 1048576).toFixed(0)} MB${v.saved ? ' ✓' : ''}`));
       const sv = el('button', '', 'Simpan'); sv.onclick = () => saveVideo(v);
       it.append(sv);
       vl.append(it);
     });
     const ll = $('#logList');
     ll.innerHTML = '';
-    if (!s.logs.length) ll.append(el('div', 'item muted', 'Belum ada rekaman. Tekan Rekam di tab Live.'));
+    if (!s.logs.length) ll.append(el('div', 'item muted', 'Belum ada data.'));
     s.logs.forEach((g) => {
       const it = el('div', 'item');
-      it.append(el('div', 'name', `${g.name} (${g.rows} baris)`));
+      it.append(el('div', 'name', `${g.name} · ${g.rows} baris`));
       const d = el('button', '', 'Unduh'); d.onclick = () => download(g.name, g.text, 'text/csv');
-      const c = el('button', '', 'Salin'); c.onclick = () => copyText(g.text, 'Rekaman');
+      const c = el('button', '', 'Salin'); c.onclick = () => copyText(g.text, 'Data');
       it.append(d, c);
       ll.append(it);
     });
@@ -2138,21 +2441,20 @@ nav.tabs button { font-size: 9.5px; }
   function loadBackupToEditor(b) {
     const bytes = fromB64(b.b64);
     const isMap = b.kind === 'map';
-    if (bytes.length !== (isMap ? MAP_SIZE : CAL_SIZE)) { alert('Ukuran file tidak cocok dengan ECU ini.'); return; }
+    if (bytes.length !== (isMap ? MAP_SIZE : CAL_SIZE)) { toast('Ukuran file tidak cocok', true); return; }
     const target = isMap ? s.mapEdit : s.calEdit;
-    if (!target) { alert(`Baca ${isMap ? 'map' : 'setelan'} dari ECU dulu, baru muat backup.`); return; }
-    if (isMap && b.core && s.map && b.core !== s.map.core && !confirm(`Backup ini dari core ${b.core}, sedangkan editor berisi core ${s.map.core}. Tetap muat?`)) return;
+    if (!target) { toast('Connect ECU dulu', true); return; }
+    if (isMap && b.core && s.map && b.core !== s.map.core && !confirm(`Backup core ${b.core}, editor core ${s.map.core}. Tetap muat?`)) return;
     snapshot(isMap ? 'map' : 'cal');
-    if (!isMap) { const lo = rawOf(target, 'u16', TPS_LOW), hi = rawOf(target, 'u16', TPS_HIGH); target.set(bytes); if (!confirm('Pakai juga kalibrasi TPS dari backup? Pilih Batal untuk mempertahankan kalibrasi sekarang.')) { putRaw(target, 'u16', TPS_LOW, lo); putRaw(target, 'u16', TPS_HIGH, hi); } }
+    if (!isMap) { const lo = rawOf(target, 'u16', TPS_LOW), hi = rawOf(target, 'u16', TPS_HIGH); target.set(bytes); putRaw(target, 'u16', TPS_LOW, lo); putRaw(target, 'u16', TPS_HIGH, hi); }
     else target.set(bytes);
-    logConsole('info', `${b.name} dimuat ke editor. Belum dikirim ke ECU.`);
-    switchTab(isMap ? 'map' : 'set');
+    toast('Dimuat ke editor, belum disimpan');
+    switchTab(isMap ? 'map' : 'engine');
   }
   function saveCopy() {
-    let n = 0;
-    if (s.map && s.mapEdit) { pushBackup(backupEntry('map', s.mapEdit, bytesDiff(s.map.bytes, s.mapEdit) ? 'editan' : 'salinan')); n++; }
-    if (s.cal && s.calEdit) { pushBackup(backupEntry('cal', s.calEdit, bytesDiff(s.cal.bytes, s.calEdit) ? 'editan' : 'salinan')); n++; }
-    if (n) logConsole('info', 'Salinan disimpan di daftar backup.');
+    if (s.map && s.mapEdit) pushBackup(backupEntry('map', s.mapEdit, 'salinan'));
+    if (s.cal && s.calEdit) pushBackup(backupEntry('cal', s.calEdit, 'salinan'));
+    toast('Salinan disimpan');
     renderFiles();
   }
 
@@ -2172,66 +2474,61 @@ nav.tabs button { font-size: 9.5px; }
     if (!s.fields.length) { list.innerHTML = ''; list.append(el('div', 'item muted', 'Belum ada data live.')); return; }
     if (list.children.length !== s.fields.length || !list.querySelector('.v')) {
       list.innerHTML = '';
-      s.fields.forEach((_, i) => { const it = el('div', 'item'); it.append(el('span', 'idx', String(i)), el('span', 'lbl' + (i < FIELD_NAMES.length ? '' : ' unknown'), FIELD_NAMES[i] || 'Belum diketahui'), el('span', 'v', '')); list.append(it); });
+      s.fields.forEach((_, i) => { const it = el('div', 'item'); it.append(el('span', 'idx', String(i)), el('span', 'lbl', FIELD_NAMES[i] || '-'), el('span', 'v', '')); list.append(it); });
     }
     list.querySelectorAll('.v').forEach((n, i) => { n.textContent = s.fields[i]; });
   }
   setInterval(() => {
-    if (s.tab !== 'console' || !s.rawMode) return;
+    if (s.tab !== 'file' || !s.rawMode) return;
     const age = (t) => t ? (Date.now() - t < 10000 ? (Date.now() - t) + ' ms' : '> 10 s') : '-';
     $('#s-echo').textContent = age(s.lastEchoAt);
     $('#s-age').textContent = age(s.lastFrameAt);
   }, 250);
 
-  function renderAll() { renderConn(); renderLiveStatic(); renderMaps(); renderSettings(); }
+  function renderAll() { renderConn(); renderMaps(); renderSettings(); }
   function switchTab(tab) {
     s.tab = tab;
     document.querySelectorAll('.screen').forEach((n) => n.classList.toggle('active', n.id === 'tab-' + tab));
     document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-    if (tab !== 'set' && s.calib) stopCalib();
-    if (tab === 'map') renderMaps();
-    if (tab === 'set') renderSettings();
-    if (tab === 'file') renderFiles();
-    if (tab === 'console') { if (s.rawMode) renderRaw(); else renderConsole(); }
-    if (tab === 'live') { lastGauge = -1; renderLiveData(); }
-    if (tab === 'conn') renderConn();
+    if (tab !== 'engine' && s.calib) stopCalib();
+    closeSheet();
+    s.grid = null;
+    if (tab === 'map') { renderMaps(); mountMapEditor(false); }
+    if (tab === 'engine') { renderSettings(); if (s.engGrid && s.engOpen) s.grid = s.engGrid; }
+    if (tab === 'file') { renderFiles(); if (!s.rawMode) renderConsole(); }
+    if (tab === 'live') { lastGauge = -1; renderLiveStatic(); }
     window.scrollTo(0, 0);
   }
 
   document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-  $('#serialBtn').onclick = connectSerial;
-  $('#connectBtn').onclick = connectBle;
-  $('#disconnectBtn').onclick = disconnect;
-  $('#demoBtn').onclick = () => s.demo ? stopDemo() : startDemo();
-  $('#liveBtn').onclick = () => s.live ? stopLive() : startLive();
+  $('#connBtn').onclick = () => $('#sheet').classList.contains('open') ? closeSheet() : openSheet();
+  $('#sheetBack').onclick = closeSheet;
+  $('#sheetClose').onclick = closeSheet;
+  $('#serialBtn').onclick = () => { connectSerial(); };
+  $('#connectBtn').onclick = () => { connectBle(); };
+  $('#disconnectBtn').onclick = () => { disconnect(); };
+  $('#demoBtn').onclick = () => { if (s.demo) stopDemo(); else { startDemo(); setTimeout(closeSheet, 400); } };
   $('#logBtn').onclick = () => s.logging ? stopLog() : startLog();
   $('#peakReset').onclick = () => { s.peak = 0; schedule(); };
   $('#topReset').onclick = () => { s.topSpeed = 0; schedule(); };
   $('#gpsBtn').onclick = startGps;
-  $('#autoRec').onclick = () => { s.autoRec = !s.autoRec; if (s.autoRec && s.gps === null && navigator.geolocation) startGps(); try { localStorage.setItem('juken.autorec', s.autoRec ? '1' : '0'); } catch (e) { s.autoRec = s.autoRec; } renderLiveStatic(); };
+  $('#autoRec').onclick = () => { s.autoRec = !s.autoRec; if (s.autoRec && s.gps === null && navigator.geolocation) startGps(); try { localStorage.setItem('juken.autorec', s.autoRec ? '1' : '0'); } catch (e) { s.autoRec = !!s.autoRec; } renderLiveStatic(); };
   $('#videoSave').onclick = () => { if (s.videos[0]) saveVideo(s.videos[0]); };
-  try { s.autoRec = localStorage.getItem('juken.autorec') === '1'; } catch (e) { s.autoRec = false; }
-  try {
-    if (localStorage.getItem('juken.gps') === '1' && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then((p) => { if (p.state === 'granted') startGps(); }).catch(() => {});
-  } catch (e) { s.gpsState = 'off'; }
-  $('#mapSend').onclick = () => sendBuffer('map');
-  $('#setSend').onclick = () => sendBuffer('cal');
+  $('#drawerBtn').onclick = openDrawer;
+  $('#drawerClose').onclick = closeDrawer;
+  $('#drawer').addEventListener('click', (e) => { if (e.target.id === 'drawer') closeDrawer(); });
+  $('#mapSend').onclick = () => { closeDrawer(); sendBuffer('map'); };
   $('#mapRead').onclick = async () => {
-    if (s.mapEdit && s.map && bytesDiff(s.map.bytes, s.mapEdit) && !confirm('Ada perubahan yang belum dikirim. Baca ulang tetap menyimpan perubahan di editor. Lanjut?')) return;
-    try { await op('Membaca map', async () => { await halt(); try { await readConfig(); } catch (e) { logConsole('info', e.message); } await loadMap(); }); } catch (e) { s.mapError = e.message; }
+    closeDrawer();
+    try { await op('Membaca map', async () => { await halt(); try { await readConfig(); } catch (e) { logConsole('info', e.message); } await loadMap(); await checkLiveTune(); }); } catch (e) { s.mapError = e.message; }
     await enterLive();
+    mountMapEditor(true);
   };
-  $('#setRead').onclick = async () => {
-    try { await op('Membaca setelan', async () => { await halt(); await loadCal(); }); } catch (e) { s.setError = e.message; }
-    await enterLive();
-  };
-  $('#mapUndoAll').onclick = () => { if (confirm('Buang semua perubahan map yang belum dikirim?')) { snapshot('map'); s.mapEdit.set(s.map.bytes); renderMaps(); } };
-  $('#setUndoAll').onclick = () => { if (confirm('Buang semua perubahan setelan yang belum dikirim?')) { snapshot('cal'); s.calEdit.set(s.cal.bytes); renderSettings(); } };
-  $('#setFactory').onclick = () => { if (confirm('Muat setelan pabrik ECU ke editor? Kalibrasi TPS sekarang dipertahankan. Belum ada yang dikirim.')) loadFactory(); };
-  $('#calStart').onclick = () => s.calib ? stopCalib() : startCalib();
-  $('#calLow').onclick = () => calibCmd('3612', 'setLow');
-  $('#calHigh').onclick = () => calibCmd('3613', 'setHigh');
-  $('#calSave').onclick = saveCalib;
+  $('#mapUndoAll').onclick = () => { if (confirm('Buang perubahan yang belum di ECU?')) { snapshot('map'); s.mapEdit.set(s.map.bytes); closeDrawer(); mountMapEditor(true); renderMaps(); } };
+  $('#gridCsv').onclick = () => { closeDrawer(); gridCsv(); };
+  $('#setSend').onclick = () => sendBuffer('cal');
+  $('#setUndoAll').onclick = () => { if (confirm('Buang semua perubahan setelan?')) { snapshot('cal'); s.calEdit.set(s.cal.bytes); renderSettings(); } };
+  $('#engBack').onclick = closeEngine;
   $('#saveCopy').onclick = saveCopy;
   $('#importBtn').onclick = () => $('#importFile').click();
   $('#importFile').onchange = async (e) => {
@@ -2243,57 +2540,38 @@ nav.tabs button { font-size: 9.5px; }
       b.name = b.name || file.name.replace(/\.json$/, '');
       pushBackup(b);
       renderFiles();
-      logConsole('info', 'File ditambahkan ke daftar backup: ' + b.name);
-    } catch (err) { alert('File ini bukan backup Juken Tuner versi 1.0.'); }
+      toast('File ditambahkan');
+    } catch (err) { toast('Bukan file backup Juken Tuner', true); }
     e.target.value = '';
   };
-  $('#gridBack').onclick = () => { $('#gridView').classList.remove('open'); s.grid = null; renderMaps(); renderSettings(); };
-  $('#gridCsv').onclick = gridCsv;
-  $('#grid').addEventListener('click', (e) => {
-    const g = s.grid;
-    if (!g) return;
-    const td = e.target.closest('td');
-    if (td) { tapCell(+td.dataset.r, +td.dataset.c); return; }
-    const th = e.target.closest('th');
-    if (!th) return;
-    if (th.dataset.all) g.sel = { r0: 0, r1: g.t.rows - 1, c0: 0, c1: g.t.cols - 1 };
-    else if (th.dataset.r !== undefined) g.sel = { r0: +th.dataset.r, r1: +th.dataset.r, c0: 0, c1: g.t.cols - 1 };
-    else if (th.dataset.c !== undefined) g.sel = { r0: 0, r1: g.t.rows - 1, c0: +th.dataset.c, c1: +th.dataset.c };
-    g.anchor = null;
-    renderGrid();
-  });
-  $('#tMinus').onclick = () => { const st = s.grid.t.steps[s.stepIdx]; forSel((r, c, v) => v - st); };
-  $('#tPlus').onclick = () => { const st = s.grid.t.steps[s.stepIdx]; forSel((r, c, v) => v + st); };
-  $('#tStep').onclick = () => { s.stepIdx = (s.stepIdx + 1) % s.grid.t.steps.length; renderTools(); };
-  $('#tSet').onclick = () => { const v = parseFloat($('#tVal').value.replace(',', '.')); if (Number.isFinite(v)) forSel(() => v); };
-  $('#tPct').onclick = () => { const p = parseFloat($('#tVal').value.replace(',', '.')); if (Number.isFinite(p)) forSel((r, c, v) => v * (1 + p / 100)); };
-  $('#tIH').onclick = () => interp('h');
-  $('#tIV').onclick = () => interp('v');
-  $('#tI2').onclick = () => interp('2d');
-  $('#tSmooth').onclick = smooth;
-  $('#tRevert').onclick = () => forSel((r, c) => getVal(s.grid.t, r, c, false));
-  $('#tUndo').onclick = () => { undo(s.grid.t.buf); afterEdit(); };
-  $('#tRedo').onclick = () => { redo(s.grid.t.buf); afterEdit(); };
+  document.querySelectorAll('#tab-file > .seg button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('#tab-file > .seg button').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.segpane').forEach((p) => p.classList.toggle('hidden', p.id !== 'pane-' + b.dataset.seg));
+    if (b.dataset.seg === 'console') { if (s.rawMode) renderRaw(); else renderConsole(); }
+  }));
   $('#clearConsole').onclick = () => { s.console = []; renderConsole(); };
-  $('#segTraffic').onclick = () => { s.rawMode = false; $('#segTraffic').classList.add('on'); $('#segRaw').classList.remove('on'); $('#trafficView').classList.remove('hidden'); $('#rawView').classList.add('hidden'); $('#clearConsole').classList.remove('hidden'); renderConsole(); };
-  $('#segRaw').onclick = () => { s.rawMode = true; $('#segRaw').classList.add('on'); $('#segTraffic').classList.remove('on'); $('#rawView').classList.remove('hidden'); $('#trafficView').classList.add('hidden'); $('#clearConsole').classList.add('hidden'); renderRaw(); };
+  $('#segTraffic').onclick = () => { s.rawMode = false; $('#segTraffic').classList.add('on'); $('#segRaw').classList.remove('on'); $('#trafficView').classList.remove('hidden'); $('#rawView').classList.add('hidden'); renderConsole(); };
+  $('#segRaw').onclick = () => { s.rawMode = true; $('#segRaw').classList.add('on'); $('#segTraffic').classList.remove('on'); $('#rawView').classList.remove('hidden'); $('#trafficView').classList.add('hidden'); renderRaw(); };
   $('#cmdForm').onsubmit = (e) => {
     e.preventDefault();
     const cmd = $('#cmdInput').value.trim().toUpperCase();
     $('#cmdInput').value = '';
     if (!cmd) return;
     const op4 = cmd.split(';')[0];
-    if (!(/^16[0-9A-F]{2}$/.test(op4) || ['1B00', '1500', '1501', '1502', '4601'].includes(op4))) { logConsole('info', 'Diblokir: konsol hanya untuk perintah baca (16xx, 150x, 1B00, 4601).'); return; }
+    if (!(/^16[0-9A-F]{2}$/.test(op4) || ['1B00', '1500', '1501', '1502', '4601'].includes(op4))) { logConsole('info', 'Diblokir: hanya perintah baca.'); renderConsole(); return; }
     if (!canTalk()) { logConsole('info', 'ECU belum terhubung.'); return; }
-    if (s.busy) { logConsole('info', 'Tunggu proses ' + s.busy + ' selesai.'); return; }
+    if (s.busy) { logConsole('info', 'Tunggu: ' + s.busy); return; }
     send(cmd);
   };
   window.addEventListener('resize', () => { lastGauge = -1; renderLiveData(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastGauge = -1; renderLiveData(); });
+  try { s.autoRec = localStorage.getItem('juken.autorec') === '1'; } catch (e) { s.autoRec = false; }
+  try {
+    if (localStorage.getItem('juken.gps') === '1' && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then((p) => { if (p.state === 'granted') startGps(); }).catch(() => {});
+  } catch (e) { s.gpsState = 'off'; }
   window.__juken = s;
 
-  $('#pageVer').textContent = 'Versi halaman ' + PAGE_VERSION;
-  logConsole('info', 'Juken Tuner versi halaman ' + PAGE_VERSION + (navigator.serial ? ', sambung langsung tersedia' : '') + (navigator.bluetooth ? ', bridge BLE tersedia' : ''));
+  logConsole('info', 'Juken Tuner v' + PAGE_VERSION + (navigator.serial ? ' · kabel langsung' : '') + (navigator.bluetooth ? ' · bridge BLE' : ''));
   renderAll();
   renderFiles();
 })();
