@@ -349,6 +349,37 @@ table.grid { border-spacing: 1px; font-size: 13px; }
 .toast { position: fixed; left: 50%; bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 14px); transform: translateX(-50%) translateY(20px); background: #101613; border: 1px solid var(--line-strong); color: var(--text); padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 60; max-width: 90vw; text-align: center; }
 .toast.show { opacity: 1; transform: translateX(-50%); }
 .toast.bad { color: var(--danger); border-color: rgba(255, 77, 94, 0.5); }
+.tile.active { border-color: rgba(61, 255, 143, 0.6); box-shadow: var(--glow-neon); }
+.tile.active small { color: var(--neon); }
+.livebar.four { grid-template-columns: repeat(4, 1fr); padding: 0 0 6px; }
+.livebar.four b { font-size: 24px; }
+.bfpager { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+.bfpager b { text-align: center; font-size: 17px; font-weight: 800; color: var(--volt); }
+.bfpager button { height: 44px; border: 0; background: none; color: var(--neon); font-size: 18px; cursor: pointer; }
+#bfRadar { display: block; width: min(100%, 46vh); margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+.bfring { fill: none; stroke: rgba(61, 255, 143, 0.28); }
+.bfspoke { stroke: rgba(247, 231, 51, 0.45); }
+.bflab { fill: var(--text); font: 600 12px var(--font); cursor: pointer; }
+.bflab.sel { fill: var(--volt); font-weight: 800; }
+#bfPoly { fill: rgba(61, 255, 143, 0.12); stroke: #EEF5EF; stroke-width: 2; stroke-linejoin: round; pointer-events: none; }
+.bfnode { fill: #EEF5EF; cursor: grab; }
+.bfnode.sel { fill: var(--volt); filter: drop-shadow(0 0 6px rgba(247, 231, 51, 0.8)); }
+#bfPower { cursor: pointer; outline: none; }
+#bfPower circle { fill: #050907; stroke: currentColor; stroke-width: 1.5; }
+#bfPower path { fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; }
+#bfPower { color: var(--danger); }
+#bfPower.on { color: var(--neon); filter: drop-shadow(0 0 8px rgba(61, 255, 143, 0.7)); }
+#bfPower.busy, #bfPower.partial { color: var(--volt); }
+#bfPower:focus-visible circle { stroke-width: 4; }
+.bfname { text-align: center; font-size: 14px; font-weight: 700; margin-top: 2px; }
+.bfval { margin-top: 6px; }
+.bfval button { min-height: 84px; }
+.bfval .v input { font-size: 40px; }
+.bfstat { text-align: center; font-size: 13px; font-weight: 600; color: var(--dim); margin: 10px 0 0; }
+.bfstat b { color: var(--danger); }
+.bfstat.on b { color: var(--neon); }
+.bfstat.partial b { color: var(--volt); }
+.bfstat small { display: block; margin-top: 2px; color: var(--volt); }
 </style>
 </head>
 <body>
@@ -510,7 +541,7 @@ table.grid { border-spacing: 1px; font-size: 13px; }
 
 <script>
 (() => {
-  const PAGE_VERSION = '1.2';
+  const PAGE_VERSION = '1.3.1';
   const SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
   const RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
   const TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
@@ -573,6 +604,7 @@ table.grid { border-spacing: 1px; font-size: 13px; }
   ];
   const SET = Object.fromEntries(SETTINGS.map((x) => [x.id, x]));
   const TILES = [
+    { kind: 'backfire', id: 'backfire', label: 'Backfire', icon: 'fire' },
     { kind: 'set', id: 'RpmLimit', icon: 'limit' },
     { kind: 'set', id: 'Rpm_ShiftLight', icon: 'light' },
     { kind: 'set', id: 'ShiftDelay', icon: 'shift' },
@@ -1112,6 +1144,7 @@ table.grid { border-spacing: 1px; font-size: 13px; }
     if (!keepEdits) { s.mapEdit = bytes.slice(); s.undo.map = []; s.redo.map = []; }
     else logConsole('info', 'Map dibaca ulang. Perubahan yang belum dikirim tetap disimpan di editor.');
     s.mapError = '';
+    bfSync();
   }
 
   function backupEntry(kind, bytes, label) {
@@ -1910,6 +1943,7 @@ table.grid { border-spacing: 1px; font-size: 13px; }
     $('#m-rpm').textContent = rpm;
     $('#m-tps').textContent = f ? f.tps : 0;
     $('#m-afr').textContent = hasAfr ? fmt(f.afr, 2) : '-';
+    renderBackfireLive(f, hasAfr ? fmt(f.afr, 2) : '-');
   }
 
   function renderLiveStatic() {
@@ -2000,7 +2034,7 @@ table.grid { border-spacing: 1px; font-size: 13px; }
   function renderMaps() {
     const t = specOf(s.mapTable);
     $('#mapTitle').textContent = t.label;
-    $('#mapSub').textContent = s.map ? `Core ${s.map.core}${s.liveCore && s.liveCore !== s.map.core ? ` · saklar di core ${s.liveCore}, baca ulang` : ''}${t.ascii ? '' : ' · simpan saat mesin mati'}` : 'Map belum terbaca';
+    $('#mapSub').textContent = s.map ? `Core ${s.map.core}${s.liveCore && s.liveCore !== s.map.core ? ` · saklar di core ${s.liveCore}, baca ulang` : ''}${Object.keys(BF_MODES).some((m) => bfState(m) !== 'off') ? ' · Backfire ON' : ''}${t.ascii ? '' : ' · simpan saat mesin mati'}` : 'Map belum terbaca';
     renderMapStatus();
     const list = $('#drawerList');
     list.innerHTML = '';
@@ -2228,6 +2262,7 @@ table.grid { border-spacing: 1px; font-size: 13px; }
   }
 
   const ICONS = {
+    fire: '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-4 2.500-5 0 2 1 3 2 3 1-3-0.500-6 1.500-9z"/>',
     limit: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 14l5-5"/><path d="M17 5l3 3"/>',
     light: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',
     shift: '<path d="M7 4v16M17 4v6"/><path d="M7 12h10v8"/><circle cx="7" cy="4" r="1.5"/><circle cx="17" cy="4" r="1.5"/>',
@@ -2249,12 +2284,299 @@ table.grid { border-spacing: 1px; font-size: 13px; }
   const showSet = (it, raw) => it.bool ? (raw ? 'ON' : 'OFF') : `${fmt(raw / it.scale, it.dec)}${it.unit ? ' ' + it.unit : ''}`;
 
   function tileInfo(tile) {
+    if (tile.kind === 'backfire') { const a = Object.keys(BF_MODES).filter((m) => bfState(m) !== 'off'); return { label: tile.label, value: a.length ? a.map((m) => BF_MODES[m].short).join(' + ') + ' ON' : 'OFF', chg: false, on: a.length > 0 }; }
     if (!s.calEdit) return { label: tile.label || (SET[tile.id] || specOf(tile.id) || {}).label, value: '-', chg: false };
     if (tile.kind === 'set') { const it = SET[tile.id]; const a = rawOf(s.cal.bytes, it.type, it.off), b = rawOf(s.calEdit, it.type, it.off); return { label: it.label, value: showSet(it, b), chg: a !== b }; }
     if (tile.kind === 'group') { const ch = tile.items.some((id) => { const it = SET[id]; return rawOf(s.cal.bytes, it.type, it.off) !== rawOf(s.calEdit, it.type, it.off); }); const it0 = SET[tile.items[0]]; return { label: tile.label, value: it0.bool ? showSet(it0, rawOf(s.calEdit, it0.type, it0.off)) : `${tile.items.length} setelan`, chg: ch }; }
     if (tile.kind === 'table') { const t = specOf(tile.id); const n = tableChanged(t); return { label: t.label, value: n ? `${n} diubah` : `${t.cols} titik`, chg: !!n }; }
     if (tile.kind === 'calib') return { label: tile.label, value: `${rawOf(s.calEdit, 'u16', TPS_LOW) >> 2} – ${rawOf(s.calEdit, 'u16', TPS_HIGH) >> 2}`, chg: false };
     return { label: tile.label, value: 'Muat ke editor', chg: false };
+  }
+
+  const BF_KEY = 'juken.backfire';
+  const BF_TABLES = ['base', 'fuel', 'ign'];
+  const BF_RPM = Array.from({ length: 28 }, (_, i) => 2500 + i * 500);
+  const range = (a, b, st) => Array.from({ length: Math.round((b - a) / st) + 1 }, (_, i) => +(a + i * st).toFixed(2));
+  const BF_AXES = {
+    rpmFrom: { label: 'RPM awal', unit: 'rpm', dec: 0, vals: BF_RPM },
+    rpmTo: { label: 'RPM akhir', unit: 'rpm', dec: 0, vals: BF_RPM },
+    tpsFrom: { label: 'TPS awal', unit: '%', dec: 0, vals: TPS.slice(1) },
+    tpsTo: { label: 'TPS akhir', unit: '%', dec: 0, vals: TPS.slice(1) },
+    base: { label: 'Base Map', unit: 'ms', dec: 2, vals: range(0, 5, 0.05) },
+    fuel: { label: 'Fuel Corr', unit: '%', dec: 0, vals: range(-100, 100, 1) },
+    ign: { label: 'Ignition', unit: '°', dec: 1, vals: range(0, 40, 0.5) }
+  };
+  const BF_MODES = {
+    open: { title: 'Open Throttle Backfire', short: 'Open', axes: ['rpmFrom', 'rpmTo', 'tpsFrom', 'tpsTo', 'base', 'fuel', 'ign'] },
+    close: { title: 'Close Throttle Backfire', short: 'Close', axes: ['rpmFrom', 'rpmTo', 'base', 'fuel', 'ign'] }
+  };
+  const bf = {
+    mode: 'close', sel: 'rpmFrom', busy: '', timer: null,
+    cfg: {
+      close: { rpmFrom: 3000, rpmTo: 10000, base: 0.8, fuel: 0, ign: 0 },
+      open: { rpmFrom: 6000, rpmTo: 7000, tpsFrom: 50, tpsTo: 100, base: 0.8, fuel: 0, ign: 0 }
+    },
+    rec: {}
+  };
+  try {
+    const d = JSON.parse(localStorage.getItem(BF_KEY) || '{}');
+    ['open', 'close'].forEach((m) => { if (d.cfg && d.cfg[m]) BF_MODES[m].axes.forEach((a) => { if (BF_AXES[a].vals.includes(d.cfg[m][a])) bf.cfg[m][a] = d.cfg[m][a]; }); });
+    if (d.rec) bf.rec = d.rec;
+  } catch (e) { bf.rec = {}; }
+  const bfStore = () => { try { localStorage.setItem(BF_KEY, JSON.stringify({ cfg: bf.cfg, rec: bf.rec })); return true; } catch (e) { return false; } };
+  const bfKey = (mode) => `${s.demo ? 'demo' : 'ecu'}_${s.map ? s.map.core : 0}_${mode}`;
+  function bfKept(mode) {
+    if (!s.map) return null;
+    const r = bf.rec[bfKey(mode)];
+    return r && !(r.identity && s.identity && r.identity !== s.identity) ? r : null;
+  }
+  function bfRec(mode) { const r = bfKept(mode); return r && !r.off ? r : null; }
+  const bfRows = (mode, c) => mode === 'close' ? [0] : TPS.map((_, i) => i).filter((i) => i > 0 && TPS[i] >= c.tpsFrom && TPS[i] <= c.tpsTo);
+  function bfCells(mode, c) {
+    const out = [];
+    BF_TABLES.forEach((id) => {
+      const t = specOf(id);
+      bfRows(mode, c).forEach((r) => { for (let k = 0; k < t.cols; k++) { const rpm = +colLabel(t, k); if (rpm >= c.rpmFrom && rpm <= c.rpmTo) out.push([id, r, k]); } });
+    });
+    return out;
+  }
+  function bfMatch(rec, which) {
+    return rec.cells.every(([id, r, k, raw]) => {
+      const t = specOf(id);
+      const want = which === 'orig' ? raw : Math.round(rec.cfg[id] * t.scale);
+      return Math.abs(rawOf(s.map.bytes, t.type, cellOff(t, r, k)) - want) <= (t.quant ? t.quant / 2 : 0);
+    });
+  }
+  function bfState(mode) {
+    const rec = bfRec(mode);
+    if (!rec) return 'off';
+    return bfMatch(rec, 'target') ? 'on' : 'partial';
+  }
+  function bfSync() {
+    if (!s.map || bf.busy) return;
+    Object.keys(BF_MODES).forEach((mode) => {
+      const rec = bfKept(mode);
+      if (!rec) return;
+      const orig = bfMatch(rec, 'orig'), target = bfMatch(rec, 'target');
+      if (orig === target) return;
+      if (!rec.off === target) return;
+      if (!rec.off && !orig) return;
+      rec.off = !target;
+      if (target) BF_MODES[mode].axes.forEach((x) => { bf.cfg[mode][x] = rec.cfg[x]; });
+      bfStore();
+      logConsole('info', `Backfire ${BF_MODES[mode].short} ${target ? 'masih ON di ECU' : 'OFF: ECU memakai map asli'}.`);
+    });
+    renderBackfire();
+  }
+  const bfRestore = (rec) => rec.cells.forEach(([id, r, k, raw]) => setVal(specOf(id), r, k, raw / specOf(id).scale));
+  function bfBackup() {
+    if (Object.keys(BF_MODES).some((m) => bfRec(m))) return;
+    const entry = backupEntry('map', s.map.bytes, 'sebelum_backfire');
+    const last = loadBackups().find((b) => b.name && b.name.includes('sebelum_backfire') && b.core === entry.core);
+    if (!last || last.b64 !== entry.b64) pushBackup(entry);
+  }
+  async function bfCommit(cells) {
+    const rows = {};
+    cells.forEach(([id, r]) => { (rows[id] = rows[id] || new Set()).add(r); });
+    s.undo.map = [];
+    s.redo.map = [];
+    if (!s.lt.ok) {
+      const before = s.map.bytes;
+      await sendBuffer('map');
+      return s.map.bytes !== before;
+    }
+    BF_TABLES.forEach((id) => { if (rows[id]) queueLive(specOf(id), [...rows[id]]); });
+    const total = s.lt.dirty.size;
+    const t0 = Date.now();
+    while ((s.lt.dirty.size || s.lt.flushing) && canTalk() && Date.now() - t0 < 90000) {
+      await sleep(120);
+      bf.busy = s.lt.error ? 'ECU tidak membalas, mencoba lagi' : `Mengirim ${Math.max(0, total - s.lt.dirty.size)}/${total}`;
+      renderBackfire();
+    }
+    return !s.lt.dirty.size && !s.lt.flushing;
+  }
+  function bfBlocked() {
+    if (!canTalk() || !s.map) return 'Connect ECU dulu';
+    if (s.busy || bf.busy) return 'Tunggu proses selesai';
+    if (s.liveCore && s.liveCore !== s.map.core) return `Saklar di core ${s.liveCore}, baca ulang map dulu`;
+    if (!s.lt.ok && engineRunning()) return 'Live tuning off, matikan mesin dulu';
+    return '';
+  }
+  async function bfApply(mode, on) {
+    const why = bfBlocked();
+    if (why) { toast(why, true); return; }
+    const key = bfKey(mode), old = bfRec(mode);
+    const prevEdit = s.mapEdit.slice(), prevRec = bf.rec[key];
+    if (!old) delete bf.rec[key];
+    let cells = old ? old.cells : [];
+    if (on) {
+      bfBackup();
+      if (old) bfRestore(old);
+      const c = { ...bf.cfg[mode] };
+      const fresh = bfCells(mode, c).map(([id, r, k]) => { const t = specOf(id); return [id, r, k, rawOf(s.mapEdit, t.type, cellOff(t, r, k))]; });
+      bf.rec[key] = { identity: s.identity, cfg: c, cells: fresh };
+      if (!bfStore()) { bf.rec[key] = prevRec; if (!prevRec) delete bf.rec[key]; s.mapEdit.set(prevEdit); toast('Penyimpanan penuh, hapus backup lama dulu', true); return; }
+      fresh.forEach(([id, r, k]) => setVal(specOf(id), r, k, c[id]));
+      cells = cells.concat(fresh);
+    } else {
+      if (!old) return;
+      bfRestore(old);
+    }
+    bf.busy = 'Mengirim';
+    renderBackfire();
+    let ok = false;
+    try { ok = await bfCommit(cells); }
+    finally { bf.busy = ''; }
+    if (!ok && !s.lt.ok) {
+      s.mapEdit.set(prevEdit);
+      if (prevRec) bf.rec[key] = prevRec; else delete bf.rec[key];
+      bfStore();
+    } else if (!on && s.map && bfMatch(old, 'orig')) { old.off = true; bfStore(); }
+    const st = bfState(mode);
+    if (ok) toast(`Backfire ${BF_MODES[mode].short} ${st === 'on' ? 'ON' : st === 'off' ? 'OFF, map asli kembali' : 'belum lengkap'}`, st === 'partial');
+    else if (s.lt.ok) toast('Belum semua terkirim. Cek koneksi lalu ulangi.', true);
+    renderMaps();
+    renderSettings();
+  }
+  function bfSet(mode, axis, v, commit) {
+    const c = bf.cfg[mode];
+    const vals = BF_AXES[axis].vals;
+    let best = vals[0];
+    vals.forEach((x) => { if (Math.abs(x - v) < Math.abs(best - v)) best = x; });
+    c[axis] = best;
+    [['rpmFrom', 'rpmTo'], ['tpsFrom', 'tpsTo']].forEach(([a, b]) => {
+      if (axis === a && c[b] < best) c[b] = best;
+      if (axis === b && c[a] > best) c[a] = best;
+    });
+    renderBackfire();
+    if (!commit) return;
+    bfStore();
+    clearTimeout(bf.timer);
+    if (bfState(mode) !== 'off') bf.timer = setTimeout(() => bfLiveUpdate(mode), 700);
+  }
+  function bfLiveUpdate(mode) {
+    const rec = bfRec(mode);
+    if (!rec) return;
+    if (BF_MODES[mode].axes.every((a) => rec.cfg[a] === bf.cfg[mode][a]) && bfState(mode) === 'on') return;
+    if (bf.busy || s.busy) { bf.timer = setTimeout(() => bfLiveUpdate(mode), 700); return; }
+    if (!s.lt.ok) { toast('Tekan OFF lalu ON untuk memakai nilai baru'); return; }
+    bfApply(mode, true);
+  }
+  function bfStep(dir) {
+    const vals = BF_AXES[bf.sel].vals;
+    const i = vals.indexOf(bf.cfg[bf.mode][bf.sel]) + dir;
+    if (i >= 0 && i < vals.length) bfSet(bf.mode, bf.sel, vals[i], true);
+  }
+
+  const BF_C = 180, BF_R0 = 46, BF_R1 = 132;
+  const bfAng = (i, n) => -Math.PI / 2 + i * 2 * Math.PI / n;
+  const bfPt = (r, a) => [+(BF_C + r * Math.cos(a)).toFixed(1), +(BF_C + r * Math.sin(a)).toFixed(1)];
+  const bfRad = (axis, v) => { const vals = BF_AXES[axis].vals; return BF_R0 + (BF_R1 - BF_R0) * vals.indexOf(v) / (vals.length - 1); };
+  function buildBackfire(body) {
+    body.innerHTML = `<div class="livebar four"><div><span>RPM</span><b id="b-rpm">0</b></div><div><span>TPS%</span><b id="b-tpsv">0</b></div><div><span>AFR</span><b id="b-afrv">-</b></div><div><span>EOT</span><b id="b-eot">-</b></div></div>
+      <div class="bfpager"><button id="bfPrev" aria-label="Mode sebelumnya">◀</button><b id="bfTitle"></b><button id="bfNext" aria-label="Mode berikutnya">▶</button></div>
+      <svg id="bfRadar" viewBox="0 0 360 360"></svg>
+      <div class="bfname" id="bfName"></div>
+      <div class="bigval bfval"><button id="bfMinus" aria-label="Kurangi">‹</button><div class="v"><input id="bfVal" inputmode="decimal" aria-label="Nilai"><small id="bfUnit"></small></div><button id="bfPlus" aria-label="Tambah">›</button></div>
+      <p class="bfstat" id="bfStat"></p>`;
+    const flip = () => { bf.mode = bf.mode === 'open' ? 'close' : 'open'; if (!BF_MODES[bf.mode].axes.includes(bf.sel)) bf.sel = 'rpmFrom'; drawRadar(); renderBackfire(); };
+    $('#bfPrev').onclick = flip;
+    $('#bfNext').onclick = flip;
+    const hold = (b, dir) => {
+      let t = null;
+      const stop = () => { clearTimeout(t); t = null; };
+      const rep = () => { bfStep(dir); t = setTimeout(rep, 90); };
+      b.addEventListener('pointerdown', () => { stop(); t = setTimeout(rep, 450); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, stop));
+      b.addEventListener('contextmenu', (e) => e.preventDefault());
+      b.onclick = () => bfStep(dir);
+    };
+    hold($('#bfMinus'), -1);
+    hold($('#bfPlus'), 1);
+    $('#bfVal').onchange = () => { const v = parseFloat($('#bfVal').value.replace(',', '.')); if (Number.isFinite(v)) bfSet(bf.mode, bf.sel, v, true); $('#bfVal').blur(); renderBackfire(); };
+    const svg = $('#bfRadar');
+    let drag = null;
+    const pos = (e) => { const b = svg.getBoundingClientRect(); return [(e.clientX - b.left) * 360 / b.width, (e.clientY - b.top) * 360 / b.height]; };
+    const move = (e) => {
+      const [x, y] = pos(e), a = bfAng(drag.i, drag.axes.length);
+      const r = (x - BF_C) * Math.cos(a) + (y - BF_C) * Math.sin(a);
+      const vals = BF_AXES[drag.axis].vals;
+      const k = Math.round(Math.min(1, Math.max(0, (r - BF_R0) / (BF_R1 - BF_R0))) * (vals.length - 1));
+      bfSet(bf.mode, drag.axis, vals[k], false);
+    };
+    svg.addEventListener('pointerdown', (e) => {
+      const [x, y] = pos(e);
+      const axes = BF_MODES[bf.mode].axes;
+      if (Math.hypot(x - BF_C, y - BF_C) < 28) return;
+      let hit = null, best = 26;
+      axes.forEach((axis, i) => { const [px, py] = bfPt(bfRad(axis, bf.cfg[bf.mode][axis]), bfAng(i, axes.length)); const d = Math.hypot(px - x, py - y); if (d < best) { best = d; hit = { axis, i, axes }; } });
+      if (!hit) {
+        const n = axes.length;
+        const i = ((Math.round((Math.atan2(y - BF_C, x - BF_C) + Math.PI / 2) / (2 * Math.PI / n)) % n) + n) % n;
+        bf.sel = axes[i];
+        renderBackfire();
+        return;
+      }
+      bf.sel = hit.axis;
+      drag = { ...hit, x, y, moved: false };
+      svg.setPointerCapture(e.pointerId);
+      renderBackfire();
+    });
+    svg.addEventListener('pointermove', (e) => { if (!drag) return; const [x, y] = pos(e); if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) < 5) return; drag.moved = true; move(e); });
+    ['pointerup', 'pointercancel'].forEach((ev) => svg.addEventListener(ev, () => { if (!drag) return; const d = drag; drag = null; if (d.moved) bfSet(bf.mode, d.axis, bf.cfg[bf.mode][d.axis], true); }));
+    drawRadar();
+  }
+  function drawRadar() {
+    const svg = $('#bfRadar');
+    if (!svg) return;
+    const axes = BF_MODES[bf.mode].axes, n = axes.length;
+    let h = '<defs><radialGradient id="bfBg"><stop offset="0" stop-color="#0E2A1C"/><stop offset="1" stop-color="#06110C"/></radialGradient></defs>';
+    h += `<circle cx="180" cy="180" r="${BF_R1 + 8}" fill="url(#bfBg)" stroke="#EEF5EF" stroke-opacity=".7"/>`;
+    for (let k = 1; k <= 5; k++) h += `<circle cx="180" cy="180" r="${BF_R0 + (BF_R1 - BF_R0) * (k - 1) / 5}" class="bfring"/>`;
+    axes.forEach((axis, i) => {
+      const a = bfAng(i, n), p0 = bfPt(30, a), p1 = bfPt(BF_R1 + 16, a);
+      h += `<line x1="${p0[0]}" y1="${p0[1]}" x2="${p1[0]}" y2="${p1[1]}" class="bfspoke"/>`;
+      const low = Math.sin(a) > 0.3, rr = low ? 165 : 154, w = Math.PI / n * 0.98;
+      const q0 = bfPt(rr, low ? a + w : a - w), q1 = bfPt(rr, low ? a - w : a + w);
+      h += `<path id="bfp${i}" d="M${q0} A${rr} ${rr} 0 0 ${low ? 0 : 1} ${q1}" fill="none"/><text class="bflab" data-x="${axis}"><textPath href="#bfp${i}" startOffset="50%" text-anchor="middle">${BF_AXES[axis].label}</textPath></text>`;
+    });
+    h += '<polygon id="bfPoly"/>';
+    axes.forEach((axis) => { h += `<circle class="bfnode" data-x="${axis}" r="10"/>`; });
+    h += '<g id="bfPower" role="button" tabindex="0" aria-label="Backfire ON atau OFF"><circle cx="180" cy="180" r="27"/><path d="M180 167v13M171.500 171.500a12 12 0 1 0 17 0"/></g>';
+    svg.innerHTML = h;
+    const toggle = () => bfApply(bf.mode, bfState(bf.mode) === 'off');
+    $('#bfPower').addEventListener('click', toggle);
+    $('#bfPower').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  }
+  function renderBackfire() {
+    if (!$('#bfRadar')) return;
+    const mode = bf.mode, c = bf.cfg[mode], axes = BF_MODES[mode].axes, n = axes.length;
+    const st = bfState(mode);
+    $('#bfTitle').textContent = BF_MODES[mode].title;
+    const pts = axes.map((axis, i) => bfPt(bfRad(axis, c[axis]), bfAng(i, n)));
+    $('#bfPoly').setAttribute('points', pts.map((p) => p.join(',')).join(' '));
+    $('#bfRadar').querySelectorAll('.bfnode').forEach((nd, i) => { nd.setAttribute('cx', pts[i][0]); nd.setAttribute('cy', pts[i][1]); nd.classList.toggle('sel', axes[i] === bf.sel); });
+    $('#bfRadar').querySelectorAll('.bflab').forEach((t) => t.classList.toggle('sel', t.dataset.x === bf.sel));
+    const pw = $('#bfPower');
+    pw.setAttribute('class', bf.busy ? 'busy' : st);
+    pw.setAttribute('aria-pressed', st === 'on' ? 'true' : 'false');
+    const ax = BF_AXES[bf.sel];
+    $('#bfName').textContent = ax.label;
+    if (document.activeElement !== $('#bfVal')) $('#bfVal').value = fmt(c[bf.sel], ax.dec);
+    $('#bfUnit').textContent = ax.unit;
+    const zone = `TPS ${mode === 'close' ? '0' : c.tpsFrom === c.tpsTo ? c.tpsFrom : `${c.tpsFrom}–${c.tpsTo}`}% · ${c.rpmFrom}–${c.rpmTo} rpm`;
+    const box = $('#bfStat');
+    box.innerHTML = '';
+    box.className = 'bfstat ' + (bf.busy ? 'partial' : st);
+    box.append(el('b', '', bf.busy || (st === 'on' ? 'ON' : st === 'partial' ? 'Belum lengkap, tekan power untuk OFF' : 'OFF')), el('span', '', ' · ' + zone));
+    if (mode === 'open') box.append(el('small', '', 'Tenaga hilang di zona ini.'));
+  }
+  function renderBackfireLive(f, afr) {
+    if (!$('#b-rpm')) return;
+    $('#b-rpm').textContent = f ? f.rpm : 0;
+    $('#b-tpsv').textContent = f ? f.tps : 0;
+    $('#b-afrv').textContent = afr;
+    $('#b-eot').textContent = f ? fmt(f.oil, 0) : '-';
   }
 
   function renderSettings() {
@@ -2266,12 +2588,12 @@ table.grid { border-spacing: 1px; font-size: 13px; }
     box.innerHTML = '';
     TILES.forEach((tile) => {
       const info = tileInfo(tile);
-      const b = el('button', 'tile' + (info.chg ? ' chg' : ''));
+      const b = el('button', 'tile' + (info.chg ? ' chg' : '') + (info.on ? ' active' : ''));
       b.innerHTML = svgIcon(tile.icon);
       const d = el('div');
       d.append(el('b', '', info.label), el('small', '', info.value));
       b.append(d);
-      b.disabled = !s.calEdit;
+      b.disabled = !s.calEdit && tile.kind !== 'backfire';
       b.onclick = () => openEngine(tile);
       box.append(b);
     });
@@ -2342,9 +2664,10 @@ table.grid { border-spacing: 1px; font-size: 13px; }
   }
   function renderEngineDetail(first) {
     const tile = s.engOpen;
-    if (!tile || !s.calEdit) return;
+    if (!tile || (!s.calEdit && tile.kind !== 'backfire')) return;
     const body = $('#engBody');
     const det = $('#engDetail');
+    if (tile.kind === 'backfire') { det.classList.remove('full'); if (first) buildBackfire(body); renderBackfire(); return; }
     if (tile.kind === 'table') {
       det.classList.add('full');
       if (first || !s.engGrid) { s.engGrid = mountEditor(body, specOf(tile.id)); }
